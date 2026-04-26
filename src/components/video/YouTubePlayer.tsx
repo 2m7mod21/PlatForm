@@ -65,51 +65,8 @@ enum YT_STATE {
   CUED = 5,
 }
 
-declare global {
-  interface Window {
-    YT: {
-      Player: new (
-        elementId: string,
-        options: {
-          videoId: string;
-          playerVars?: Record<string, string | number>;
-          events?: {
-            onReady?: (event: { target: YTPlayer }) => void;
-            onStateChange?: (event: { data: number }) => void;
-            onError?: (event: { data: number }) => void;
-          };
-        }
-      ) => YTPlayer;
-      PlayerState: Record<string, number>;
-    };
-    onYouTubeIframeAPIReady: () => void;
-  }
-}
+import { YTPlayer } from "@/types/youtube";
 
-interface YTPlayer {
-  playVideo: () => void;
-  pauseVideo: () => void;
-  stopVideo: () => void;
-  seekTo: (seconds: number, allowSeekAhead: boolean) => void;
-  getCurrentTime: () => number;
-  getDuration: () => number;
-  getPlayerState: () => number;
-  setVolume: (volume: number) => void;
-  getVolume: () => number;
-  mute: () => void;
-  unMute: () => void;
-  isMuted: () => boolean;
-  setPlaybackRate: (rate: number) => void;
-  getPlaybackRate: () => number;
-  getVideoLoadedFraction: () => number;
-  /** تعيين جودة الفيديو */
-  setPlaybackQuality: (quality: string) => void;
-  /** الجودة الحالية */
-  getPlaybackQuality: () => string;
-  /** قائمة الجودات المتاحة للفيديو */
-  getAvailableQualityLevels: () => string[];
-  destroy: () => void;
-}
 
 // ─── Helper ──────────────────────────────────────────────────────────────────
 

@@ -18,6 +18,7 @@ type Announcement = {
   metadata: {
     audience?: "all" | "grade";
     grade_level?: string | null;
+    is_popup?: boolean;
   } | null;
   created_at: string;
 };

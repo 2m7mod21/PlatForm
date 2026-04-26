@@ -5,12 +5,8 @@ import { WatermarkOverlay } from "@/components/video/WatermarkOverlay";
 import { extractYouTubeVideoId, saveProgress, getProgress } from "@/components/video/VideoProgressStore";
 import { Loader2 } from "lucide-react";
 
-declare global {
-  interface Window {
-    YT: any;
-    onYouTubeIframeAPIReady: (() => void) | undefined;
-  }
-}
+import { YT } from "@/types/youtube";
+
 
 interface ProfessionalVideoPlayerProps {
   videoUrl: string;
@@ -63,6 +59,7 @@ export function ProfessionalVideoPlayer({
   const onProgressRef = useRef(onProgress);
   const onEndedRef = useRef(onEnded);
   const onDurationReadyRef = useRef(onDurationReady);
+  const durationReportedRef = useRef(false);
   useEffect(() => { onProgressRef.current = onProgress; }, [onProgress]);
   useEffect(() => { onEndedRef.current = onEnded; }, [onEnded]);
   useEffect(() => { onDurationReadyRef.current = onDurationReady; }, [onDurationReady]);
@@ -120,6 +117,7 @@ export function ProfessionalVideoPlayer({
           setIsReady(true);
           const duration = event.target.getDuration?.() || 0;
           if (duration > 0) {
+            durationReportedRef.current = true;
             onDurationReadyRef.current?.(Math.round(duration));
           }
 
@@ -134,8 +132,8 @@ export function ProfessionalVideoPlayer({
                 onProgressRef.current?.(time);
 
                 // Re-report duration once we have it
-                if (dur > 0 && !onDurationReadyRef._reported) {
-                  (onDurationReadyRef as any)._reported = true;
+                if (dur > 0 && !durationReportedRef.current) {
+                  durationReportedRef.current = true;
                   onDurationReadyRef.current?.(Math.round(dur));
                 }
               }
