@@ -1,0 +1,720 @@
+"use server";
+
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { revalidatePath } from "next/cache";
+
+type AdminActionError = {
+  message?: string;
+};
+
+export async function createAdminAccount(data: {
+  email: string;
+  password: string;
+  fullName: string;
+  phone: string;
+  permissions: string[];
+  role: "admin" | "super_admin";
+}) {
+  try {
+    await verifyAdmin();
+    const admin = createAdminClient();
+
+    // Create auth user
+    const { data: authData, error: authError } = await admin.auth.admin.createUser({
+      email: data.email,
+      password: data.password,
+      email_confirm: true,
+      user_metadata: {
+        full_name: data.fullName,
+        phone: data.phone,
+        role: data.role,
+        approval_status: "approved",
+        grade_level: "الأول الثانوي" // Required to bypass DB trigger CHECK constraint bug
+      }
+    });
+
+    if (authError) throw authError;
+
+    if (authData.user) {
+      // Create/Update profile
+      const { error: profileError } = await admin.from("profiles").upsert({
+        id: authData.user.id,
+        email: data.email,
+        full_name: data.fullName,
+        phone: data.phone,
+        role: data.role,
+        permissions: data.permissions,
+        approval_status: "approved"
+      });
+
+      if (profileError) throw profileError;
+    }
+
+    revalidatePath("/admin/admins");
+    return { success: true };
+  } catch (error: unknown) {
+    console.error("Create admin error:", error);
+    return { success: false, error: getErrorMessage(error, "فشل إنشاء حساب المسؤول") };
+  }
+}
+
+export async function updateAdminAccount(data: {
+  id: string;
+  email: string;
+  password?: string;
+  fullName: string;
+  phone: string;
+  permissions: string[];
+  role: "admin" | "super_admin";
+}) {
+  try {
+    await verifyAdmin();
+    const admin = createAdminClient();
+
+    // Prepare auth update payload
+    const authPayload: any = {
+      email: data.email,
+      user_metadata: {
+        full_name: data.fullName,
+        phone: data.phone,
+        role: data.role,
+        approval_status: "approved"
+      }
+    };
+    
+    // Only update password if provided
+    if (data.password && data.password.trim() !== "") {
+      authPayload.password = data.password;
+    }
+
+    // Update auth user
+    const { error: authError } = await admin.auth.admin.updateUserById(data.id, authPayload);
+    if (authError) throw authError;
+
+    // Update profile
+    const { error: profileError } = await admin.from("profiles").update({
+      email: data.email,
+      full_name: data.fullName,
+      phone: data.phone,
+      role: data.role,
+      permissions: data.permissions
+    }).eq("id", data.id);
+
+    if (profileError) throw profileError;
+
+    revalidatePath("/admin/admins");
+    return { success: true };
+  } catch (error: unknown) {
+    console.error("Update admin error:", error);
+    return { success: false, error: getErrorMessage(error, "فشل تحديث بيانات المسؤول") };
+  }
+}
+
+type QuizMetaRow = {
+  title: string | null;
+  title_ar: string | null;
+  max_score: number | null;
+};
+
+type QuizAttemptAdminRow = {
+  id: string;
+  student_id: string;
+  quiz_id: string;
+  total_score: number;
+  submitted_at: string | null;
+  created_at?: string | null;
+  total_time_seconds?: number;
+  question_results?: any;
+  quiz: QuizMetaRow | QuizMetaRow[] | null;
+};
+
+type EnrollmentAdminRow = {
+  id: string;
+  course_id: string;
+  enrolled_at: string;
+  completed_at: string | null;
+  last_accessed_at: string | null;
+  progress_percent: number | null;
+  courses:
+    | {
+        title: string | null;
+        thumbnail_url: string | null;
+        subject: string | null;
+        grade_level: string | null;
+      }
+    | {
+        title: string | null;
+        thumbnail_url: string | null;
+        subject: string | null;
+        grade_level: string | null;
+      }[]
+    | null;
+};
+
+type CourseProgressRow = {
+  course_id: string;
+  completed_contents: number | null;
+  total_contents: number | null;
+};
+
+type SessionRow = {
+  created_at: string;
+  duration_minutes: number | null;
+};
+
+type AssignCoursesMode = "selected_students" | "all_students" | "students_in_course";
+
+type AssignCoursesInput = {
+  mode: AssignCoursesMode;
+  courseIds: string[];
+  studentIds?: string[];
+  sourceCourseId?: string;
+};
+
+type BulkDeleteScope = "all" | "first_secondary" | "second_secondary" | "third_secondary";
+
+const GRADE_SCOPE_MAP: Record<Exclude<BulkDeleteScope, "all">, string> = {
+  first_secondary: "الأول الثانوي",
+  second_secondary: "الثاني الثانوي",
+  third_secondary: "الثالث الثانوي",
+};
+
+function getErrorMessage(error: unknown, fallback: string) {
+  const actionError = error as AdminActionError;
+  return actionError.message || fallback;
+}
+
+function normalizeQuizMeta(quiz: QuizMetaRow | QuizMetaRow[] | null) {
+  return Array.isArray(quiz) ? quiz[0] : quiz;
+}
+
+function isMissingRelationError(error: unknown) {
+  const message = getErrorMessage(error, "").toLowerCase();
+  return message.includes("does not exist") || message.includes("could not find") || message.includes("relation");
+}
+
+function resolveGradeScope(scope: BulkDeleteScope) {
+  return scope === "all" ? null : GRADE_SCOPE_MAP[scope];
+}
+
+async function deleteAllRows(admin: ReturnType<typeof createAdminClient>, table: string, column = "id") {
+  const { error } = await admin.from(table).delete().not(column, "is", null);
+  if (error && !isMissingRelationError(error)) {
+    throw error;
+  }
+}
+
+async function deleteRowsByIds(
+  admin: ReturnType<typeof createAdminClient>,
+  table: string,
+  column: string,
+  ids: string[],
+) {
+  if (ids.length === 0) return;
+  const { error } = await admin.from(table).delete().in(column, ids);
+  if (error && !isMissingRelationError(error)) {
+    throw error;
+  }
+}
+
+async function verifyAdmin() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) throw new Error("Unauthorized");
+
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+
+  if (!profile || !["admin", "super_admin"].includes(profile.role)) {
+    throw new Error("Unauthorized: Admin access required");
+  }
+
+  return true;
+}
+
+export async function getStudentQuizHistoryAdmin(studentId: string) {
+  try {
+    await verifyAdmin();
+    const admin = createAdminClient();
+
+    const { data: quizAttempts, error } = await admin
+      .from("quiz_attempts")
+      .select("id, student_id, quiz_id, total_score, submitted_at, total_time_seconds, question_results, quiz:quizzes(title, title_ar, max_score)")
+      .eq("student_id", studentId)
+      .order("submitted_at", { ascending: false })
+      .limit(30);
+
+    if (error) throw error;
+
+    const quizDetails = ((quizAttempts || []) as QuizAttemptAdminRow[]).map((attempt) => {
+      const quizMeta = normalizeQuizMeta(attempt.quiz);
+      const maxScore = quizMeta?.max_score || 100;
+
+      return {
+        ...attempt,
+        title: quizMeta?.title_ar || quizMeta?.title || "اختبار",
+        score_pct: maxScore > 0 ? (attempt.total_score / maxScore) * 100 : 0,
+        date_label: attempt.submitted_at || attempt.created_at,
+      };
+    });
+
+    return { success: true, quizDetails };
+  } catch (error: unknown) {
+    console.error("Admin quiz fetch error:", error);
+    return { success: false, error: getErrorMessage(error, "Quiz fetch failed") };
+  }
+}
+
+export async function assignCoursesAdmin(input: AssignCoursesInput) {
+  try {
+    await verifyAdmin();
+    const admin = createAdminClient();
+
+    const normalizedCourseIds = Array.from(new Set((input.courseIds || []).filter(Boolean)));
+    if (normalizedCourseIds.length === 0) {
+      throw new Error("No courses selected");
+    }
+
+    let targetStudentIds: string[] = [];
+
+    if (input.mode === "selected_students") {
+      targetStudentIds = Array.from(new Set((input.studentIds || []).filter(Boolean)));
+    }
+
+    if (input.mode === "all_students") {
+      const { data: students, error } = await admin.from("profiles").select("id").eq("role", "student");
+      if (error) throw error;
+      targetStudentIds = (students || []).map((student: { id: string }) => student.id);
+    }
+
+    if (input.mode === "students_in_course") {
+      if (!input.sourceCourseId) {
+        throw new Error("Source course is required");
+      }
+
+      const { data: sourceEnrollments, error } = await admin
+        .from("enrollments")
+        .select("student_id")
+        .eq("course_id", input.sourceCourseId);
+
+      if (error) throw error;
+      targetStudentIds = (sourceEnrollments || []).map((enrollment: { student_id: string }) => enrollment.student_id);
+    }
+
+    targetStudentIds = Array.from(new Set(targetStudentIds.filter(Boolean)));
+    if (targetStudentIds.length === 0) {
+      throw new Error("No target students found");
+    }
+
+    const { data: existingEnrollments, error: existingError } = await admin
+      .from("enrollments")
+      .select("student_id, course_id")
+      .in("student_id", targetStudentIds)
+      .in("course_id", normalizedCourseIds);
+
+    if (existingError) throw existingError;
+
+    const existingKeys = new Set(
+      (existingEnrollments || []).map((row: { student_id: string; course_id: string }) => `${row.student_id}:${row.course_id}`)
+    );
+
+    const now = new Date().toISOString();
+    const rowsToInsert = targetStudentIds.flatMap((studentId) =>
+      normalizedCourseIds
+        .filter((courseId) => !existingKeys.has(`${studentId}:${courseId}`))
+        .map((courseId) => ({
+          student_id: studentId,
+          course_id: courseId,
+          enrolled_at: now,
+          progress_percent: 0,
+          is_certificate_issued: false,
+          last_accessed_at: null,
+          completed_at: null,
+        }))
+    );
+
+    if (rowsToInsert.length > 0) {
+      const { error: insertError } = await admin.from("enrollments").insert(rowsToInsert);
+      if (insertError) throw insertError;
+    }
+
+    return {
+      success: true,
+      assignedCount: rowsToInsert.length,
+      skippedCount: targetStudentIds.length * normalizedCourseIds.length - rowsToInsert.length,
+      studentCount: targetStudentIds.length,
+      courseCount: normalizedCourseIds.length,
+    };
+  } catch (error: unknown) {
+    console.error("Admin course assignment error:", error);
+    return { success: false, error: getErrorMessage(error, "Assignment failed") };
+  }
+}
+
+export async function revokeCourseEnrollmentAdmin(enrollmentId: string) {
+  try {
+    await verifyAdmin();
+    const admin = createAdminClient();
+
+    if (!enrollmentId) {
+      throw new Error("Enrollment id is required");
+    }
+
+    const { error } = await admin.from("enrollments").delete().eq("id", enrollmentId);
+    if (error) throw error;
+
+    return { success: true };
+  } catch (error: unknown) {
+    console.error("Admin course revoke error:", error);
+    return { success: false, error: getErrorMessage(error, "Failed to revoke course") };
+  }
+}
+
+export async function getStudentProgressOverviewAdmin(studentId: string) {
+  try {
+    await verifyAdmin();
+    const admin = createAdminClient();
+
+    const [enrollmentsResult, progressResult, sessionsResult, certificatesResult, quizAttemptsResult] = await Promise.all([
+      admin
+        .from("enrollments")
+        .select("id, enrolled_at, completed_at, last_accessed_at, progress_percent, course_id, courses(title, thumbnail_url, subject, grade_level)")
+        .eq("student_id", studentId)
+        .order("enrolled_at", { ascending: false }),
+      admin.from("student_course_progress").select("course_id, completed_contents, total_contents").eq("student_id", studentId),
+      admin.from("student_sessions").select("created_at, duration_minutes").eq("student_id", studentId).order("created_at", { ascending: false }),
+      admin.from("certificates").select("id, issued_at, course_id").eq("student_id", studentId).order("issued_at", { ascending: false }),
+      admin
+        .from("quiz_attempts")
+        .select("id, student_id, quiz_id, total_score, submitted_at, total_time_seconds, question_results, quiz:quizzes(title, title_ar, max_score)")
+        .eq("student_id", studentId)
+        .order("submitted_at", { ascending: false })
+        .limit(50),
+    ]);
+
+    if (enrollmentsResult.error) throw enrollmentsResult.error;
+    if (progressResult.error) throw progressResult.error;
+    if (sessionsResult.error) throw sessionsResult.error;
+    if (certificatesResult.error) throw certificatesResult.error;
+    if (quizAttemptsResult.error) throw quizAttemptsResult.error;
+
+    const progressByCourse = new Map(
+      ((progressResult.data || []) as CourseProgressRow[]).map((row) => [row.course_id, row])
+    );
+
+    const courseProgress = ((enrollmentsResult.data || []) as EnrollmentAdminRow[]).map((enrollment) => {
+      const progress = progressByCourse.get(enrollment.course_id);
+
+      return {
+        id: enrollment.id,
+        course_id: enrollment.course_id,
+        enrolled_at: enrollment.enrolled_at,
+        completed_at: enrollment.completed_at,
+        last_accessed_at: enrollment.last_accessed_at,
+        progress_percent: enrollment.progress_percent || 0,
+        completed_contents: progress?.completed_contents || 0,
+        total_contents: progress?.total_contents || 0,
+        course: Array.isArray(enrollment.courses) ? enrollment.courses[0] : enrollment.courses,
+      };
+    });
+
+    const totalLearningMinutes = ((sessionsResult.data || []) as SessionRow[]).reduce(
+      (sum, session) => sum + (session.duration_minutes || 0),
+      0
+    );
+
+    const quizDetails = ((quizAttemptsResult.data || []) as QuizAttemptAdminRow[]).map((attempt) => {
+      const quizMeta = normalizeQuizMeta(attempt.quiz);
+      const maxScore = quizMeta?.max_score || 100;
+
+      return {
+        id: attempt.id,
+        title: quizMeta?.title_ar || quizMeta?.title || "اختبار",
+        total_score: attempt.total_score || 0,
+        score_pct: maxScore > 0 ? ((attempt.total_score || 0) / maxScore) * 100 : 0,
+        submitted_at: attempt.submitted_at,
+        total_time_seconds: attempt.total_time_seconds || 0,
+        question_results: attempt.question_results || {},
+      };
+    });
+
+    return {
+      success: true,
+      summary: {
+        totalLearningMinutes,
+        totalCourses: courseProgress.length,
+        activeCourses: courseProgress.filter((course) => (course.progress_percent || 0) < 100).length,
+        completedCourses: courseProgress.filter((course) => (course.progress_percent || 0) === 100).length,
+        totalCertificates: (certificatesResult.data || []).length,
+        totalQuizAttempts: quizDetails.length,
+        lastSessionAt: sessionsResult.data?.[0]?.created_at || null,
+      },
+      courseProgress,
+      quizDetails,
+      sessions: (sessionsResult.data || []) as SessionRow[],
+      certificates: certificatesResult.data || [],
+    };
+  } catch (error: unknown) {
+    console.error("Admin student progress overview error:", error);
+    return { success: false, error: getErrorMessage(error, "Failed to fetch student overview") };
+  }
+}
+
+export async function bulkDeleteForumQuestionsAdmin(scope: BulkDeleteScope) {
+  try {
+    await verifyAdmin();
+    const admin = createAdminClient();
+    const gradeLevel = resolveGradeScope(scope);
+
+    const { data: rawQuestions, error: questionsError } = await admin
+      .from("forum_questions")
+      .select("id, user_id");
+
+    if (questionsError) throw questionsError;
+
+    const questionRows = (rawQuestions || []) as Array<{ id: string; user_id: string | null }>;
+    let targetQuestionIds = questionRows.map((question) => question.id);
+
+    if (gradeLevel) {
+      const userIds = Array.from(new Set(questionRows.map((question) => question.user_id).filter(Boolean))) as string[];
+      const { data: profiles, error: profilesError } = userIds.length
+        ? await admin.from("profiles").select("id, grade_level").in("id", userIds)
+        : { data: [], error: null };
+
+      if (profilesError) throw profilesError;
+
+      const allowedUserIds = new Set(
+        ((profiles || []) as Array<{ id: string; grade_level: string | null }>)
+          .filter((profile) => profile.grade_level === gradeLevel)
+          .map((profile) => profile.id),
+      );
+
+      targetQuestionIds = questionRows
+        .filter((question) => question.user_id && allowedUserIds.has(question.user_id))
+        .map((question) => question.id);
+    }
+
+    if (targetQuestionIds.length === 0) {
+      return { success: true, deletedCount: 0 };
+    }
+
+    const { data: rawAnswers } = await admin
+      .from("forum_answers")
+      .select("id, question_id")
+      .in("question_id", targetQuestionIds);
+
+    const answerIds = ((rawAnswers || []) as Array<{ id: string; question_id: string }>).map((answer) => answer.id);
+
+    await deleteRowsByIds(admin, "forum_votes", "question_id", targetQuestionIds);
+    await deleteRowsByIds(admin, "forum_votes", "answer_id", answerIds);
+    await deleteRowsByIds(admin, "forum_question_tags", "question_id", targetQuestionIds);
+    await deleteRowsByIds(admin, "forum_answers", "question_id", targetQuestionIds);
+    await deleteRowsByIds(admin, "forum_questions", "id", targetQuestionIds);
+
+    revalidatePath("/forum");
+    revalidatePath("/admin/forum");
+    revalidatePath("/admin/forum/questions");
+
+    return { success: true, deletedCount: targetQuestionIds.length };
+  } catch (error: unknown) {
+    console.error("Bulk forum delete error:", error);
+    return { success: false, error: getErrorMessage(error, "Failed to delete forum questions") };
+  }
+}
+
+export async function bulkDeleteCoursesAdmin(scope: BulkDeleteScope) {
+  try {
+    await verifyAdmin();
+    const admin = createAdminClient();
+    const gradeLevel = resolveGradeScope(scope);
+
+    let courseQuery = admin.from("courses").select("id");
+    if (gradeLevel) {
+      courseQuery = courseQuery.eq("grade_level", gradeLevel);
+    }
+
+    const { data: rawCourses, error: coursesError } = await courseQuery;
+    if (coursesError) throw coursesError;
+
+    const courseIds = ((rawCourses || []) as Array<{ id: string }>).map((course) => course.id);
+    if (courseIds.length === 0) {
+      return { success: true, deletedCount: 0 };
+    }
+
+    const [{ data: rawLessons }, { data: rawQuizzes }] = await Promise.all([
+      admin.from("lessons").select("id, course_id").in("course_id", courseIds),
+      admin.from("quizzes").select("id, course_id").in("course_id", courseIds),
+    ]);
+
+    const lessonIds = ((rawLessons || []) as Array<{ id: string; course_id: string }>).map((lesson) => lesson.id);
+    const quizIds = ((rawQuizzes || []) as Array<{ id: string; course_id: string }>).map((quiz) => quiz.id);
+
+    const [{ data: rawLessonContents }, { data: rawQuestions }] = await Promise.all([
+      lessonIds.length ? admin.from("lesson_contents").select("id, lesson_id, quiz_id").in("lesson_id", lessonIds) : Promise.resolve({ data: [] }),
+      quizIds.length ? admin.from("questions").select("id, quiz_id").in("quiz_id", quizIds) : Promise.resolve({ data: [] }),
+    ]);
+
+    const lessonContentIds = ((rawLessonContents || []) as Array<{ id: string; lesson_id: string; quiz_id: string | null }>).map((row) => row.id);
+    const questionIds = ((rawQuestions || []) as Array<{ id: string; quiz_id: string }>).map((question) => question.id);
+
+    await deleteRowsByIds(admin, "lesson_progress", "content_id", lessonContentIds);
+    await deleteRowsByIds(admin, "lesson_progress", "lesson_id", lessonIds);
+    await deleteRowsByIds(admin, "quiz_attempts", "quiz_id", quizIds);
+    await deleteRowsByIds(admin, "questions", "id", questionIds);
+    await deleteRowsByIds(admin, "lesson_contents", "id", lessonContentIds);
+    await deleteRowsByIds(admin, "quizzes", "id", quizIds);
+    await deleteRowsByIds(admin, "reviews", "course_id", courseIds);
+    await deleteRowsByIds(admin, "certificates", "course_id", courseIds);
+    await deleteRowsByIds(admin, "student_course_progress", "course_id", courseIds);
+    await deleteRowsByIds(admin, "enrollments", "course_id", courseIds);
+    await deleteRowsByIds(admin, "coupons", "course_id", courseIds);
+    await deleteRowsByIds(admin, "lessons", "id", lessonIds);
+    await deleteRowsByIds(admin, "courses", "id", courseIds);
+
+    revalidatePath("/");
+    revalidatePath("/courses");
+    revalidatePath("/admin/courses");
+
+    return { success: true, deletedCount: courseIds.length };
+  } catch (error: unknown) {
+    console.error("Bulk courses delete error:", error);
+    return { success: false, error: getErrorMessage(error, "Failed to delete courses") };
+  }
+}
+
+export async function bulkDeleteBooksAdmin(scope: BulkDeleteScope) {
+  try {
+    await verifyAdmin();
+    const admin = createAdminClient();
+    const gradeLevel = resolveGradeScope(scope);
+
+    let bookQuery = admin.from("books").select("id");
+    if (gradeLevel) {
+      bookQuery = bookQuery.eq("grade_level", gradeLevel);
+    }
+
+    const { data: rawBooks, error: booksError } = await bookQuery;
+    if (booksError) throw booksError;
+
+    const bookIds = ((rawBooks || []) as Array<{ id: string }>).map((book) => book.id);
+    if (bookIds.length === 0) {
+      return { success: true, deletedCount: 0 };
+    }
+
+    const { data: rawOrders } = await admin.from("book_orders").select("id, book_id").in("book_id", bookIds);
+    const orderIds = ((rawOrders || []) as Array<{ id: string; book_id: string }>).map((order) => order.id);
+
+    await deleteRowsByIds(admin, "book_order_status_history", "order_id", orderIds);
+    await deleteRowsByIds(admin, "book_orders", "book_id", bookIds);
+    await deleteRowsByIds(admin, "books", "id", bookIds);
+
+    revalidatePath("/books");
+    revalidatePath("/admin/books");
+
+    return { success: true, deletedCount: bookIds.length };
+  } catch (error: unknown) {
+    console.error("Bulk books delete error:", error);
+    return { success: false, error: getErrorMessage(error, "Failed to delete books") };
+  }
+}
+
+export async function resetPlatformAdmin(confirmation: string) {
+  try {
+    await verifyAdmin();
+
+    if (confirmation.trim() !== "RESET PLATFORM") {
+      throw new Error("Confirmation phrase is invalid");
+    }
+
+    const admin = createAdminClient();
+
+    // Fetch admin IDs to preserve them
+    const { data: adminsList } = await admin.from("profiles").select("id").in("role", ["admin", "super_admin"]);
+    const adminIds = new Set((adminsList || []).map((a) => a.id));
+
+    const deletePlans: Array<{ table: string; column?: string }> = [
+      { table: "forum_votes" },
+      { table: "forum_answers" },
+      { table: "forum_question_tags", column: "question_id" },
+      { table: "forum_questions" },
+      { table: "forum_tags", column: "slug" },
+      { table: "forum_categories", column: "slug" },
+      { table: "notifications" },
+      { table: "book_order_status_history" },
+      { table: "book_orders" },
+      { table: "books" },
+      { table: "wallet_transactions" },
+      { table: "coupons" },
+      { table: "lesson_progress" },
+      { table: "lesson_contents" },
+      { table: "quiz_attempts" },
+      { table: "questions" },
+      { table: "quizzes" },
+      { table: "lessons" },
+      { table: "reviews" },
+      { table: "certificates" },
+      { table: "student_course_progress" },
+      { table: "enrollments" },
+      { table: "courses" },
+      { table: "payments" },
+      { table: "subscriptions" },
+      { table: "student_sessions" },
+      { table: "monthly_reports" },
+      { table: "parent_student_links" },
+      { table: "support_messages" },
+      { table: "support_tickets" },
+      { table: "support_faqs" },
+      { table: "support_settings", column: "key" },
+      { table: "store_settings" },
+      { table: "platform_settings", column: "key" },
+      { table: "forum_settings", column: "key" },
+    ];
+
+    for (const plan of deletePlans) {
+      await deleteAllRows(admin, plan.table, plan.column || "id");
+    }
+
+    // Delete non-admin profiles
+    await admin.from("profiles").delete().not("role", "in", '("admin","super_admin")');
+
+    while (true) {
+      const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
+      if (error) throw error;
+
+      const users = data.users || [];
+      if (users.length === 0) break;
+
+      for (const user of users) {
+        // Skip admins
+        if (
+          user.user_metadata?.role === "admin" ||
+          user.user_metadata?.role === "super_admin" ||
+          adminIds.has(user.id)
+        ) {
+          continue;
+        }
+
+        const deleteResult = await admin.auth.admin.deleteUser(user.id);
+        if (deleteResult.error && !isMissingRelationError(deleteResult.error)) {
+          throw deleteResult.error;
+        }
+      }
+
+      if (users.length < 200) break;
+    }
+
+    revalidatePath("/");
+    revalidatePath("/admin");
+    revalidatePath("/courses");
+    revalidatePath("/books");
+    revalidatePath("/forum");
+
+    return { success: true };
+  } catch (error: unknown) {
+    console.error("Platform reset error:", error);
+    return { success: false, error: getErrorMessage(error, "Failed to reset platform") };
+  }
+}

@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تعلم الكورس · تطوير الويب الشامل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07090F;
+    --surface: #0C0F1A;
+    --surface-2: #111520;
+    --surface-3: #181D2E;
+    --surface-4: #1E2438;
+    --border: rgba(255,255,255,0.065);
+    --border-md: rgba(255,255,255,0.1);
+    --border-accent: rgba(99,179,255,0.28);
+    --blue: #3B82F6;
+    --blue-light: #60A5FA;
+    --blue-dim: rgba(59,130,246,0.12);
+    --blue-glow: rgba(59,130,246,0.18);
+    --green: #10B981;
+    --green-dim: rgba(16,185,129,0.1);
+    --green-border: rgba(16,185,129,0.25);
+    --gold: #F59E0B;
+    --gold-dim: rgba(245,158,11,0.1);
+    --red: #EF4444;
+    --purple: #A78BFA;
+    --text: #EFF2F9;
+    --text-2: #8896B3;
+    --text-3: #4A5568;
+    --sidebar-w: 340px;
+    --topbar-h: 60px;
+    --card-radius: 14px;
+    --card-shadow: 0 2px 20px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
+    --card-shadow-accent: 0 4px 30px rgba(59,130,246,0.12), 0 0 0 1px rgba(59,130,246,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 70% 0%, rgba(59,130,246,0.06), transparent),
+      radial-gradient(ellipse 40% 30% at 0% 80%, rgba(167,139,250,0.04), transparent);
+  }
+
+  /* ─── TOPBAR ─── */
+  .topbar {
+    height: var(--topbar-h);
+    background: rgba(12,15,26,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 20px;
+    gap: 14px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+  .back-btn {
+    display: flex; align-items: center; gap: 6px;
+    color: var(--text-2); font-size: 0.82rem;
+    text-decoration: none;
+    padding: 7px 12px; border-radius: 9px;
+    border: 1px solid var(--border);
+    transition: all 0.2s; flex-shrink: 0;
+    background: var(--surface-2);
+  }
+  .back-btn:hover { color: var(--text); border-color: var(--border-accent); background: var(--blue-dim); }
+  .topbar-divider { width: 1px; height: 22px; background: var(--border-md); flex-shrink: 0; }
+  .course-crumb {
+    font-size: 0.8rem; color: var(--text-2);
+    display: flex; align-items: center; gap: 6px; flex: 1;
+  }
+  .crumb-sep { color: var(--text-3); font-size: 0.7rem; }
+  .crumb-current { color: var(--text); font-weight: 700; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; margin-right: auto; }
+  .top-btn {
+    padding: 7px 14px; border-radius: 9px; font-size: 0.8rem;
+    cursor: pointer; font-family: 'Cairo', sans-serif; font-weight: 700;
+    transition: all 0.2s; display: flex; align-items: center; gap: 5px;
+    border: none; letter-spacing: 0.01em;
+  }
+  .top-btn.outline {
+    background: var(--surface-2); color: var(--text-2);
+    border: 1px solid var(--border);
+  }
+  .top-btn.outline:hover { color: var(--text); border-color: var(--border-accent); background: var(--blue-dim); }
+  .top-btn.primary {
+    background: linear-gradient(135deg, #3B82F6, #2563EB);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(59,130,246,0.3);
+  }
+  .top-btn.primary:hover { background: linear-gradient(135deg, #60A5FA, #3B82F6); box-shadow: 0 4px 20px rgba(59,130,246,0.45); }
+
+  .top-progress {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 12px; border-radius: 9px;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .top-progress-bar {
+    width: 90px; height: 3px;
+    background: var(--surface-3); border-radius: 2px; overflow: hidden;
+  }
+  .top-progress-fill {
+    height: 100%; width: 32%;
+    background: linear-gradient(90deg, var(--blue), #818cf8);
+    border-radius: 2px;
+  }
+  .top-progress-text { font-size: 0.72rem; color: var(--text-2); white-space: nowrap; }
+
+  /* ─── MAIN LAYOUT ─── */
+  .main-layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    gap: 0;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  /* ─── SIDEBAR / LECTURES CARD ─── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border: 1px solid var(--border-md);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .sidebar-header {
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  }
+  .sidebar-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .sidebar-title { font-size: 0.88rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+  .sidebar-badge {
+    font-size: 0.68rem; padding: 2px 8px; border-radius: 20px;
+    background: var(--blue-dim); color: var(--blue-light); border: 1px solid var(--border-accent);
+    font-weight: 700;
+  }
+  .sidebar-progress { display: flex; align-items: center; gap: 8px; }
+  .sp-bar {
+    flex: 1; height: 5px; background: var(--surface-3); border-radius: 3px; overflow: hidden;
+  }
+  .sp-fill {
+    height: 100%; width: 32%;
+    background: linear-gradient(90deg, var(--blue), #818cf8);
+    border-radius: 3px;
+  }
+  .sp-text { font-size: 0.72rem; color: var(--text-2); white-space: nowrap; }
+
+  .sidebar-search {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .search-input {
+    width: 100%; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 9px;
+    padding: 7px 12px; font-size: 0.8rem;
+    color: var(--text); outline: none; font-family: 'Cairo', sans-serif;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--border-accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.08); }
+  .search-input::placeholder { color: var(--text-3); }
+
+  .sidebar-list { flex: 1; overflow-y: auto; }
+  .sidebar-list::-webkit-scrollbar { width: 3px; }
+  .sidebar-list::-webkit-scrollbar-track { background: transparent; }
+  .sidebar-list::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 2px; }
+
+  .s-chapter { }
+  .s-chapter-header {
+    display: flex; align-items: center; gap: 9px;
+    padding: 12px 16px; cursor: pointer;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 1;
+    transition: background 0.2s;
+  }
+  .s-chapter-header:hover { background: var(--surface-3); }
+  .s-ch-num {
+    width: 22px; height: 22px; border-radius: 6px;
+    font-size: 0.7rem; font-weight: 900; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface-3); color: var(--text-2);
+    border: 1px solid var(--border);
+  }
+  .s-ch-num.done { background: var(--green); color: #fff; border-color: var(--green); box-shadow: 0 0 8px rgba(16,185,129,0.3); }
+  .s-ch-name { font-size: 0.8rem; font-weight: 700; flex: 1; color: var(--text); }
+  .s-ch-count { font-size: 0.68rem; color: var(--text-3); background: var(--surface-3); padding: 2px 7px; border-radius: 10px; }
+  .s-ch-arrow { font-size: 0.65rem; color: var(--text-3); transition: transform 0.3s; margin-right: 2px; }
+  .s-chapter.collapsed .s-ch-arrow { transform: rotate(-90deg); }
+  .s-chapter.collapsed .s-lessons { display: none; }
+
+  .s-lesson {
+    display: flex; align-items: center; gap: 9px;
+    padding: 0 16px 0 18px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.025);
+    transition: background 0.18s; position: relative;
+    flex-wrap: wrap;
+  }
+  .s-lesson-main {
+    display: flex; align-items: center; gap: 9px;
+    padding: 10px 0;
+    flex: 1; min-width: 0;
+  }
+  .s-lesson:hover { background: rgba(255,255,255,0.02); }
+  .s-lesson.active { background: rgba(59,130,246,0.09); }
+  .s-lesson.active::before {
+    content: '';
+    position: absolute; right: 0; top: 0; bottom: 0;
+    width: 3px; background: var(--blue); border-radius: 0 2px 2px 0;
+  }
+  .s-lesson-check {
+    width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; border: 1.5px solid;
+  }
+  .s-lesson-check.done { border-color: var(--green); background: var(--green); color: #fff; }
+  .s-lesson-check.active { border-color: var(--blue); background: var(--blue-glow); color: var(--blue-light); }
+  .s-lesson-check.locked { border-color: var(--text-3); color: var(--text-3); font-size: 0.6rem; }
+  .s-lesson-check.todo { border-color: var(--surface-3); }
+  .s-lesson-info { flex: 1; min-width: 0; }
+  .s-lesson-name {
+    font-size: 0.78rem; color: var(--text-2); line-height: 1.3;
+    font-family: 'Tajawal', sans-serif;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: color 0.2s;
+  }
+  .s-lesson.active .s-lesson-name { color: var(--text); font-weight: 600; }
+  .s-lesson-dur { font-size: 0.68rem; color: var(--text-3); flex-shrink: 0; }
+  .s-lesson-type { font-size: 0.82rem; flex-shrink: 0; }
+
+  /* Watch Now Button */
+  .watch-btn {
+    opacity: 0;
+    padding: 4px 10px; border-radius: 7px;
+    font-size: 0.68rem; font-weight: 700; cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(135deg, #3B82F6, #2563EB);
+    color: #fff; border: none;
+    transition: all 0.2s; flex-shrink: 0;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(59,130,246,0.3);
+  }
+  .s-lesson:hover .watch-btn { opacity: 1; }
+  .watch-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59,130,246,0.45); }
+
+  /* Lesson Detail Panel */
+  .lesson-detail-panel {
+    display: none;
+    width: 100%;
+    padding: 0 0 10px 28px;
+    animation: slideDown 0.2s ease;
+  }
+  .lesson-detail-panel.open { display: block; }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .lesson-detail-inner {
+    background: var(--surface-3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.75rem;
+  }
+  .detail-row {
+    display: flex; align-items: center; gap: 6px;
+    color: var(--text-2); margin-bottom: 5px;
+    font-family: 'Tajawal', sans-serif;
+  }
+  .detail-row:last-child { margin-bottom: 0; }
+  .detail-icon { font-size: 0.7rem; width: 14px; text-align: center; }
+  .detail-label { color: var(--text-3); }
+  .detail-value { color: var(--text); font-weight: 600; }
+  .score-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 1px 8px; border-radius: 10px; font-size: 0.68rem; font-weight: 700;
+  }
+  .score-pill.good { background: var(--green-dim); color: var(--green); border: 1px solid var(--green-border); }
+  .score-pill.mid { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(245,158,11,0.25); }
+  .score-pill.bad { background: rgba(239,68,68,0.1); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+
+  /* ─── VIDEO AREA ─── */
+  .video-area {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden; gap: 14px; min-width: 0;
+  }
+
+  /* Video Card */
+  .video-card {
+    background: var(--surface);
+    border: 1px solid var(--border-md);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow-accent);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .video-player {
+    background: #000;
+    aspect-ratio: 16/7;
+    position: relative; overflow: hidden;
+    max-height: 310px;
+  }
+  .video-backdrop {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 25% 35%, rgba(59,130,246,0.18), transparent 55%),
+                radial-gradient(ellipse at 75% 65%, rgba(16,185,129,0.08), transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.4), transparent);
+  }
+  .video-code {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 5px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem;
+    color: rgba(99,179,255,0.35); line-height: 1.9;
+    text-align: left; direction: ltr; padding: 30px;
+    overflow: hidden; pointer-events: none;
+  }
+  .video-overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.2);
+    transition: background 0.3s;
+  }
+  .video-overlay:hover { background: rgba(0,0,0,0.1); }
+  .play-circle {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: rgba(59,130,246,0.18);
+    backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(59,130,246,0.55);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(59,130,246,0.2);
+  }
+  .play-circle:hover { background: rgba(59,130,246,0.35); transform: scale(1.1); box-shadow: 0 0 40px rgba(59,130,246,0.4); }
+  .video-label {
+    position: absolute; top: 12px; right: 12px;
+    background: rgba(0,0,0,0.65); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 0.72rem; color: var(--text-2);
+    display: flex; align-items: center; gap: 5px;
+  }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  .video-controls {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.88));
+    padding: 35px 18px 14px;
+  }
+  .progress-track {
+    height: 3px; background: rgba(255,255,255,0.15);
+    border-radius: 2px; margin-bottom: 10px; cursor: pointer;
+    position: relative; transition: height 0.15s;
+  }
+  .progress-track:hover { height: 5px; }
+  .progress-played {
+    height: 100%; width: 38%;
+    background: linear-gradient(90deg, var(--blue), #818cf8);
+    border-radius: 2px; position: relative;
+  }
+  .progress-played::after {
+    content: '';
+    position: absolute; right: -5px; top: 50%; transform: translateY(-50%);
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 8px rgba(59,130,246,0.9);
+    opacity: 0; transition: opacity 0.15s;
+  }
+  .progress-track:hover .progress-played::after { opacity: 1; }
+  .controls-row { display: flex; align-items: center; justify-content: space-between; }
+  .ctrl-left { display: flex; align-items: center; gap: 12px; }
+  .ctrl-right { display: flex; align-items: center; gap: 12px; }
+  .ctrl-btn {
+    background: none; border: none; cursor: pointer;
+    color: rgba(255,255,255,0.75); font-size: 1rem;
+    padding: 3px; transition: color 0.18s;
+  }
+  .ctrl-btn:hover { color: #fff; }
+  .time-display { font-size: 0.74rem; color: rgba(255,255,255,0.55); font-family: 'IBM Plex Mono', monospace; }
+  .speed-badge {
+    font-size: 0.7rem; padding: 2px 8px; border-radius: 5px;
+    background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.8);
+    cursor: pointer; font-family: 'Cairo', sans-serif; border: none;
+    transition: background 0.2s;
+  }
+  .speed-badge:hover { background: rgba(255,255,255,0.2); }
+
+  /* Video Card footer */
+  .video-card-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px;
+  }
+  .lesson-title-compact { font-size: 0.9rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; flex: 1; }
+  .footer-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .action-btn {
+    padding: 6px 14px; border-radius: 8px;
+    font-size: 0.76rem; cursor: pointer;
+    font-family: 'Cairo', sans-serif; font-weight: 700;
+    transition: all 0.2s; display: flex; align-items: center; gap: 5px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
+  }
+  .action-btn:hover { color: var(--text); border-color: var(--border-accent); background: var(--blue-dim); }
+  .action-btn.complete {
+    border-color: var(--green-border); color: var(--green);
+    background: var(--green-dim);
+  }
+  .action-btn.complete:hover { background: rgba(16,185,129,0.18); }
+
+  /* ─── CONTENT PANEL ─── */
+  .content-panel {
+    flex: 1; overflow-y: auto; min-height: 0;
+    background: var(--surface);
+    border: 1px solid var(--border-md);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+  }
+  .content-panel::-webkit-scrollbar { width: 4px; }
+  .content-panel::-webkit-scrollbar-track { background: transparent; }
+  .content-panel::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 2px; }
+
+  .content-inner { padding: 20px 26px; }
+
+  .lesson-meta-row {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .lmeta { display: flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--text-2); }
+  .lmeta-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-3); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 3px; margin-bottom: 18px; background: var(--surface-2); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+  .tab {
+    padding: 7px 16px; border-radius: 7px; cursor: pointer;
+    font-size: 0.8rem; font-weight: 700; color: var(--text-3);
+    background: transparent; border: none;
+    font-family: 'Cairo', sans-serif; transition: all 0.2s; flex: 1; text-align: center;
+  }
+  .tab.active { background: var(--surface); color: var(--blue-light); box-shadow: 0 1px 8px rgba(0,0,0,0.4); }
+  .tab:hover:not(.active) { color: var(--text-2); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Notes */
+  .note-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 11px; padding: 18px; margin-bottom: 14px;
+    transition: border-color 0.2s;
+  }
+  .note-box:hover { border-color: rgba(255,255,255,0.1); }
+  .note-box p {
+    font-size: 0.86rem; color: var(--text-2); line-height: 2;
+    font-family: 'Tajawal', sans-serif;
+  }
+  .note-box h4 { font-size: 0.9rem; font-weight: 800; margin-bottom: 10px; color: var(--text); }
+  .code-block {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem; direction: ltr; text-align: left;
+    color: #7dd3fc; line-height: 1.9; margin: 14px 0;
+    overflow-x: auto;
+  }
+  .code-block .comment { color: #475569; font-style: italic; }
+
+  /* Resources */
+  .resource-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border-radius: 11px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    margin-bottom: 8px; cursor: pointer; transition: all 0.2s;
+  }
+  .resource-item:hover { border-color: var(--border-accent); background: rgba(59,130,246,0.05); transform: translateX(-2px); }
+  .res-icon {
+    width: 38px; height: 38px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0;
+  }
+  .res-icon.pdf { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.15); }
+  .res-icon.code { background: var(--blue-dim); border: 1px solid var(--border-accent); }
+  .res-icon.link { background: var(--green-dim); border: 1px solid var(--green-border); }
+  .res-name { font-size: 0.85rem; font-weight: 700; }
+  .res-desc { font-size: 0.74rem; color: var(--text-2); margin-top: 1px; font-family: 'Tajawal', sans-serif; }
+  .res-dl { margin-right: auto; color: var(--text-3); font-size: 0.82rem; cursor: pointer; transition: color 0.2s; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-3); }
+  .res-dl:hover { color: var(--blue-light); border-color: var(--border-accent); }
+
+  /* Q&A */
+  .qa-input-wrap {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 11px; padding: 14px; margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .qa-input-wrap:focus-within { border-color: var(--border-accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.08); }
+  .qa-input {
+    width: 100%; background: transparent; border: none; outline: none;
+    color: var(--text); font-size: 0.86rem; font-family: 'Tajawal', sans-serif;
+    resize: none; height: 70px; line-height: 1.7;
+  }
+  .qa-input::placeholder { color: var(--text-3); }
+  .qa-input-footer { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .qa-submit {
+    padding: 7px 18px; background: linear-gradient(135deg, var(--blue), #2563EB); color: #fff;
+    border: none; border-radius: 8px; cursor: pointer;
+    font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 0.8rem;
+    box-shadow: 0 2px 10px rgba(59,130,246,0.3); transition: all 0.2s;
+  }
+  .qa-submit:hover { box-shadow: 0 4px 18px rgba(59,130,246,0.45); transform: translateY(-1px); }
+  .qa-item {
+    padding: 16px; border-radius: 11px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .qa-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .qa-av {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.82rem; flex-shrink: 0;
+  }
+  .qa-name { font-size: 0.82rem; font-weight: 700; }
+  .qa-time { font-size: 0.7rem; color: var(--text-3); margin-right: auto; }
+  .qa-body { font-size: 0.84rem; color: var(--text-2); line-height: 1.9; font-family: 'Tajawal', sans-serif; }
+  .qa-answer {
+    margin-top: 10px; padding: 12px;
+    background: rgba(59,130,246,0.05); border: 1px solid rgba(59,130,246,0.14);
+    border-radius: 9px;
+  }
+  .qa-answer-header { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; }
+  .instructor-tag {
+    font-size: 0.65rem; padding: 2px 7px; border-radius: 10px;
+    background: rgba(59,130,246,0.15); color: var(--blue-light);
+    font-weight: 800; border: 1px solid var(--border-accent);
+  }
+  .qa-answer-body { font-size: 0.82rem; color: var(--text-2); line-height: 1.9; font-family: 'Tajawal', sans-serif; }
+
+  /* Lesson Nav */
+  .lesson-nav {
+    display: flex; gap: 8px; padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+    border-radius: 0 0 var(--card-radius) var(--card-radius);
+  }
+  .lnav-btn {
+    padding: 8px 18px; border-radius: 9px;
+    font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    font-family: 'Cairo', sans-serif; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px; border: none;
+  }
+  .lnav-prev { background: var(--surface-3); color: var(--text-2); border: 1px solid var(--border); }
+  .lnav-prev:hover { color: var(--text); border-color: var(--border-accent); }
+  .lnav-next { background: linear-gradient(135deg, var(--blue), #2563EB); color: #fff; box-shadow: 0 2px 12px rgba(59,130,246,0.3); }
+  .lnav-next:hover { box-shadow: 0 4px 20px rgba(59,130,246,0.45); transform: translateY(-1px); }
+  .lnav-complete {
+    margin-right: auto;
+    background: var(--green-dim); color: var(--green);
+    border: 1px solid var(--green-border);
+  }
+  .lnav-complete:hover { background: rgba(16,185,129,0.2); }
+
+  /* Video playing state */
+  .video-player.playing .video-overlay { background: transparent; }
+  .video-player.playing .video-overlay:hover { background: rgba(0,0,0,0.15); }
+
+  /* Modal overlay for Watch Now */
+  .video-modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    align-items: center; justify-content: center;
+    animation: fadeIn 0.2s ease;
+  }
+  .video-modal-overlay.open { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .video-modal {
+    background: var(--surface);
+    border: 1px solid var(--border-md);
+    border-radius: 16px;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(59,130,246,0.15);
+    width: 680px; max-width: 95vw;
+    overflow: hidden;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .video-modal-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .modal-title { font-size: 0.9rem; font-weight: 800; flex: 1; }
+  .modal-close {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+    width: 28px; height: 28px; border-radius: 7px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { color: var(--text); border-color: var(--border-accent); }
+  .modal-video-body {
+    background: #000;
+    aspect-ratio: 16/9;
+    position: relative; overflow: hidden;
+  }
+  .modal-video-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 40%, rgba(59,130,246,0.2), transparent 55%),
+                radial-gradient(ellipse at 70% 70%, rgba(16,185,129,0.1), transparent 50%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem;
+    color: rgba(99,179,255,0.4); gap: 5px; direction: ltr; padding: 30px;
+  }
+  .modal-play-big {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: rgba(59,130,246,0.2); border: 2px solid rgba(59,130,246,0.5);
+    display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+    cursor: pointer; transition: all 0.3s; margin-bottom: 16px;
+    box-shadow: 0 0 40px rgba(59,130,246,0.25);
+  }
+  .modal-play-big:hover { background: rgba(59,130,246,0.38); transform: scale(1.1); }
+  .modal-lesson-name { font-size: 0.85rem; color: var(--text-2); font-family: 'Tajawal', sans-serif; margin-top: 8px; }
+  .modal-footer { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surface-2); }
+  .modal-dur { font-size: 0.78rem; color: var(--text-2); display: flex; align-items: center; gap: 5px; }
+  .modal-actions { display: flex; gap: 8px; }
+  .modal-action-btn {
+    padding: 6px 14px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
+    cursor: pointer; font-family: 'Cairo', sans-serif; border: 1px solid var(--border);
+    background: var(--surface-3); color: var(--text-2); transition: all 0.2s;
+  }
+  .modal-action-btn:hover { color: var(--text); border-color: var(--border-accent); }
+  .modal-action-btn.primary { background: linear-gradient(135deg, var(--blue), #2563EB); color: #fff; border-color: transparent; box-shadow: 0 2px 10px rgba(59,130,246,0.3); }
+  .modal-action-btn.primary:hover { box-shadow: 0 4px 18px rgba(59,130,246,0.45); }
+
+  @media(max-width: 900px) {
+    .sidebar { width: 280px; }
+    .content-inner { padding: 16px; }
+  }
+  @media(max-width: 680px) {
+    .sidebar { display: none; }
+    .main-layout { padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <a href="course-overview.html" class="back-btn">← الكورسات</a>
+  <div class="topbar-divider"></div>
+  <div class="course-crumb">
+    <span>تطوير الويب الشامل</span>
+    <span class="crumb-sep">›</span>
+    <span>الفصل 2: HTML5</span>
+    <span class="crumb-sep">›</span>
+    <span class="crumb-current">النماذج Forms المتقدمة</span>
+  </div>
+  <div class="topbar-actions">
+    <div class="top-progress">
+      <div class="top-progress-bar"><div class="top-progress-fill"></div></div>
+      <span class="top-progress-text">32% مكتمل</span>
+    </div>
+    <button class="top-btn outline">📝 ملاحظاتي</button>
+    <button class="top-btn primary">شهادتي 🏆</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-layout">
+
+  <!-- SIDEBAR CARD -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title-row">
+        <div class="sidebar-title">محتوى الكورس</div>
+        <span class="sidebar-badge">247 محاضرة</span>
+      </div>
+      <div class="sidebar-progress">
+        <div class="sp-bar"><div class="sp-fill"></div></div>
+        <span class="sp-text">79 / 247</span>
+      </div>
+    </div>
+    <div class="sidebar-search">
+      <input type="text" class="search-input" placeholder="🔍  ابحث في المحاضرات...">
+    </div>
+    <div class="sidebar-list">
+
+      <!-- Chapter 1 -->
+      <div class="s-chapter">
+        <div class="s-chapter-header" onclick="toggleSChapter(this)">
+          <div class="s-ch-num done">✓</div>
+          <div class="s-ch-name">المقدمة وإعداد البيئة</div>
+          <span class="s-ch-count">5/5</span>
+          <span class="s-ch-arrow">▾</span>
+        </div>
+        <div class="s-lessons">
+          <div class="s-lesson" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check done">✓</div>
+              <div class="s-lesson-info"><div class="s-lesson-name">مرحبًا بك في الكورس</div></div>
+              <span class="s-lesson-type">▶</span>
+              <span class="s-lesson-dur">5:30</span>
+              <button class="watch-btn" onclick="openVideoModal(event, 'مرحبًا بك في الكورس', '5:30')">▶ شاهد</button>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">⏱</span><span class="detail-label">المدة:</span><span class="detail-value">5 دقائق و30 ثانية</span></div>
+                <div class="detail-row"><span class="detail-icon">✅</span><span class="detail-label">الحالة:</span><span class="detail-value" style="color:var(--green)">مكتملة</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-lesson" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check done">✓</div>
+              <div class="s-lesson-info"><div class="s-lesson-name">تثبيت VS Code</div></div>
+              <span class="s-lesson-type">▶</span>
+              <span class="s-lesson-dur">12:00</span>
+              <button class="watch-btn" onclick="openVideoModal(event, 'تثبيت VS Code', '12:00')">▶ شاهد</button>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">⏱</span><span class="detail-label">المدة:</span><span class="detail-value">12 دقيقة</span></div>
+                <div class="detail-row"><span class="detail-icon">✅</span><span class="detail-label">الحالة:</span><span class="detail-value" style="color:var(--green)">مكتملة</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-lesson" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check done">✓</div>
+              <div class="s-lesson-info"><div class="s-lesson-name">كيف يعمل الإنترنت</div></div>
+              <span class="s-lesson-type">▶</span>
+              <span class="s-lesson-dur">18:20</span>
+              <button class="watch-btn" onclick="openVideoModal(event, 'كيف يعمل الإنترنت', '18:20')">▶ شاهد</button>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">⏱</span><span class="detail-label">المدة:</span><span class="detail-value">18 دقيقة و20 ثانية</span></div>
+                <div class="detail-row"><span class="detail-icon">✅</span><span class="detail-label">الحالة:</span><span class="detail-value" style="color:var(--green)">مكتملة</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-lesson" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check done">✓</div>
+              <div class="s-lesson-info"><div class="s-lesson-name">ملفات موارد الفصل</div></div>
+              <span class="s-lesson-type">📄</span>
+              <span class="s-lesson-dur">PDF</span>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">📄</span><span class="detail-label">النوع:</span><span class="detail-value">ملف PDF</span></div>
+                <div class="detail-row"><span class="detail-icon">✅</span><span class="detail-label">الحالة:</span><span class="detail-value" style="color:var(--green)">تم التحميل</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-lesson" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check done">✓</div>
+              <div class="s-lesson-info"><div class="s-lesson-name">اختبار المفاهيم الأساسية</div></div>
+              <span class="s-lesson-type">❓</span>
+              <span class="s-lesson-dur">10 أسئلة</span>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">❓</span><span class="detail-label">النوع:</span><span class="detail-value">اختبار</span></div>
+                <div class="detail-row"><span class="detail-icon">🏆</span><span class="detail-label">نتيجتك:</span><span class="score-pill good">90% ممتاز</span></div>
+                <div class="detail-row"><span class="detail-icon">🔢</span><span class="detail-label">الأسئلة:</span><span class="detail-value">9 / 10 صحيحة</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter 2 -->
+      <div class="s-chapter">
+        <div class="s-chapter-header" onclick="toggleSChapter(this)">
+          <div class="s-ch-num">2</div>
+          <div class="s-ch-name">HTML5 من الأساس</div>
+          <span class="s-ch-count">3/18</span>
+          <span class="s-ch-arrow">▾</span>
+        </div>
+        <div class="s-lessons">
+          <div class="s-lesson" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check done">✓</div>
+              <div class="s-lesson-info"><div class="s-lesson-name">هيكل HTML الأساسي</div></div>
+              <span class="s-lesson-type">▶</span>
+              <span class="s-lesson-dur">20:15</span>
+              <button class="watch-btn" onclick="openVideoModal(event, 'هيكل HTML الأساسي', '20:15')">▶ شاهد</button>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">⏱</span><span class="detail-label">المدة:</span><span class="detail-value">20 دقيقة</span></div>
+                <div class="detail-row"><span class="detail-icon">✅</span><span class="detail-label">الحالة:</span><span class="detail-value" style="color:var(--green)">مكتملة</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-lesson" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check done">✓</div>
+              <div class="s-lesson-info"><div class="s-lesson-name">العناصر والوسوم</div></div>
+              <span class="s-lesson-type">▶</span>
+              <span class="s-lesson-dur">35:40</span>
+              <button class="watch-btn" onclick="openVideoModal(event, 'العناصر والوسوم', '35:40')">▶ شاهد</button>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">⏱</span><span class="detail-label">المدة:</span><span class="detail-value">35 دقيقة</span></div>
+                <div class="detail-row"><span class="detail-icon">✅</span><span class="detail-label">الحالة:</span><span class="detail-value" style="color:var(--green)">مكتملة</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-lesson active" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check active">▶</div>
+              <div class="s-lesson-info"><div class="s-lesson-name">النماذج Forms المتقدمة</div></div>
+              <span class="s-lesson-type">▶</span>
+              <span class="s-lesson-dur">28:00</span>
+              <button class="watch-btn" onclick="openVideoModal(event, 'النماذج Forms المتقدمة', '28:00')">▶ شاهد</button>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">⏱</span><span class="detail-label">المدة:</span><span class="detail-value">28 دقيقة</span></div>
+                <div class="detail-row"><span class="detail-icon">🔵</span><span class="detail-label">الحالة:</span><span class="detail-value" style="color:var(--blue-light)">قيد المشاهدة</span></div>
+                <div class="detail-row"><span class="detail-icon">⭐</span><span class="detail-label">ملاحظة:</span><span class="detail-value" style="color:var(--gold)">محاضرة مهمة</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-lesson" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check todo"></div>
+              <div class="s-lesson-info"><div class="s-lesson-name">الجداول Tables الاحترافية</div></div>
+              <span class="s-lesson-type">▶</span>
+              <span class="s-lesson-dur">22:00</span>
+              <button class="watch-btn" onclick="openVideoModal(event, 'الجداول Tables الاحترافية', '22:00')">▶ شاهد</button>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">⏱</span><span class="detail-label">المدة:</span><span class="detail-value">22 دقيقة</span></div>
+                <div class="detail-row"><span class="detail-icon">⭕</span><span class="detail-label">الحالة:</span><span class="detail-value">لم تُشاهَد بعد</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-lesson" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check todo"></div>
+              <div class="s-lesson-info"><div class="s-lesson-name">Semantic HTML5</div></div>
+              <span class="s-lesson-type">▶</span>
+              <span class="s-lesson-dur">30:10</span>
+              <button class="watch-btn" onclick="openVideoModal(event, 'Semantic HTML5', '30:10')">▶ شاهد</button>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">⏱</span><span class="detail-label">المدة:</span><span class="detail-value">30 دقيقة</span></div>
+                <div class="detail-row"><span class="detail-icon">⭕</span><span class="detail-label">الحالة:</span><span class="detail-value">لم تُشاهَد بعد</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-lesson" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check todo"></div>
+              <div class="s-lesson-info"><div class="s-lesson-name">اختبار HTML5 النهائي</div></div>
+              <span class="s-lesson-type">❓</span>
+              <span class="s-lesson-dur">15 سؤال</span>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">❓</span><span class="detail-label">النوع:</span><span class="detail-value">اختبار</span></div>
+                <div class="detail-row"><span class="detail-icon">🏆</span><span class="detail-label">نتيجتك:</span><span class="score-pill mid">65% مقبول</span></div>
+                <div class="detail-row"><span class="detail-icon">🔢</span><span class="detail-label">الأسئلة:</span><span class="detail-value">10 / 15 صحيحة</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="s-lesson" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check todo"></div>
+              <div class="s-lesson-info"><div class="s-lesson-name">مشروع: سيرة ذاتية</div></div>
+              <span class="s-lesson-type">🛠</span>
+              <span class="s-lesson-dur">مشروع</span>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">🛠</span><span class="detail-label">النوع:</span><span class="detail-value">مشروع تطبيقي</span></div>
+                <div class="detail-row"><span class="detail-icon">⭕</span><span class="detail-label">الحالة:</span><span class="detail-value">لم يُنجَز بعد</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter 3 -->
+      <div class="s-chapter collapsed">
+        <div class="s-chapter-header" onclick="toggleSChapter(this)">
+          <div class="s-ch-num">3</div>
+          <div class="s-ch-name">CSS3 والتصميم</div>
+          <span class="s-ch-count">0/22</span>
+          <span class="s-ch-arrow">▾</span>
+        </div>
+        <div class="s-lessons">
+          <div class="s-lesson" onclick="toggleLessonDetail(this)">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check locked">🔒</div>
+              <div class="s-lesson-info"><div class="s-lesson-name">محددات CSS</div></div>
+              <span class="s-lesson-type">▶</span>
+              <span class="s-lesson-dur">22:10</span>
+            </div>
+            <div class="lesson-detail-panel">
+              <div class="lesson-detail-inner">
+                <div class="detail-row"><span class="detail-icon">🔒</span><span class="detail-label">الحالة:</span><span class="detail-value" style="color:var(--text-3)">مقفل - أكمل الفصل السابق</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter 4 -->
+      <div class="s-chapter collapsed">
+        <div class="s-chapter-header" onclick="toggleSChapter(this)">
+          <div class="s-ch-num">4</div>
+          <div class="s-ch-name">JavaScript</div>
+          <span class="s-ch-count">0/35</span>
+          <span class="s-ch-arrow">▾</span>
+        </div>
+        <div class="s-lessons">
+          <div class="s-lesson">
+            <div class="s-lesson-main">
+              <div class="s-lesson-check locked">🔒</div>
+              <div class="s-lesson-info"><div class="s-lesson-name">المتغيرات</div></div>
+              <span class="s-lesson-dur">18:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- VIDEO AREA -->
+  <div class="video-area">
+
+    <!-- Video Card -->
+    <div class="video-card">
+      <div class="video-player" id="mainPlayer">
+        <div class="video-backdrop"></div>
+        <div class="video-code">
+          <span>&lt;<span style="color:#f472b6">form</span> <span style="color:#86efac">id</span>=<span style="color:#fbbf24">"contact"</span>&gt;</span>
+          <span>&nbsp;&nbsp;&lt;<span style="color:#f472b6">label</span>&gt;الاسم الكامل&lt;/<span style="color:#f472b6">label</span>&gt;</span>
+          <span>&nbsp;&nbsp;&lt;<span style="color:#f472b6">input</span> <span style="color:#86efac">type</span>=<span style="color:#fbbf24">"text"</span> <span style="color:#86efac">required</span>&gt;</span>
+          <span>&nbsp;&nbsp;&lt;<span style="color:#f472b6">label</span>&gt;البريد الإلكتروني&lt;/<span style="color:#f472b6">label</span>&gt;</span>
+          <span>&nbsp;&nbsp;&lt;<span style="color:#f472b6">input</span> <span style="color:#86efac">type</span>=<span style="color:#fbbf24">"email"</span>&gt;</span>
+          <span>&nbsp;&nbsp;&lt;<span style="color:#f472b6">button</span> <span style="color:#86efac">type</span>=<span style="color:#fbbf24">"submit"</span>&gt;إرسال&lt;/<span style="color:#f472b6">button</span>&gt;</span>
+          <span>&lt;/<span style="color:#f472b6">form</span>&gt;</span>
+        </div>
+        <div class="video-overlay" id="mainOverlay">
+          <div class="play-circle" id="mainPlayBtn" onclick="togglePlay()">▶</div>
+        </div>
+        <div class="video-label">
+          <div class="live-dot"></div> تشغيل المحاضرة
+        </div>
+        <div class="video-controls">
+          <div class="progress-track">
+            <div class="progress-played"></div>
+          </div>
+          <div class="controls-row">
+            <div class="ctrl-left">
+              <button class="ctrl-btn">⏮</button>
+              <button class="ctrl-btn" onclick="togglePlay()">▶</button>
+              <button class="ctrl-btn">⏭</button>
+              <span class="time-display">10:43 / 28:00</span>
+              <button class="ctrl-btn">🔊</button>
+            </div>
+            <div class="ctrl-right">
+              <button class="speed-badge">1×</button>
+              <button class="ctrl-btn">📝</button>
+              <button class="ctrl-btn">⛶</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="video-card-footer">
+        <div class="lesson-title-compact">النماذج Forms المتقدمة في HTML5 <span style="color:var(--gold);font-size:0.75rem;margin-right:6px;">⭐ محاضرة مهمة</span></div>
+        <div class="footer-actions">
+          <button class="action-btn">🔖 حفظ</button>
+          <button class="action-btn complete">✓ تم الإتمام</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Panel Card -->
+    <div class="content-panel">
+      <div class="content-inner">
+        <div class="lesson-meta-row">
+          <div class="lmeta">⏱ 28:00</div>
+          <div class="lmeta-dot"></div>
+          <div class="lmeta">▶ فيديو</div>
+          <div class="lmeta-dot"></div>
+          <div class="lmeta">📂 الفصل 2 · HTML5</div>
+          <div class="lmeta-dot"></div>
+          <div class="lmeta" style="color:var(--text-3)">تقدمك: <strong style="color:var(--blue-light)">38%</strong></div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab(this, 'notes')">📝 ملاحظات</button>
+          <button class="tab" onclick="switchTab(this, 'resources')">📎 الملفات</button>
+          <button class="tab" onclick="switchTab(this, 'qa')">💬 الأسئلة (12)</button>
+        </div>
+
+        <!-- Notes -->
+        <div class="tab-content active" id="tab-notes">
+          <div class="note-box">
+            <h4>ملخص المحاضرة</h4>
+            <p>في هذه المحاضرة نتعلم كيفية بناء نماذج HTML5 احترافية وتفاعلية. النماذج هي وسيلة التواصل الأساسية بين المستخدم وتطبيق الويب، وتشمل: حقول الإدخال، القوائم المنسدلة، مربعات الاختيار، وأزرار الإرسال.</p>
+            <div class="code-block">
+<span class="comment">&lt;!-- نموذج تسجيل مستخدم --&gt;</span>
+&lt;<span style="color:#f472b6">form</span> <span style="color:#86efac">action</span>=<span style="color:#fbbf24">"/register"</span> <span style="color:#86efac">method</span>=<span style="color:#fbbf24">"POST"</span>&gt;
+  &lt;<span style="color:#f472b6">fieldset</span>&gt;
+    &lt;<span style="color:#f472b6">legend</span>&gt;البيانات الشخصية&lt;/<span style="color:#f472b6">legend</span>&gt;
+    &lt;<span style="color:#f472b6">label</span> <span style="color:#86efac">for</span>=<span style="color:#fbbf24">"name"</span>&gt;الاسم&lt;/<span style="color:#f472b6">label</span>&gt;
+    &lt;<span style="color:#f472b6">input</span> <span style="color:#86efac">type</span>=<span style="color:#fbbf24">"text"</span> <span style="color:#86efac">id</span>=<span style="color:#fbbf24">"name"</span> <span style="color:#86efac">required</span> <span style="color:#86efac">minlength</span>=<span style="color:#fbbf24">"3"</span>&gt;
+    &lt;<span style="color:#f472b6">input</span> <span style="color:#86efac">type</span>=<span style="color:#fbbf24">"email"</span> <span style="color:#86efac">placeholder</span>=<span style="color:#fbbf24">"user@email.com"</span>&gt;
+    &lt;<span style="color:#f472b6">input</span> <span style="color:#86efac">type</span>=<span style="color:#fbbf24">"password"</span> <span style="color:#86efac">minlength</span>=<span style="color:#fbbf24">"8"</span>&gt;
+  &lt;/<span style="color:#f472b6">fieldset</span>&gt;
+  &lt;<span style="color:#f472b6">button</span> <span style="color:#86efac">type</span>=<span style="color:#fbbf24">"submit"</span>&gt;إنشاء الحساب&lt;/<span style="color:#f472b6">button</span>&gt;
+&lt;/<span style="color:#f472b6">form</span>&gt;
+            </div>
+          </div>
+          <div class="note-box">
+            <h4>أنواع input المهمة في HTML5</h4>
+            <p>
+              <strong style="color:var(--blue-light)">text</strong> - نص عادي &nbsp;·&nbsp;
+              <strong style="color:var(--blue-light)">email</strong> - بريد إلكتروني &nbsp;·&nbsp;
+              <strong style="color:var(--blue-light)">password</strong> - كلمة مرور &nbsp;·&nbsp;
+              <strong style="color:var(--blue-light)">number</strong> - أرقام &nbsp;·&nbsp;
+              <strong style="color:var(--blue-light)">date</strong> - تاريخ &nbsp;·&nbsp;
+              <strong style="color:var(--blue-light)">file</strong> - رفع ملف &nbsp;·&nbsp;
+              <strong style="color:var(--blue-light)">checkbox</strong> - خيار متعدد &nbsp;·&nbsp;
+              <strong style="color:var(--blue-light)">radio</strong> - خيار واحد
+            </p>
+          </div>
+        </div>
+
+        <!-- Resources -->
+        <div class="tab-content" id="tab-resources">
+          <div class="resource-item">
+            <div class="res-icon pdf">📄</div>
+            <div>
+              <div class="res-name">ملخص محاضرة Forms.pdf</div>
+              <div class="res-desc">ملخص كامل لجميع أنواع Input والخصائص المهمة</div>
+            </div>
+            <span class="res-dl" title="تحميل">⬇</span>
+          </div>
+          <div class="resource-item">
+            <div class="res-icon code">💻</div>
+            <div>
+              <div class="res-name">كود المحاضرة - forms-complete.zip</div>
+              <div class="res-desc">الكود الكامل للأمثلة المشروحة في الفيديو</div>
+            </div>
+            <span class="res-dl" title="تحميل">⬇</span>
+          </div>
+          <div class="resource-item">
+            <div class="res-icon link">🔗</div>
+            <div>
+              <div class="res-name">MDN Web Docs - HTML Forms</div>
+              <div class="res-desc">توثيق رسمي شامل لنماذج HTML</div>
+            </div>
+            <span class="res-dl">↗</span>
+          </div>
+          <div class="resource-item">
+            <div class="res-icon link">🔗</div>
+            <div>
+              <div class="res-name">تمرين عملي - CSS Form Styling</div>
+              <div class="res-desc">تحدٍّ إضافي لتصميم نموذج احترافي بالـ CSS</div>
+            </div>
+            <span class="res-dl">↗</span>
+          </div>
+        </div>
+
+        <!-- Q&A -->
+        <div class="tab-content" id="tab-qa">
+          <div class="qa-input-wrap">
+            <textarea class="qa-input" placeholder="اكتب سؤالك هنا... سيرد عليك المدرب في أقرب وقت ممكن"></textarea>
+            <div class="qa-input-footer">
+              <button class="qa-submit">إرسال السؤال</button>
+            </div>
+          </div>
+          <div class="qa-item">
+            <div class="qa-header">
+              <div class="qa-av" style="background:linear-gradient(135deg,#6C63FF,#a855f7)">س</div>
+              <div class="qa-name">سارة محمد</div>
+              <span class="qa-time">منذ يومين</span>
+            </div>
+            <div class="qa-body">ما الفرق بين action و method في الـ form؟ ومتى نستخدم GET بدلاً من POST؟</div>
+            <div class="qa-answer">
+              <div class="qa-answer-header">
+                <div class="qa-av" style="background:linear-gradient(135deg,#3B82F6,#818cf8); width:28px; height:28px; font-size:0.72rem;">أح</div>
+                <div class="qa-name" style="font-size:0.8rem;">أ. أحمد منصور</div>
+                <span class="instructor-tag">المدرب</span>
+              </div>
+              <div class="qa-answer-body">
+                سؤال ممتاز! action تحدد الرابط الذي يُرسل إليه النموذج. أما method: GET يُستخدم للبحث (البيانات تظهر في الرابط)، POST للبيانات الحساسة كتسجيل الدخول. القاعدة: كل ما يغير بيانات في الخادم → POST 🎯
+              </div>
+            </div>
+          </div>
+          <div class="qa-item">
+            <div class="qa-header">
+              <div class="qa-av" style="background:linear-gradient(135deg,#D4A853,#F0C97A); color:#1a1a26">ك</div>
+              <div class="qa-name">كريم العبدالله</div>
+              <span class="qa-time">منذ 5 أيام</span>
+            </div>
+            <div class="qa-body">هل يمكن التحقق من صحة النموذج بدون JavaScript باستخدام HTML5 فقط؟</div>
+            <div class="qa-answer">
+              <div class="qa-answer-header">
+                <div class="qa-av" style="background:linear-gradient(135deg,#3B82F6,#818cf8); width:28px; height:28px; font-size:0.72rem;">أح</div>
+                <div class="qa-name" style="font-size:0.8rem;">أ. أحمد منصور</div>
+                <span class="instructor-tag">المدرب</span>
+              </div>
+              <div class="qa-answer-body">
+                نعم! HTML5 يوفر تحققًا مدمجًا مثل required، minlength، maxlength، pattern، type="email"، type="url". لكن لمزيد من التحكم والرسائل المخصصة ستحتاج JS. سنغطي هذا في فصل JavaScript ✅
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lesson Nav -->
+      <div class="lesson-nav">
+        <button class="lnav-btn lnav-prev">← السابقة</button>
+        <button class="lnav-btn lnav-complete">✓ تم الإتمام</button>
+        <button class="lnav-btn lnav-next">التالية →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div class="video-modal-overlay" id="videoModal" onclick="closeModalOnOverlay(event)">
+  <div class="video-modal" id="videoModalBox">
+    <div class="video-modal-header">
+      <div class="modal-title" id="modalTitle">عنوان المحاضرة</div>
+      <button class="modal-close" onclick="closeVideoModal()">✕</button>
+    </div>
+    <div class="modal-video-body">
+      <div class="modal-video-bg">
+        <span>&lt;<span style="color:#f472b6">form</span>&gt;</span>
+        <span>&nbsp;&nbsp;&lt;<span style="color:#f472b6">input</span> <span style="color:#86efac">type</span>=<span style="color:#fbbf24">"text"</span>&gt;</span>
+        <span>&lt;/<span style="color:#f472b6">form</span>&gt;</span>
+      </div>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,0.3);">
+        <div class="modal-play-big" id="modalPlayBtn" onclick="toggleModalPlay()">▶</div>
+        <div class="modal-lesson-name" id="modalLessonName"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="modal-dur">⏱ <span id="modalDuration">--:--</span></div>
+      <div class="modal-actions">
+        <button class="modal-action-btn" onclick="closeVideoModal()">إغلاق</button>
+        <button class="modal-action-btn primary">تم الإتمام ✓</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleSChapter(header) {
+    header.parentElement.classList.toggle('collapsed');
+  }
+
+  let detailOpenLesson = null;
+  function toggleLessonDetail(lesson) {
+    // Check if click was on watch button - ignore
+    if (event.target.classList.contains('watch-btn')) return;
+
+    const panel = lesson.querySelector('.lesson-detail-panel');
+    if (!panel) return;
+
+    // Close previously open panel
+    if (detailOpenLesson && detailOpenLesson !== lesson) {
+      const prev = detailOpenLesson.querySelector('.lesson-detail-panel');
+      if (prev) prev.classList.remove('open');
+    }
+
+    panel.classList.toggle('open');
+    detailOpenLesson = panel.classList.contains('open') ? lesson : null;
+
+    // Also mark as active
+    document.querySelectorAll('.s-lesson').forEach(l => {
+      if (l !== lesson) l.classList.remove('selected-highlight');
+    });
+  }
+
+  function switchTab(btn, tabId) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + tabId).classList.add('active');
+  }
+
+  let playing = false;
+  function togglePlay() {
+    playing = !playing;
+    const btn = document.getElementById('mainPlayBtn');
+    const overlay = document.getElementById('mainOverlay');
+    if (playing) {
+      btn.innerHTML = '⏸';
+      btn.style.background = 'rgba(59,130,246,0.3)';
+      overlay.style.background = 'transparent';
+    } else {
+      btn.innerHTML = '▶';
+      btn.style.background = '';
+      overlay.style.background = '';
+    }
+  }
+
+  // Video Modal
+  let modalPlaying = false;
+  function openVideoModal(e, title, duration) {
+    e.stopPropagation();
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalLessonName').textContent = title;
+    document.getElementById('modalDuration').textContent = duration;
+    document.getElementById('videoModal').classList.add('open');
+    modalPlaying = false;
+    document.getElementById('modalPlayBtn').innerHTML = '▶';
+  }
+
+  function closeVideoModal() {
+    document.getElementById('videoModal').classList.remove('open');
+    modalPlaying = false;
+  }
+
+  function closeModalOnOverlay(e) {
+    if (e.target === document.getElementById('videoModal')) closeVideoModal();
+  }
+
+  function toggleModalPlay() {
+    modalPlaying = !modalPlaying;
+    document.getElementById('modalPlayBtn').innerHTML = modalPlaying ? '⏸' : '▶';
+  }
+
+  // Keyboard shortcut
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeVideoModal();
+    if (e.key === ' ' && !e.target.matches('textarea, input')) {
+      e.preventDefault();
+      if (document.getElementById('videoModal').classList.contains('open')) {
+        toggleModalPlay();
+      } else {
+        togglePlay();
+      }
+    }
+  });
+</script>
+</body>
+</html>

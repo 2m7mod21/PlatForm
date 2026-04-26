@@ -1,0 +1,1601 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="shortcut icon" type="image/png" href="https://elhegazia.com/assets/images/logo/logo_hegazi.png">
+
+    <link rel="stylesheet" href="https://elhegazia.com/dashboard/assets/css/styles.css">
+
+    <title> المحاضرة - منصة الأستاذ عبد الوهاب حجازي </title>
+    
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+    
+    <style>
+        :root {
+            --dark-bg: #10141d;
+            --dark-secondary: #1a1e28;
+            --dark-card: #1f232d;
+            --gold-primary: #d4af37;
+            --gold-secondary: #b8860b;
+            --text-white: #f8f9fa;
+            --text-muted: #adb5bd;
+            --border-color: rgba(212, 175, 55, 0.15);
+        }
+
+        /*
+        ============================================
+        1. GLOBAL DASHBOARD STYLES
+        ============================================
+        */
+        body, .page-wrapper, .container-fluid {
+            background-color: var(--dark-bg) !important;
+            font-family: 'Cairo', sans-serif;
+            color: var(--text-white);
+        }
+        
+        h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+             font-family: 'Amiri', serif;
+             color: var(--text-white) !important;
+        }
+
+        .card {
+            background-color: var(--dark-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-white);
+            border-radius: 15px;
+        }
+        .card-title { color: var(--text-white); }
+        .card-subtitle { color: var(--text-muted); }
+        .shadow-none { box-shadow: none !important; }
+
+        /*
+        ============================================
+        2. SIDEBAR & TOPBAR
+        ============================================
+        */
+        .left-sidebar, .left-sidebar .scroll-sidebar {
+            background: var(--dark-secondary);
+            border-left: 1px solid var(--border-color);
+        }
+        .topbar {
+            background: var(--dark-secondary);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        .brand-logo {
+            border-bottom: 1px solid var(--border-color);
+        }
+        .sidebar-nav ul .sidebar-item .sidebar-link {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .sidebar-nav ul .sidebar-item .sidebar-link:hover {
+            color: var(--gold-primary);
+            background-color: rgba(212, 175, 55, 0.1);
+        }
+        .sidebar-nav ul .sidebar-item.selected > .sidebar-link, .sidebar-nav ul .sidebar-item .sidebar-link.active {
+            background-color: var(--gold-primary) !important;
+            color: var(--dark-bg) !important;
+        }
+        .sidebar-nav ul .sidebar-item.selected > .sidebar-link .ti, .sidebar-nav ul .sidebar-item .sidebar-link.active .ti {
+            color: var(--dark-bg) !important;
+        }
+        .sidebar-nav ul .sidebar-item .sidebar-link .ti {
+            color: var(--text-muted);
+        }
+        .sidebar-nav ul .sidebar-item .sidebar-link:hover .ti {
+            color: var(--gold-primary);
+        }
+        .dropdown-menu {
+            background-color: var(--dark-card);
+            border-color: var(--border-color);
+        }
+        .dropdown-menu .d-flex h5, .dropdown-menu .d-flex h6 {
+            color: var(--text-white) !important;
+        }
+        .btn-outline-primary {
+            border-color: var(--gold-primary);
+            color: var(--gold-primary);
+        }
+        .btn-outline-primary:hover {
+            background-color: var(--gold-primary);
+            color: var(--dark-bg);
+        }
+        .sidebartoggler {
+            color: var(--text-white) !important;
+        }
+        .topbar .navbar .navbar-nav .nav-item .nav-link {
+            color: var(--text-white);
+        }
+
+        /*
+        ============================================
+        3. PAGE CONTENT STYLES
+        ============================================
+        */
+        .alert {
+            border-radius: 12px;
+            font-weight: 600;
+            border-width: 1px;
+            border-style: solid;
+        }
+        .alert-success {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+            border-color: rgba(40, 167, 69, 0.5);
+        }
+        .alert-danger {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+            border-color: rgba(220, 53, 69, 0.5);
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--dark-card), var(--dark-secondary));
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+        }
+        .welcome-banner .card-title {
+            color: var(--gold-primary);
+            font-family: 'Amiri', serif;
+            font-size: 2rem;
+        }
+        .welcome-banner .card-subtitle {
+            color: var(--text-white);
+            font-size: 1.2rem;
+        }
+        .welcome-banner .img-fluid {
+            opacity: 0.1;
+            max-width: 180px;
+        }
+
+        .action-card {
+            background: var(--dark-card);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 15px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+        .action-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--gold-primary);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .action-card .action-icon-wrapper {
+            background-color: rgba(212, 175, 55, 0.1);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem auto;
+            transition: all 0.4s ease;
+        }
+        .action-card:hover .action-icon-wrapper {
+            background-color: var(--gold-primary);
+            transform: scale(1.1);
+        }
+        .action-card .action-icon {
+            font-size: 2.2rem;
+            color: var(--gold-primary);
+            transition: all 0.4s ease;
+        }
+        .action-card:hover .action-icon {
+            color: var(--dark-bg);
+        }
+        .action-card h6 {
+            color: var(--text-white);
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Amiri', serif;
+        }
+
+        .swiper-slide img {
+            border-radius: 15px;
+            border: 2px solid var(--border-color);
+        }
+        .swiper-pagination-bullet-active {
+            background: var(--gold-primary);
+        }
+
+        .post-card {
+            height: 100%;
+        }
+        .post-card .card-img {
+            height: 180px;
+            object-fit: cover;
+        }
+        .post-card .badge {
+            background-color: rgba(212, 175, 55, 0.1) !important;
+            color: var(--gold-primary) !important;
+            border: 1px solid var(--gold-primary) !important;
+        }
+
+        .toast.toast-onload {
+            background-color: var(--dark-secondary) !important;
+            border: 1px solid var(--gold-primary) !important;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-radius: 12px;
+        }
+        .toast .toast-body h5 {
+            color: var(--gold-primary) !important;
+        }
+         .toast .toast-body h6 {
+            color: var(--text-white) !important;
+        }
+    </style>
+                <link rel="stylesheet" href="https://elhegazia.com/dashboard/assets/css/devtools-guard.css?v=1">
+        </head>
+<body>
+
+    <div id="devtoolsGuardOverlay" class="devtools-guard-overlay" aria-live="assertive">
+        <div class="devtools-guard-box">
+            <h3>تم إيقاف عرض الصفحة مؤقتًا</h3>
+            <p>يرجى إغلاق أدوات المطور أو نافذة فحص العناصر للمتابعة.</p>
+        </div>
+    </div>
+
+<div id="main-wrapper"  data-devtools-guard-root >
+    <aside class="left-sidebar with-vertical">
+        <div>
+            <div class="brand-logo d-flex align-items-center justify-content-between pb-2 pt-3">
+                <a href="https://elhegazia.com" class="text-nowrap logo-img text-center w-100">
+                    <img src="https://elhegazia.com/assets/images/logo/logo_hegazi.png" width="50%" alt="Logo-light">
+                </a>
+                <a href="javascript:void(0)" class="sidebartoggler ms-auto text-decoration-none fs-5 d-block d-xl-none">
+                    <i class="ti ti-x"></i>
+                </a>
+            </div>
+            <nav class="sidebar-nav scroll-sidebar" data-simplebar="">
+                <ul id="sidebarnav">
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="https://elhegazia.com/home" aria-expanded="false">
+                            <span><i class="ti ti-home"></i></span><span class="hide-menu">الرئيسية</span>
+                        </a>
+                    </li>
+                    
+                                        <li class="sidebar-item">
+                        <a class="sidebar-link" href="https://elhegazia.com/home/courses?course=92" aria-expanded="false">
+                            <span><i class="ti ti-book"></i></span><span class="hide-menu">الكورسات</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="https://elhegazia.com/home/boards" aria-expanded="false">
+                            <span><i class="ti ti-chalkboard"></i></span><span class="hide-menu">سبورات الشرح</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="https://elhegazia.com/home/documents" aria-expanded="false">
+                            <span><i class="ti ti-file-text"></i></span><span class="hide-menu">المذكرات</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="https://elhegazia.com/home/top-board" aria-expanded="false">
+                            <span><i class="ti ti-star"></i></span><span class="hide-menu">لوحة الشرف</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="https://elhegazia.com/home/permission" aria-expanded="false">
+                            <span><i class="ti ti-key"></i></span><span class="hide-menu">التفعيل بالكود</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="https://elhegazia.com/home/contact" aria-expanded="false">
+                            <span><i class="ti ti-messages"></i></span><span class="hide-menu">تواصل مع المعلم</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-item">
+                        <a class="sidebar-link" href="https://elhegazia.com/home/profile" aria-expanded="false">
+                            <span><i class="ti ti-user-circle"></i></span><span class="hide-menu">سجل الطالب</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <div class="page-wrapper">
+        <header class="topbar">
+            <div class="with-vertical">
+                <nav class="navbar navbar-expand-lg p-0">
+                    
+                    <ul class="navbar-nav">
+                        <li class="nav-item d-xl-none">
+                            <a class="nav-link sidebartoggler nav-icon-hover-bg me-n3" id="headerCollapse" href="javascript:void(0)">
+                                <i class="ti ti-menu-2"></i>
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    
+                    <a href="https://elhegazia.com/home" class="text-nowrap nav-link d-none d-xl-block">
+                         <img src="https://elhegazia.com/assets/images/logo/logo_hegazi.png" width="50" alt="Logo-light">
+                    </a>
+
+                    
+                    <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-center">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link pe-0" href="javascript:void(0)" id="drop1" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="d-flex align-items-center">
+                                    <div class="user-profile-img">
+                                                                                    <img src="https://elhegazia.com/dashboard/assets/images/profile/user-1.jpg" class="rounded-circle" width="35" height="35" alt="">
+                                                                            </div>
+                                </div>
+                            </a>
+                            <div class="dropdown-menu content-dd dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop1">
+                                <div class="profile-dropdown position-relative" data-simplebar="">
+                                    <div class="d-flex align-items-center py-9 mx-7 border-bottom">
+                                                                                    <img src="https://elhegazia.com/dashboard/assets/images/profile/user-1.jpg" class="rounded-circle" width="80" height="80" alt="">
+                                                                                <div class="ms-3">
+                                            <h5 class="mb-1 fs-3">محمود شادي محمد منصور</h5>
+                                        </div>
+                                    </div>
+                                    <div class="message-body">
+                                        <a href="https://elhegazia.com/home/profile" class="py-8 px-7 mt-8 d-flex align-items-center">
+                                            <span class="d-flex align-items-center justify-content-center bg-light-primary rounded-1 p-6">
+                                                <img src="https://elhegazia.com/dashboard/assets/images/svgs/icon-account.svg" alt="" width="24" height="24">
+                                            </span>
+                                            <div class="w-75 d-inline-block v-middle ps-3">
+                                                <h6 class="mb-1 fs-3 fw-semibold lh-base">سجل الطالب</h6>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <div class="d-grid py-4 px-7 pt-8">
+                                        <a href="https://elhegazia.com/logout" class="btn btn-outline-primary">تسجيل الخروج</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <div class="body-wrapper">
+            <div class="container-fluid">
+                
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+<link rel="stylesheet" href="https://cdn.vidstack.io/player/theme.css" />
+<link rel="stylesheet" href="https://cdn.vidstack.io/player/video.css" />
+<script src="https://cdn.vidstack.io/player" type="module"></script>
+
+
+
+
+<style>
+    /* --- استيراد الخطوط من Google Fonts --- */
+    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap');
+
+    /* --- متغيرات الهوية البصرية --- */
+    :root {
+        --dark-bg: #10141d;
+        --dark-secondary: #1a1e28;
+        --dark-card: #1f232d;
+        --gold-primary: #d4af37;
+        --gold-secondary: #b8860b;
+        --text-primary: #f8f9fa;
+        --text-muted: #adb5bd;
+        --border-color: rgba(212, 175, 55, 0.15);
+        --danger-color: #dc3545;
+    }
+
+    /* --- الأنماط العامة --- */
+    body {
+        background-color: var(--dark-bg) !important;
+        color: var(--text-primary);
+        font-family: 'Cairo', sans-serif;
+    }
+
+    h1, h2, h3, h4, h5, h6, .fw-semibold {
+        font-family: 'Amiri', serif;
+        color: var(--gold-primary);
+    }
+    
+    .card {
+        background-color: var(--dark-card) !important;
+        border: 1px solid var(--border-color) !important;
+        border-radius: 15px !important;
+        color: var(--text-primary);
+    }
+
+    /* --- ترويسة الصفحة --- */
+    .card.bg-primary-subtle {
+        background-color: var(--dark-secondary) !important;
+        box-shadow: none !important;
+    }
+    .breadcrumb {
+        background: transparent;
+        padding: 0;
+    }
+    .breadcrumb-item a.blog_link {
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+    .breadcrumb-item a.blog_link:hover,
+    .breadcrumb-item[aria-current="page"] a.blog_link {
+        color: var(--gold-primary);
+    }
+    .breadcrumb-item i {
+        color: var(--gold-primary);
+    }
+    .breadcrumb-item+.breadcrumb-item::before {
+        color: var(--text-muted) !important;
+        float: right;
+        padding-left: 0.5rem;
+    }
+
+    /* --- تصميم حاوية الفيديو الآمنة --- */
+    .video-wrapper {
+        position: relative;
+        width: 100%;
+        padding-top: 56.25%; /* 16:9 Aspect Ratio */
+        border-radius: 15px;
+        overflow: hidden;
+        background-color: #000;
+    }
+    .video-wrapper media-player { /* Targeting the new player inside the wrapper */
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+    .video-wrapper .overlay-top {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 50px; 
+        z-index: 1; 
+    }
+    .video-wrapper::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 150px; 
+        height: 50px; 
+        z-index: 2; 
+    }
+
+    /* --- Vidstack Player Customization --- */
+    media-player {
+        --media-brand: var(--gold-primary); 
+        --media-focus-ring-color: rgba(212, 175, 55, 0.5);
+        --media-control-bg: rgba(0, 0, 0, 0.6);
+        --media-button-icon-color: #ffffff;
+        --media-time-color: #ffffff;
+        --media-slider-track-bg: rgba(255, 255, 255, 0.3);
+        --media-slider-track-fill-color: var(--media-brand);
+        --media-slider-thumb-bg: #ffffff;
+        --media-menu-bg: #1c1c1c;
+        --media-menu-color: #ffffff;
+        --media-menu-button-hover-bg: #333333;
+    }
+
+    media-poster {
+        object-fit: contain;
+    }
+
+    media-menu-item::part(label),
+    media-radio::part(label) {
+        color: #ffffff !important;
+    }
+
+    media-menu-item::part(hint),
+    media-radio::part(hint) {
+        color: #e0e0e0 !important;
+    }
+
+    /* --- زر الإعجاب --- */
+    .like-button {
+        cursor: pointer;
+        border: 1px solid var(--border-color);
+        background-color: var(--dark-card);
+        padding: 10px 15px;
+        border-radius: 50px;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+    .like-button:hover {
+        border-color: var(--gold-primary);
+        background-color: var(--dark-secondary);
+    }
+    .heart-icon {
+        width: 24px;
+        height: 24px;
+        fill: var(--text-muted);
+        transition: fill 0.3s, transform 0.3s;
+    }
+    .like-button.liked .heart-icon {
+        fill: var(--danger-color);
+        transform: scale(1.2);
+    }
+
+    /* --- تصميم التبويبات --- */
+    .nav-pills .nav-link {
+        color: var(--text-muted);
+        font-weight: 600;
+        border-radius: 10px;
+        margin: 0 5px;
+    }
+    .nav-pills .nav-link.active, .nav-pills .show>.nav-link {
+        color: var(--gold-primary);
+        background-color: transparent;
+        border-bottom: 3px solid var(--gold-primary);
+        border-radius: 0;
+    }
+    .tab-content {
+        margin-top: 1rem;
+    }
+    .tab-content .card-header {
+        background-color: var(--dark-secondary) !important;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .tab-content .card-header h4 {
+        color: var(--text-primary) !important;
+    }
+
+    /* --- بطاقة الوصف --- */
+    .description-card h5 {
+        color: var(--text-primary);
+        font-family: 'Cairo', sans-serif;
+        font-weight: 600;
+    }
+    .description-card span, .description-card h6 {
+        color: var(--text-muted);
+        font-family: 'Cairo', sans-serif;
+    }
+    .description-card svg {
+        color: var(--gold-primary);
+        margin-left: 8px;
+    }
+    .description-card .btn-sm {
+        background-image: linear-gradient(45deg, var(--gold-secondary), var(--gold-primary));
+        border: none;
+        color: var(--dark-bg);
+        font-weight: 600;
+        padding: 5px 15px;
+        border-radius: 50px;
+    }
+    .description-card .btn-sm a {
+        color: var(--dark-bg) !important;
+    }
+    .description-card .btn-danger {
+        background: var(--danger-color);
+    }
+
+    /* --- بطاقة الورق --- */
+    .item-card.card-post {
+        background-color: var(--dark-secondary) !important;
+        border: 1px solid var(--border-color);
+        padding: 1rem;
+    }
+    .item-card i {
+        color: var(--gold-primary);
+    }
+    .item-card .card-footer {
+        background: transparent;
+        border: none;
+    }
+    .item-card h6 {
+        color: var(--text-primary);
+    }
+    .item-card .btn-primary {
+        background-image: linear-gradient(45deg, var(--gold-secondary), var(--gold-primary));
+        border: none;
+        color: var(--dark-bg);
+        font-weight: 600;
+    }
+
+    /* --- قسم التعليقات --- */
+    .comment-form textarea, .comment-form input {
+        background-color: var(--dark-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        border-radius: 10px;
+    }
+    .comment-form textarea:focus, .comment-form input:focus {
+        background-color: var(--dark-bg);
+        border-color: var(--gold-primary);
+        box-shadow: 0 0 0 0.25rem rgba(212, 175, 55, 0.25);
+        color: var(--text-primary);
+    }
+    .comment-form .btn-primary {
+        background-image: linear-gradient(45deg, var(--gold-secondary), var(--gold-primary));
+        border: none;
+        color: var(--dark-bg);
+        font-weight: 600;
+        padding: 10px 25px;
+        border-radius: 50px;
+    }
+    .comment-form .btn-check:checked+.btn {
+        background-color: var(--gold-primary);
+        border-color: var(--gold-primary);
+        color: var(--dark-bg);
+    }
+    .comment-form .btn-outline-danger {
+        color: var(--danger-color);
+        border-color: var(--danger-color);
+    }
+    .comment-form .btn-outline-primary {
+        color: var(--gold-primary);
+        border-color: var(--gold-primary);
+    }
+    .comments-count-badge {
+        background-color: rgba(212, 175, 55, 0.2) !important;
+        color: var(--gold-primary) !important;
+        padding: 8px 12px !important;
+        border-radius: 10px !important;
+    }
+    .comment-item {
+        background-color: var(--dark-secondary) !important;
+        color: var(--text-primary) !important;
+    }
+    .comment-item h6 {
+        color: var(--text-primary);
+    }
+    .comment-item .bg-primary {
+        background-color: var(--gold-primary) !important;
+    }
+    .comment-item .text-primary {
+        color: var(--gold-primary) !important;
+    }
+    .comment-item .bg-primary-subtle {
+        background-color: var(--dark-card) !important;
+    }
+</style>
+
+<div class="container mt-3">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card bg-primary-subtle shadow-none position-relative overflow-hidden mb-4">
+                <div class="card-body px-4 py-3">
+                    <div class="row align-items-center">
+                        <div class="col-9">
+                            <h4 class="fw-semibold mb-8">مشاهدة المحاضرة</h4>
+                            <nav aria-label="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="breadcrumb-item">
+                                        <a href="https://elhegazia.com/home" class="blog_link"><i class="uil uil-angle-double-left"></i>الصفحه الرئيسيه</a>
+                                    </li>
+                                    <li class="breadcrumb-item" aria-current="page">
+                                        <a href="https://elhegazia.com/home/months" class="blog_link"><i class="uil uil-angle-double-left"></i>الأشهر</a>
+                                    </li>
+                                    <li class="breadcrumb-item" aria-current="page">
+                                        <a href="https://elhegazia.com/home/lecture/1138" class="blog_link"><i class="uil uil-angle-double-left"></i>مشاهدة المحاضرة</a>
+                                    </li>
+                                </ol>
+                            </nav>
+                        </div>
+                        <div class="col-3">
+                            <div class="text-center mb-n5">
+                                <img src="https://elhegazia.com/dashboard/assets/images/breadcrumb/ChatBc.png" alt="" class="img-fluid mb-n4" style="opacity: 0.2;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+        
+<div class="container">
+    <div class="row">
+        <div class="col-lg-7">
+            
+            <div class="video-wrapper" oncontextmenu="return false;">
+                <media-player title="مراجعة مقاسمة الجد للأخوة والحمل والوصية الواجبة - 3ث 2026" src="youtube/https://youtu.be/QSIgmFAVG8I?si=a9QpFk0g2mzK8uiJ" poster="https://i3.ytimg.com/vi/QSIgmFAVG8I/maxresdefault.jpg" playsinline>
+                    <media-provider></media-provider>
+                    <media-video-layout></media-video-layout>
+                </media-player>
+                <div class="overlay-top"></div>
+            </div>
+            
+            <div class="row mt-3">
+                <div class="col-lg-12">
+                    <button class="like-button " data-post-id="1138">
+                        <svg class="heart-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-heart-fill" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-5">
+            
+            <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="pills-home-tab" data-bs-toggle="pill" data-bs-target="#pills-home" type="button" role="tab" aria-controls="pills-home" aria-selected="true">
+                        الوصف
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="pills-profile-tab" data-bs-toggle="pill" data-bs-target="#pills-profile" type="button" role="tab" aria-controls="pills-profile" aria-selected="false">
+                        الورق
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="pills-comments-tab" data-bs-toggle="pill" data-bs-target="#pills-comments" type="button" role="tab" aria-controls="pills-comments" aria-selected="false">
+                        التعليقات
+                    </button>
+                </li>
+            </ul>
+            <div class="tab-content" id="pills-tabContent">
+                
+                <div class="tab-pane fade show active" id="pills-home" role="tabpanel" aria-labelledby="pills-home-tab" tabindex="0">
+                    
+                    <div class="card shadow-sm description-card">
+                        <div class="card-header">
+                            <h4 class="mb-0 fs-5">الوصف</h4>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="mb-3">مراجعة مقاسمة الجد للأخوة والحمل والوصية الواجبة - 3ث 2026</h5>
+                            <div class="d-flex justify-content-between">
+                                <span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar4-week" viewBox="0 0 16 16">
+                                        <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M2 2a1 1 0 0 0-1 1v1h14V3a1 1 0 0 0-1-1zm13 3H1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1z"/>
+                                        <path d="M11 7.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm-3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm-2 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm-3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/>
+                                    </svg>
+                                    
+                                </span>
+                                <span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clock-history" viewBox="0 0 16 16">
+                                        <path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022zm2.004.45a7 7 0 0 0-.985-.299l.219-.976q.576.129 1.126.342zm1.37.71a7 7 0 0 0-.439-.27l.493-.87a8 8 0 0 1 .979.654l-.615.789a7 7 0 0 0-.418-.302zm1.834 1.79a7 7 0 0 0-.653-.796l.724-.69q.406.429.747.91zm.744 1.352a7 7 0 0 0-.214-.468l.893-.45a8 8 0 0 1 .45 1.088l-.95.313a7 7 0 0 0-.179-.483m.53 2.507a7 7 0 0 0-.1-1.025l.985-.17q.1.58.116 1.17zm-.131 1.538q.05-.254.081-.51l.993.123a8 8 0 0 1-.23 1.155l-.964-.267q.069-.247.12-.501m-.952 2.379q.276-.436.486-.908l.914.405q-.24.54-.555 1.038zm-.964 1.205q.183-.183.35-.378l.758.653a8 8 0 0 1-.401.432z"/>
+                                        <path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0z"/>
+                                        <path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5"/>
+                                    </svg>
+                                    1 day ago
+                                </span>
+                            </div>
+                            <hr style="border-color: var(--border-color);">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6>الواجب</h6>
+                                                                <button class="btn btn-secondary btn-sm" disabled>لا يوجد واجب</button>
+                                                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6>اختبار مضمن</h6>
+                                                                <button class="btn btn-secondary btn-sm" disabled>لا يوجد اختبار</button>
+                                                            </div> 
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6>اختبار قبلي</h6>
+                                                                <button class="btn btn-secondary btn-sm" disabled>لا يوجد اختبار</button>
+                                                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab" tabindex="0">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h4 class="mb-0 fs-5">الورق</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                                                <div class="text-center">
+                                    <h5 class="mb-0 fs-5" style="color: var(--text-muted);">
+                                        لا يوجد ورق لهذه المحاضرة
+                                    </h5>
+                                </div>
+                                                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-pane fade" id="pills-comments" role="tabpanel" aria-labelledby="pills-comments-tab" tabindex="0">
+                    <div class="card comment-form">
+                        <div class="card-body">
+                            <div id="gx_comment_list_wrapper">
+                                <h4 class="mb-4 fw-semibold">اترك تعليقك</h4>
+                                   <form method="POST" id="comment_form" action="https://elhegazia.com/home/comments/send">
+                                    <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                    <input type="hidden" value="1138" name="lecture_id">
+                                    <textarea class="form-control mb-4" rows="4" name="comment" placeholder="اكتب تعليقك هنا..."></textarea>
+                                    <label class="mb-2" for="show">حالة التعليق</label>
+                                    <div class="d-flex flex-wrap gap-2 mb-4">
+                                        <input type="radio" class="btn-check" name="status" id="show" value="show" checked>
+                                        <label class="btn btn-outline-primary rounded-pill font-medium" for="show">إظهار للكل</label>
+                                        <input type="radio" class="btn-check" name="status" id="hide" value="hide">
+                                        <label class="btn btn-outline-danger rounded-pill font-medium" for="hide">إخفاء</label>
+                                    </div>
+                                    <button class="btn btn-primary" type="submit">تعليق</button>
+                                </form>
+                                <hr style="border-color: var(--border-color); margin: 2rem 0;">
+                                <div class="d-flex align-items-center gap-3 mb-4">
+                                    <h4 class="mb-0 fw-semibold">التعليقات</h4>
+                                    <span class="badge comments-count-badge fs-4 fw-semibold">22</span>
+                                </div>
+                                <div class="position-relative">
+                                    <div id="comment_list_wrapper">
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">سلوى أحمد فؤاد</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        9 minutes ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله كل خير 🤍</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6498" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6498" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6498" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">مريم عادل احمد شاهين</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        15 hours ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيرا 🤎🤎🤎🤎🤎🤎</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6479" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6479" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6479" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">عمر محمود جوده على</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        16 hours ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جميل اللهم باارك🖤</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6478" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6478" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6478" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">كريمة فرج حسيني</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        18 hours ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">كلام حضرتك يبأثر فينا جدا  يا ريت كل نهاية محاضرة يبقى كدا</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6476" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6476" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6476" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">روضة اسامه عبد النبي</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        22 hours ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">ربنا يبارك فيك يا سيدنا جزاك الله عنا خير الجزاء</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6471" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6471" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6471" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">فاطمة أحمد عبدالدايم أحمد</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خير الجزاء أوفاه واصدقه ي مستر ربنا يبارك في حضرتك ويجعله في ميزان حسناتك يارب 🤲🏻❤️❤️❤️❤️🥰</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6469" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6469" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6469" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">رانيا مصطفى كامل تسن</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">تسلم لنا يا أستاذنا الكريم 
+شكراً لحضرتك جداً</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6465" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6465" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6465" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">حبيبه صابر علي محمد</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">حاضررر😂😂💗💗💗</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6463" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6463" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6463" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">زينب عادل شحاته</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيراً معلمى 💗
+ازيييك ي حبييييبه خلصى المحاضره عشان نذاكر سواا 😂💗💗
+صديقى الصدوق 🫂💗
+اسفين معلمى😂</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6462" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6462" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6462" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">زينب عادل شحاته</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيراً معلمى 💗
+ازيييك ي حبييييبه خلصى المحاضره عشان نذاكر سواا 😂💗💗
+صديقى الصدوق 🫂💗
+اسفين معلمى😂</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6461" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6461" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6461" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">زينب عادل شحاته</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيراً معلمى 💗
+ازيييك ي حبييييبه خلصى المحاضره عشان نذاكر سواا 😂💗💗
+صديقى الصدوق 🫂💗
+اسفين معلمى😂</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6460" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6460" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6460" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">زينب عادل شحاته</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيراً معلمى 💗
+ازيييك ي حبييييبه خلصى المحاضره عشان نذاكر سواا 😂💗💗
+صديقى الصدوق 🫂💗
+اسفين معلمى😂</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6459" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6459" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6459" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">زينب عادل شحاته</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيراً معلمى 💗
+ازيييك ي حبييييبه خلصى المحاضره عشان نذاكر سواا 😂💗💗
+صديقى الصدوق 🫂💗
+اسفين معلمى😂</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6458" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6458" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6458" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">حبيبه صابر علي محمد</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيرا ي مستر</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6457" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6457" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6457" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">أيه عبد الغفار عبد العاطي رشيد</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيرا يا سيدنا</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6455" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6455" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6455" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">أيه عبد الغفار عبد العاطي رشيد</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيرا يا سيدنا</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6454" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6454" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6454" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">زينب عبد الرحمن زهري</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيرا ي سيدنا</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6453" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6453" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6453" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">مؤمن ايمن عبدالراضي محمد</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيرا  بس في تعليق صغير الافتتاحه دي فيها موسيقى وجزاك الله خيرا</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6450" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6450" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6450" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">محمد محمود عبدالمرشد عبدالحكيم</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيرا ي سيدنا</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6449" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6449" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6449" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">فاطمة حسن خميس اسماعيل</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله خيرا</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6442" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6442" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6442" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">احمد محمود احمد علي</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">ربنا يجبر قلبك وييسرك أمرك يا سيدنا علي الخاتمه الجميله دي 💙</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6441" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6441" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6441" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                                    <div class="p-4 rounded-2 mb-3 comment-item" style="display: none;">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="rounded-circle text-center bg-primary" style="width: 33px; height: 33px; line-height:33px;">
+                                                        <i class="ti ti-user text-white"></i>
+                                                    </div>
+                                                    <h6 class="fw-semibold mb-0 fs-4">محمد ياسر فتحي طه</h6>
+                                                    <span class="fs-2 text-muted">
+                                                        1 day ago
+                                                    </span>
+                                                </div>
+                                                <p class="my-3">جزاك الله الخيرا</p>
+                                                <div class="gap-2">
+                                                                                                        <div style="display: none;" id="replyInComment-6440" class="mt-3">
+                                                        <form method="POST" class="comment_reply_form" action="https://elhegazia.com/home/reply/send">
+                                                            <input type="hidden" name="_token" value="EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv" autocomplete="off">                                                            <input type="hidden" value="6440" name="comment_id">
+                                                            <textarea class="form-control mb-2" rows="3" name="reply" placeholder="اكتب ردك..."></textarea>
+                                                            <button class="btn btn-primary btn-sm" type="submit">إرسال الرد</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                
+                                                                                                
+                                                <div id="replies-6440" style="display: none;" class="mt-3">
+                                                                                                    </div>
+                                            </div>
+                                                                            </div>
+                                                                        <a id="showMoreBtn" class="text-primary" style="cursor:pointer; font-weight:600;" onclick="showMoreComments()"> عرض المزيد من التعليقات...</a>
+                                    <a id="hideCommentsBtn" style="display: none;color:var(--text-muted);cursor:pointer; font-weight:600;" onclick="hideComments()">إخفاء التعليقات</a>
+                                                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+
+
+
+<script>
+// --- Vidstack Player Logic ---
+document.addEventListener('DOMContentLoaded', () => {
+    const player = document.querySelector('media-player');
+
+    if (!player) {
+        console.error('Vidstack player not found.');
+        return;
+    }
+
+    // --- Timed Quiz Logic ---
+    function convertTimeToSeconds(time) {
+        if (!time || typeof time !== 'string') return 0;
+        const parts = time.split(':').map(Number);
+        let seconds = 0;
+        if (parts.length === 3) {
+            seconds = parts[0] * 3600 + parts[1] * 60 + parts[2];
+        } else if (parts.length === 2) {
+            seconds = parts[0] * 60 + parts[1];
+        } else if (parts.length === 1) {
+            seconds = parts[0];
+        }
+        return seconds;
+    }
+
+    const examTime = '0:0';
+    const examTimeInSeconds = convertTimeToSeconds(examTime);
+    
+    if (!isNaN(examTimeInSeconds) && examTimeInSeconds > 0) {
+        player.addEventListener('time-update', (event) => {
+            const currentTime = event.detail.currentTime;
+            if (currentTime >= examTimeInSeconds) {
+                            }
+        });
+    } else {
+        console.log('No valid exam time set. Timed quiz feature is disabled.');
+    }
+
+    // --- Fullscreen Rotation Logic ---
+    function isMobileDevice() {
+        return /Mobi|Android/i.test(navigator.userAgent) || window.innerWidth <= 768;
+    }
+
+    async function handleFullscreenChange(event) {
+        if (!isMobileDevice()) {
+            return;
+        }
+        try {
+            if (screen.orientation && typeof screen.orientation.lock === 'function') {
+                if (event.detail.isFullscreen) {
+                    await screen.orientation.lock('landscape');
+                } else {
+                    screen.orientation.unlock();
+                }
+            }
+        } catch (err) {
+            console.error('Screen orientation API failed:', err);
+        }
+    }
+    player.addEventListener('fullscreen-change', handleFullscreenChange);
+});
+
+// --- Page Interactivity Logic (jQuery) ---
+$(document).ready(function () {
+    // --- Like/Unlike Button Handler ---
+    $('.like-button').on('click', function () {
+        const button = $(this);
+        const postId = button.data('post-id');
+        const isLiked = button.hasClass('liked');
+        const url = isLiked ? 'https://elhegazia.com/home/unlike' : 'https://elhegazia.com/home/like';
+        
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: {
+                lecture_id: postId,
+                _token: 'EdXP21qwFdt44DkmDzBAoJIOT9mHg42rsNZauqQv'
+            },
+            success: (data) => {
+                if (data.success) {
+                    button.toggleClass('liked');
+                }
+            },
+            error: (jqXHR, textStatus, errorThrown) => {
+                console.error('Error:', textStatus, errorThrown);
+            }
+        });
+    });
+
+    // --- New Comment Submission (AJAX) ---
+    $(document).on('submit', '#comment_form', function(e) {
+        e.preventDefault();
+        var form = $(this);
+        var url = form.prop('action');
+        var formData = new FormData(form[0]);
+
+        $.ajax({
+            url: url,
+            method: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function(response) {
+                $('#comment_list_wrapper').prepend(response.comment_html);
+                form.find('textarea[name="comment"]').val('');
+                const countBadge = $('.comments-count-badge');
+                const newCount = parseInt(countBadge.text()) + 1;
+                countBadge.text(newCount);
+            },
+            error: function(xhr) {
+                console.error('An error occurred:', xhr.responseText);
+                alert('حدث خطأ أثناء إضافة التعليق.');
+            }
+        });
+    });
+
+    // --- Reply Submission (AJAX) ---
+    $(document).on('submit', '.comment_reply_form', function(e) {
+        e.preventDefault();
+        var form = $(this);
+        var url = form.prop('action');
+        var formData = new FormData(form[0]);
+        var commentId = form.find('input[name="comment_id"]').val();
+
+        $.ajax({
+            url: url,
+            method: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function(response) {
+                var repliesContainer = $(`#replies-${commentId}`);
+                repliesContainer.append(response.reply_html).slideDown();
+                form.find('textarea[name="reply"]').val('');
+                form.parent().slideUp();
+            },
+            error: function(xhr) {
+                console.error('An error occurred:', xhr.responseText);
+                alert('حدث خطأ أثناء إضافة الرد.');
+            }
+        });
+    });
+});
+
+// --- UI Functions for Comments ---
+function showMoreComments() {
+    $('.comment-item').slideDown();
+    $('#showMoreBtn').hide();
+    $('#hideCommentsBtn').show();
+}
+
+function hideComments() {
+    $('.comment-item').each(function(index) {
+        if (index >= 2) {
+            $(this).slideUp();
+        }
+    });
+    $('#showMoreBtn').show();
+    $('#hideCommentsBtn').hide();
+}
+
+function toggleReplies(commentId) {
+    $(`#replies-${commentId}`).slideToggle();
+}
+
+function replyComment(commentId) {
+    $(`#replyInComment-${commentId}`).slideToggle();
+}
+</script>
+
+            </div>
+        </div>
+    </div>
+</div>
+<div class="dark-transparent sidebartoggler"></div>
+
+<script src="https://elhegazia.com/dashboard/assets/libs/jquery/dist/jquery.min.js"></script>
+<script src="https://elhegazia.com/dashboard/assets/js/app.min.js"></script>
+<script src="https://elhegazia.com/dashboard/assets/js/app.rtl.init.js"></script>
+<script src="https://elhegazia.com/dashboard/assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://elhegazia.com/dashboard/assets/libs/simplebar/dist/simplebar.min.js"></script>
+<script src="https://elhegazia.com/dashboard/assets/js/sidebarmenu.js"></script>
+<script src="https://elhegazia.com/dashboard/assets/js/theme.js"></script>
+    <script src="https://elhegazia.com/dashboard/assets/js/devtools-guard.js?v=1"></script>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"6be0045646cb4d599737ca34d03557b6","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
