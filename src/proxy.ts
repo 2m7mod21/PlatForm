@@ -100,6 +100,7 @@ export default async function proxy(request: NextRequest) {
     !user &&
     !path.startsWith("/maintenance") &&
     !path.startsWith("/login") &&
+    !path.startsWith("/admin-login") &&
     !path.startsWith("/api")
   ) {
     const redirectUrl = request.nextUrl.clone();
