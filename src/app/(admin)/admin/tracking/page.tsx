@@ -21,6 +21,8 @@ import {
   Loader2,
   RefreshCw,
   GraduationCap,
+  AlertCircle,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getStudentProgressOverviewAdmin } from "@/app/actions/admin";
@@ -40,6 +42,7 @@ interface StudentStat {
   best_quiz_score: number;
   last_active: string | null;
   last_login_at: string | null;
+  avatar_url?: string | null;
 }
 
 type ProfileFallbackRow = {
@@ -116,10 +119,12 @@ const item = {
   show: { y: 0, opacity: 1 },
 };
 
-function formatMinutes(mins: number) {
-  if (mins < 60) return `${Math.round(mins)} د`;
-  const hours = Math.floor(mins / 60);
-  const minutes = Math.round(mins % 60);
+function formatMinutes(mins: number | string | null | undefined) {
+  const m = typeof mins === "string" ? parseFloat(mins) : mins;
+  if (!m || isNaN(m) || m <= 0) return "0 د";
+  if (m < 60) return `${Math.round(m)} د`;
+  const hours = Math.floor(m / 60);
+  const minutes = Math.round(m % 60);
   return minutes > 0 ? `${hours}س ${minutes}د` : `${hours}س`;
 }
 
@@ -146,11 +151,14 @@ export default function AdminTrackingPage() {
   const [search, setSearch] = React.useState("");
   const [sortBy, setSortBy] = React.useState<keyof StudentStat>("total_minutes");
   const [sortDir, setSortDir] = React.useState<"asc" | "desc">("desc");
-  const [filterStatus, setFilterStatus] = React.useState("all");
+  const [filterStatus, setFilterStatus] = React.useState<"all" | "active" | "inactive" | "most_active" | "least_active">("all");
   const [selectedStudent, setSelectedStudent] = React.useState<StudentStat | null>(null);
   const [quizDetails, setQuizDetails] = React.useState<StudentQuizDetail[]>([]);
   const [courseProgress, setCourseProgress] = React.useState<StudentCourseProgress[]>([]);
   const [studentSummary, setStudentSummary] = React.useState<StudentSummary | null>(null);
+  const [courseSearch, setCourseSearch] = React.useState("");
+  const [quizSearch, setQuizSearch] = React.useState("");
+  const [sessionSearch, setSessionSearch] = React.useState("");
   const [sessions, setSessions] = React.useState<StudentSession[]>([]);
   const [loadingDetail, setLoadingDetail] = React.useState(false);
 
@@ -162,19 +170,26 @@ export default function AdminTrackingPage() {
       if (error) {
         const { data: profiles } = await supabase
           .from("profiles")
-          .select("id, full_name_ar, full_name, phone, parent_phone, grade_level, approval_status, last_login_at, created_at")
+          .select("id, full_name_ar, full_name, phone, parent_phone, grade_level, approval_status, last_login_at, created_at, avatar_url")
           .eq("role", "student");
 
-        let sessionsData: Array<{ student_id: string; duration_minutes: number | null }> = [];
+        let sessionsData: Array<{ student_id: string; duration_minutes: number | null; created_at?: string }> = [];
         try {
-          const { data: rawSessions } = await supabase.from("student_sessions").select("student_id, duration_minutes");
+          const { data: rawSessions } = await supabase.from("student_sessions").select("student_id, duration_minutes, created_at");
           sessionsData = rawSessions || [];
         } catch {
           sessionsData = [];
         }
 
         const { data: lessonProgress } = await supabase.from("lesson_progress").select("student_id, completed_at");
-        const { data: quizAttempts } = await supabase.from("quiz_attempts").select("student_id, total_score, quiz:quizzes(max_score)");
+        const { data: rawQuizzes } = await supabase.from("quiz_attempts").select("student_id, total_score, quiz_id, quizzes(max_score)");
+        const quizzesData = (rawQuizzes || []).map((q: any) => {
+          const maxScore = q.quizzes?.max_score || 100;
+          return {
+            ...q,
+            score_pct: (q.total_score / maxScore) * 100,
+          };
+        });
 
         const mapped: StudentStat[] = ((profiles || []) as ProfileFallbackRow[]).map((profile) => {
           const profileId = profile.id;
@@ -182,10 +197,10 @@ export default function AdminTrackingPage() {
           const studentLessons = ((lessonProgress || []) as LessonProgressFallbackRow[]).filter(
             (lesson) => lesson.student_id === profileId && lesson.completed_at
           );
-          const studentQuizzes = ((quizAttempts || []) as QuizAttemptFallbackRow[]).filter((attempt) => attempt.student_id === profileId);
+          const studentQuizzes = quizzesData.filter((attempt: any) => attempt.student_id === profileId);
 
           const avgScore = studentQuizzes.length
-            ? studentQuizzes.reduce((sum, attempt) => {
+            ? studentQuizzes.reduce((sum: number, attempt: any) => {
                 const quizObj = Array.isArray(attempt.quiz) ? attempt.quiz[0] : attempt.quiz;
                 const maxScore = quizObj?.max_score || 100;
                 return sum + ((attempt.total_score || 0) / maxScore) * 100;
@@ -194,7 +209,7 @@ export default function AdminTrackingPage() {
 
           const bestScore = studentQuizzes.length
             ? Math.max(
-                ...studentQuizzes.map((attempt) => {
+                ...studentQuizzes.map((attempt: any) => {
                   const quizObj = Array.isArray(attempt.quiz) ? attempt.quiz[0] : attempt.quiz;
                   const maxScore = quizObj?.max_score || 100;
                   return ((attempt.total_score || 0) / maxScore) * 100;
@@ -210,7 +225,10 @@ export default function AdminTrackingPage() {
             grade_level: profile.grade_level || "غير محدد",
             approval_status: profile.approval_status || "pending",
             registered_at: profile.created_at,
-            total_minutes: studentSessions.reduce((sum, session) => sum + (session.duration_minutes || 0), 0),
+            total_minutes: studentSessions.reduce((sum, session) => {
+              const mins = session.duration_minutes || 0;
+              return mins >= 15 ? sum + mins : sum;
+            }, 0),
             completed_lessons: studentLessons.length,
             total_quizzes: studentQuizzes.length,
             avg_quiz_score: avgScore,
@@ -286,14 +304,38 @@ export default function AdminTrackingPage() {
   const filtered = React.useMemo(() => {
     const normalizedSearch = search.toLowerCase();
 
-    const list = students.filter((student) => {
+    let list = students.filter((student) => {
       const matchesSearch =
         !normalizedSearch ||
         student.name.toLowerCase().includes(normalizedSearch) ||
         student.phone.includes(normalizedSearch);
-      const matchesStatus = filterStatus === "all" || student.approval_status === filterStatus;
-      return matchesSearch && matchesStatus;
+      return matchesSearch;
     });
+
+    const calculateScore = (s: StudentStat) => {
+      const timeWeight = (s.total_minutes || 0) * 0.5;
+      const lessonWeight = (s.completed_lessons || 0) * 10;
+      const quizWeight = (s.avg_quiz_score || 0) * 0.4;
+      const countQuizWeight = (s.total_quizzes || 0) * 5;
+      return timeWeight + lessonWeight + quizWeight + countQuizWeight;
+    };
+
+    if (filterStatus === "most_active") {
+      list = [...list].sort((a, b) => calculateScore(b) - calculateScore(a));
+    } else if (filterStatus === "least_active") {
+      list = [...list].sort((a, b) => calculateScore(a) - calculateScore(b));
+    } else if (filterStatus === "active") {
+      list = list.filter((s) => {
+        if (!s.last_active) return false;
+        return new Date(s.last_active).toDateString() === new Date().toDateString();
+      });
+    } else if (filterStatus === "inactive") {
+      list = list.filter((s) => {
+        if (!s.last_active) return true;
+        const diff = Date.now() - new Date(s.last_active).getTime();
+        return diff > 1000 * 60 * 60 * 24; // 24h
+      });
+    }
 
     list.sort((first, second) => {
       const firstValue = first[sortBy] ?? 0;
@@ -309,8 +351,11 @@ export default function AdminTrackingPage() {
     return list;
   }, [filterStatus, search, sortBy, sortDir, students]);
 
-  const totalMinutes = students.reduce((sum, student) => sum + (student.total_minutes || 0), 0);
-  const averageScore = students.length ? students.reduce((sum, student) => sum + student.avg_quiz_score, 0) / students.length : 0;
+  const totalMinutes = Array.isArray(students) ? students.reduce((sum, student) => sum + (Number(student.total_minutes) || 0), 0) : 0;
+  const studentsWithQuizzes = students.filter(s => s.total_quizzes > 0);
+  const averageScore = studentsWithQuizzes.length 
+    ? studentsWithQuizzes.reduce((sum, student) => sum + student.avg_quiz_score, 0) / studentsWithQuizzes.length 
+    : 0;
   const activeToday = students.filter((student) => {
     if (!student.last_active) return false;
     return new Date(student.last_active).toDateString() === new Date().toDateString();
@@ -335,10 +380,12 @@ export default function AdminTrackingPage() {
           <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">متابعة تقدم الطلاب</h1>
           <p className="text-slate-500 font-medium mt-1">مراقبة فعلية للكورسات والاختبارات ووقت التعلم لكل طالب</p>
         </div>
-        <Button onClick={fetchData} variant="outline" className="flex items-center gap-2 rounded-xl font-bold text-sm">
-          <RefreshCw className="w-4 h-4" />
-          تحديث البيانات
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button onClick={fetchData} variant="outline" className="flex items-center gap-2 rounded-xl font-bold text-sm h-12">
+            <RefreshCw className="w-4 h-4" />
+            تحديث البيانات
+          </Button>
+        </div>
       </motion.div>
 
       <motion.div variants={item} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -360,7 +407,7 @@ export default function AdminTrackingPage() {
         ))}
       </motion.div>
 
-      <motion.div variants={item} className="flex flex-col sm:flex-row gap-3">
+      <motion.div variants={item} className="flex flex-col gap-3">
         <div className="relative flex-1">
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
@@ -371,16 +418,28 @@ export default function AdminTrackingPage() {
             className="w-full pr-11 pl-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30 text-right"
           />
         </div>
-        <select
-          value={filterStatus}
-          onChange={(event) => setFilterStatus(event.target.value)}
-          className="px-5 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold text-slate-700 dark:text-slate-300 focus:outline-none text-right"
-        >
-          <option value="all">جميع الحالات</option>
-          <option value="approved">مفعل</option>
-          <option value="pending">قيد المراجعة</option>
-          <option value="suspended">معلق</option>
-        </select>
+        <div className="bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl h-12 w-full flex items-center overflow-x-auto no-scrollbar">
+          {[
+            { id: "all", label: "الكل" },
+            { id: "most_active", label: "الأكثر نشاطاً 🔥", color: "text-emerald-600" },
+            { id: "least_active", label: "الخاملين ⚠️", color: "text-rose-600" },
+            { id: "active", label: "متصل اليوم" },
+            { id: "inactive", label: "غير متصل" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setFilterStatus(tab.id as any)}
+              className={cn(
+                "flex-1 px-4 py-2 rounded-xl text-xs font-black transition-all whitespace-nowrap",
+                filterStatus === tab.id 
+                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm" 
+                  : cn("text-slate-500 hover:text-slate-700 dark:hover:text-slate-300", tab.color)
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </motion.div>
 
       <motion.div variants={item} className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
@@ -425,11 +484,34 @@ export default function AdminTrackingPage() {
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--primary)] to-blue-500 flex items-center justify-center text-white font-black text-sm flex-shrink-0">
-                          {(student.name || "?")[0]}
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--primary)] to-blue-500 flex items-center justify-center text-white font-black text-sm flex-shrink-0 overflow-hidden">
+                          {student.avatar_url ? (
+                            <img src={student.avatar_url} alt={student.name} className="w-full h-full object-cover" />
+                          ) : (
+                            (student.name || "?")[0]
+                          )}
                         </div>
                         <div>
-                          <p className="font-bold text-slate-900 dark:text-white leading-tight">{student.name}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="font-bold text-slate-900 dark:text-white leading-tight">{student.name}</p>
+                            {/* Activity Badges */}
+                            {(() => {
+                              const getScore = (s: StudentStat) => {
+                                return (s.total_minutes || 0) * 0.5 + (s.completed_lessons || 0) * 10 + (s.avg_quiz_score || 0) * 0.4 + (s.total_quizzes || 0) * 5;
+                              };
+                              const sortedByScore = [...students].sort((a, b) => getScore(b) - getScore(a));
+                              const top3Ids = sortedByScore.slice(0, 3).map(s => s.student_id);
+                              const bottom3Ids = [...sortedByScore].reverse().slice(0, 3).filter(s => getScore(s) < 20).map(s => s.student_id);
+                              
+                              if (top3Ids.includes(student.student_id) && getScore(student) > 0) {
+                                return <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 text-[8px] font-black flex items-center gap-0.5 whitespace-nowrap"><Star className="w-2.5 h-2.5 fill-current" /> نشط جداً</span>;
+                              }
+                              if (bottom3Ids.includes(student.student_id)) {
+                                return <span className="px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/30 text-rose-600 text-[8px] font-black flex items-center gap-0.5 whitespace-nowrap"><AlertCircle className="w-2.5 h-2.5" /> خمول</span>;
+                              }
+                              return null;
+                            })()}
+                          </div>
                           <p className="text-xs text-slate-400 font-mono">{student.phone}</p>
                           {student.parent_phone ? (
                             <p className="text-[11px] text-slate-400 font-bold">ولي الأمر: {student.parent_phone}</p>
@@ -519,8 +601,12 @@ export default function AdminTrackingPage() {
           >
             <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-blue-600 flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-[var(--primary-glow)]/20">
-                  {(selectedStudent.name || "?")[0]}
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-blue-600 flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-[var(--primary-glow)]/20 overflow-hidden">
+                  {selectedStudent.avatar_url ? (
+                    <img src={selectedStudent.avatar_url} alt={selectedStudent.name} className="w-full h-full object-cover" />
+                  ) : (
+                    (selectedStudent.name || "?")[0]
+                  )}
                 </div>
                 <div>
                   <h2 className="text-xl font-black text-slate-900 dark:text-white">{selectedStudent.name}</h2>
@@ -530,9 +616,11 @@ export default function AdminTrackingPage() {
                   ) : null}
                 </div>
               </div>
-              <button onClick={() => setSelectedStudent(null)} className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white font-black text-lg transition-colors">
-                ×
-              </button>
+              <div className="flex items-center gap-3">
+                <button onClick={() => setSelectedStudent(null)} className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white font-black text-lg transition-colors">
+                  ×
+                </button>
+              </div>
             </div>
 
             <div className="p-6 grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -554,7 +642,7 @@ export default function AdminTrackingPage() {
               ))}
             </div>
 
-            <div className="px-6 pb-6 space-y-6">
+            <div className="px-6 space-y-6">
               <div className="grid md:grid-cols-3 gap-4">
                 <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 text-right">
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">إجمالي الكورسات</p>
@@ -577,65 +665,85 @@ export default function AdminTrackingPage() {
                   </p>
                 </div>
               </div>
+            </div>
 
-              <div>
-                <h3 className="font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <GraduationCap className="w-5 h-5 text-emerald-500" />
-                  الكورسات المشترك بها وتقدمها
-                </h3>
+            <div className="p-6 space-y-8">
+              {/* Courses Section */}
+              <section>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <GraduationCap className="w-5 h-5 text-emerald-500" />
+                    الكورسات المشترك بها وتقدمها
+                  </h3>
+                  <div className="relative w-48">
+                    <Search className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-400" />
+                    <input 
+                      type="text" 
+                      placeholder="ابحث في الكورسات..." 
+                      value={courseSearch}
+                      onChange={(e) => setCourseSearch(e.target.value)}
+                      className="w-full pr-7 pl-3 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-[10px] font-bold"
+                    />
+                  </div>
+                </div>
                 {loadingDetail ? (
                   <div className="flex items-center justify-center py-6">
                     <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
                   </div>
-                ) : courseProgress.length === 0 ? (
-                  <p className="text-center py-6 text-slate-400 text-sm font-bold bg-slate-50 dark:bg-slate-800/50 rounded-2xl">لم يلتحق بأي دورات بعد</p>
+                ) : courseProgress.filter(c => (c.course?.title || "").includes(courseSearch)).length === 0 ? (
+                  <p className="text-center py-6 text-slate-400 text-sm font-bold bg-slate-50 dark:bg-slate-800/50 rounded-2xl">لا توجد نتائج</p>
                 ) : (
-                  <div className="space-y-4">
-                    {courseProgress.map((course) => (
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {courseProgress.filter(c => (c.course?.title || "").includes(courseSearch)).map((course) => (
                       <div key={course.id} className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
                         <div className="flex items-start justify-between gap-4 mb-3">
-                          <div className="text-right">
-                            <p className="font-bold text-sm text-slate-900 dark:text-white">{course.course?.title || "دورة غير معروفة"}</p>
-                            <div className="mt-1 flex flex-wrap gap-2 text-[10px] font-bold text-slate-400">
-                              <span>{course.course?.subject || "بدون مادة"}</span>
-                              <span>{course.completed_contents}/{course.total_contents} محتوى مكتمل</span>
-                              <span>الاشتراك: {course.enrolled_at ? new Date(course.enrolled_at).toLocaleDateString("ar-EG") : "..."}</span>
-                              <span>آخر دخول: {course.last_accessed_at ? new Date(course.last_accessed_at).toLocaleDateString("ar-EG") : "لا يوجد"}</span>
-                            </div>
+                          <div className="text-right min-w-0 flex-1">
+                            <p className="font-bold text-sm text-slate-900 dark:text-white truncate">{course.course?.title || "دورة غير معروفة"}</p>
+                            <p className="text-[10px] font-bold text-slate-400 mt-1">{course.course?.subject || "بدون مادة"}</p>
                           </div>
                           <span className="text-xs font-black text-[var(--primary)]">{course.progress_percent || 0}%</span>
                         </div>
                         <div className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-                          <div className="h-full bg-[var(--primary)] rounded-full transition-all duration-1000" style={{ width: `${course.progress_percent || 0}%` }} />
+                          <div className="h-full bg-[var(--primary)] rounded-full" style={{ width: `${course.progress_percent || 0}%` }} />
                         </div>
                       </div>
                     ))}
                   </div>
                 )}
-              </div>
+              </section>
 
-              <div>
-                <h3 className="font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <BarChart2 className="w-5 h-5 text-indigo-500" />
-                  كل الامتحانات والنتائج
-                </h3>
+              {/* Quizzes Section */}
+              <section>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <BarChart2 className="w-5 h-5 text-indigo-500" />
+                    نتائج الاختبارات
+                  </h3>
+                  <div className="relative w-48">
+                    <Search className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-400" />
+                    <input 
+                      type="text" 
+                      placeholder="ابحث في الاختبارات..." 
+                      value={quizSearch}
+                      onChange={(e) => setQuizSearch(e.target.value)}
+                      className="w-full pr-7 pl-3 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-[10px] font-bold"
+                    />
+                  </div>
+                </div>
                 {loadingDetail ? (
-                  <div className="flex items-center justify-center py-10">
-                    <Loader2 className="w-6 h-6 animate-spin text-[var(--primary)]" />
+                  <div className="flex items-center justify-center py-6">
+                    <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
                   </div>
-                ) : quizDetails.length === 0 ? (
-                  <div className="text-center py-10 bg-slate-50 dark:bg-slate-800/50 rounded-2xl">
-                    <p className="text-slate-400 font-bold text-sm">لم يؤدِ الطالب أي اختبارات بعد</p>
-                  </div>
+                ) : quizDetails.filter(q => (q.title || "").includes(quizSearch)).length === 0 ? (
+                  <p className="text-center py-6 text-slate-400 text-sm font-bold bg-slate-50 dark:bg-slate-800/50 rounded-2xl">لا توجد نتائج</p>
                 ) : (
                   <div className="space-y-3">
-                    {quizDetails.map((quiz) => (
+                    {quizDetails.filter(q => (q.title || "").includes(quizSearch)).map((quiz) => (
                       <div key={quiz.id} className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 rounded-2xl px-4 py-3 border border-slate-100 dark:border-slate-800 gap-4">
                         <div className="text-right min-w-[150px]">
                           <p className="font-bold text-slate-900 dark:text-white text-xs">{quiz.title}</p>
                           <p className="text-[10px] text-slate-400 font-medium">
                             {quiz.total_score} نقطة • {quiz.submitted_at ? new Date(quiz.submitted_at).toLocaleDateString("ar-EG") : "..."}
-                            {quiz.total_time_seconds ? ` • ${Math.floor(quiz.total_time_seconds / 60)}د ${quiz.total_time_seconds % 60}ث` : ""}
                           </p>
                         </div>
                         <div className="flex-1 max-w-[180px]">
@@ -645,35 +753,45 @@ export default function AdminTrackingPage() {
                     ))}
                   </div>
                 )}
-              </div>
+              </section>
 
-              <div>
-                <h3 className="font-black text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <Clock className="w-5 h-5 text-blue-500" />
-                  جلسات التعلم
-                </h3>
+              {/* Sessions Log */}
+              <section>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-blue-500" />
+                    جلسات التعلم
+                  </h3>
+                  <div className="relative w-48">
+                    <Search className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-slate-400" />
+                    <input 
+                      type="text" 
+                      placeholder="ابحث بالتاريخ..." 
+                      value={sessionSearch}
+                      onChange={(e) => setSessionSearch(e.target.value)}
+                      className="w-full pr-7 pl-3 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-[10px] font-bold"
+                    />
+                  </div>
+                </div>
                 {loadingDetail ? (
                   <div className="flex items-center justify-center py-6">
                     <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
                   </div>
-                ) : sessions.length === 0 ? (
+                ) : sessions.filter(s => new Date(s.created_at).toLocaleDateString("ar-EG").includes(sessionSearch)).length === 0 ? (
                   <div className="text-center py-8 bg-slate-50 dark:bg-slate-800/50 rounded-2xl">
-                    <p className="text-slate-400 font-bold text-sm">لا توجد جلسات تعلم مسجلة</p>
+                    <p className="text-slate-400 font-bold text-sm">لا توجد نتائج</p>
                   </div>
                 ) : (
-                  <div className="space-y-3">
-                    {sessions.slice(0, 12).map((session, index) => (
-                      <div key={`${session.created_at}-${index}`} className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 rounded-2xl px-4 py-3 border border-slate-100 dark:border-slate-800">
-                        <span className="text-xs font-black text-blue-600">{formatMinutes(session.duration_minutes || 0)}</span>
-                        <div className="text-right">
-                          <p className="font-bold text-slate-900 dark:text-white text-xs">جلسة تعلم</p>
-                          <p className="text-[10px] text-slate-400 font-medium">{new Date(session.created_at).toLocaleString("ar-EG")}</p>
-                        </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {sessions.filter(s => new Date(s.created_at).toLocaleDateString("ar-EG").includes(sessionSearch)).slice(0, 24).map((session, index) => (
+                      <div key={`${session.created_at}-${index}`} className="flex flex-col items-center bg-slate-50 dark:bg-slate-800/50 rounded-2xl px-3 py-2 border border-slate-100 dark:border-slate-800 gap-1 shadow-sm">
+                        <span className="text-[10px] font-black text-blue-600">{formatMinutes(session.duration_minutes || 0)}</span>
+                        <span className="text-[9px] text-slate-400 font-bold">{new Date(session.created_at).toLocaleDateString("ar-EG")}</span>
                       </div>
                     ))}
                   </div>
                 )}
-              </div>
+              </section>
             </div>
           </motion.div>
         </div>

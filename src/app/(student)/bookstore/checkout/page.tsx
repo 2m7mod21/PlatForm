@@ -48,6 +48,7 @@ import { useCartStore } from "@/store/useCartStore";
 export default function BookstoreCheckoutPage() {
   const router = useRouter();
   const supabase = createClient();
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const cartItems = useCartStore((state) => state.items);
   const getTotalPrice = useCartStore((state) => state.getTotalPrice);
@@ -327,9 +328,10 @@ export default function BookstoreCheckoutPage() {
                <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest leading-none">خطوات بسيطة لوصول كتبك</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 bg-[var(--primary-soft)] px-4 py-2 rounded-xl">
+          <div className="flex items-center gap-3 bg-[var(--primary-soft)] px-3 md:px-4 py-2 rounded-xl">
              <ShieldCheck className="w-4 h-4 text-[var(--primary)]" />
-             <span className="text-[10px] font-black text-[var(--primary)] uppercase tracking-widest leading-none">طلب آمن ومضمون</span>
+             <span className="text-[10px] font-black text-[var(--primary)] uppercase tracking-widest leading-none hidden sm:inline">طلب آمن ومضمون</span>
+             <span className="text-[10px] font-black text-[var(--primary)] uppercase tracking-widest leading-none sm:hidden">آمن</span>
           </div>
         </div>
       </header>
@@ -337,27 +339,27 @@ export default function BookstoreCheckoutPage() {
       <div className="max-w-[1400px] mx-auto px-6 py-10">
          <div className="grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-8 space-y-6">
-               <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
-                  <div className="bg-slate-50/50 dark:bg-slate-800/50 px-8 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-4 overflow-x-auto">
-                      {steps.map((step, idx) => (
-                         <React.Fragment key={step.id}>
-                            <div className="flex-shrink-0 flex items-center gap-2">
-                               <div className={cn(
-                                  "w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-black transition-all",
-                                  currentStep === step.id ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-lg shadow-[var(--primary-glow)]" : 
-                                  currentStep > step.id ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "bg-white dark:bg-slate-900 text-slate-300 border border-slate-100 dark:border-slate-800"
-                               )}>
-                                  {currentStep > step.id ? <Check className="w-4 h-4" /> : step.id}
-                               </div>
-                               <span className={cn(
-                                  "text-[11px] font-black uppercase tracking-widest leading-none",
-                                  currentStep === step.id ? "text-slate-900 dark:text-white" : "text-slate-300"
-                               )}>{step.name}</span>
-                            </div>
-                            {idx < steps.length - 1 && <ChevronLeft className="w-3 h-3 text-slate-200 shrink-0 mx-2" />}
-                         </React.Fragment>
-                      ))}
-                  </div>
+                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
+                  <div className="bg-slate-50/50 dark:bg-slate-800/50 px-4 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3 md:gap-4 overflow-x-auto no-scrollbar">
+                       {steps.map((step, idx) => (
+                          <React.Fragment key={step.id}>
+                             <div className="flex-shrink-0 flex items-center gap-2">
+                                <div className={cn(
+                                   "w-7 h-7 md:w-8 md:h-8 rounded-lg flex items-center justify-center text-[10px] md:text-xs font-black transition-all",
+                                   currentStep === step.id ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-lg shadow-[var(--primary-glow)]" : 
+                                   currentStep > step.id ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "bg-white dark:bg-slate-900 text-slate-300 border border-slate-100 dark:border-slate-800"
+                                )}>
+                                   {currentStep > step.id ? <Check className="w-4 h-4" /> : step.id}
+                                </div>
+                                <span className={cn(
+                                   "text-[10px] md:text-[11px] font-black uppercase tracking-widest leading-none hidden xs:inline",
+                                   currentStep === step.id ? "text-slate-900 dark:text-white" : "text-slate-300"
+                                )}>{step.name}</span>
+                             </div>
+                             {idx < steps.length - 1 && <ChevronLeft className="w-3 h-3 text-slate-200 shrink-0 mx-1 md:mx-2" />}
+                          </React.Fragment>
+                       ))}
+                   </div>
 
                   <div className="p-8 md:p-12 min-h-[400px]">
                      <AnimatePresence mode="wait">
@@ -504,10 +506,29 @@ export default function BookstoreCheckoutPage() {
                                     </div>
                                     <div className="space-y-2">
                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 leading-none">إيصال التحويل (Screenshot) *ضروري</label>
-                                       <div className="relative border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl p-8 hover:bg-slate-50/50 hover:border-[#2D1F7B] transition-all text-center group">
-                                          <Input type="file" className="absolute inset-0 opacity-0 cursor-pointer z-10" onChange={e => setWalletForm({...walletForm, screenshot: e.target.files?.[0] || null})} />
-                                          <ImageIcon className="w-8 h-8 text-slate-200 mx-auto mb-2 group-hover:scale-110 group-hover:text-[#2D1F7B]/50 transition-all" />
-                                          <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest leading-none">{walletForm.screenshot ? walletForm.screenshot.name : "اضغط لرفع الصورة من جهازك"}</p>
+                                       <div 
+                                          onClick={() => fileInputRef.current?.click()}
+                                          className={cn(
+                                             "relative border-2 border-dashed rounded-2xl p-6 md:p-8 transition-all text-center group cursor-pointer",
+                                             walletForm.screenshot ? "border-emerald-500 bg-emerald-50/10" : "border-slate-200 dark:border-slate-700 hover:bg-slate-50/50 hover:border-[#2D1F7B]"
+                                          )}
+                                       >
+                                          <input 
+                                             type="file" 
+                                             ref={fileInputRef}
+                                             className="hidden" 
+                                             accept="image/*"
+                                             onChange={e => setWalletForm({...walletForm, screenshot: e.target.files?.[0] || null})} 
+                                          />
+                                          <div className="flex flex-col items-center">
+                                             <ImageIcon className={cn("w-8 h-8 mb-2 transition-all group-hover:scale-110", walletForm.screenshot ? "text-emerald-500" : "text-slate-200")} />
+                                             <p className={cn("text-[10px] font-black uppercase tracking-widest leading-none", walletForm.screenshot ? "text-emerald-600" : "text-slate-500")}>
+                                                {walletForm.screenshot ? `تم اختيار: ${walletForm.screenshot.name}` : "اضغط هنا لرفع صورة الإيصال"}
+                                             </p>
+                                             {walletForm.screenshot && (
+                                                <p className="text-[8px] text-emerald-500 mt-2">انقر لتغيير الصورة</p>
+                                             )}
+                                          </div>
                                        </div>
                                     </div>
                                  </div>

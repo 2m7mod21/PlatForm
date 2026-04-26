@@ -271,7 +271,7 @@ export function RegisterForm() {
     <div className="w-full">
       <div className="text-center mb-8 space-y-2">
           <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">انضم إلينا الآن 🚀</h1>
-          <p className="text-slate-500 dark:text-slate-400 font-medium">خطوات بسيطة تفصلك عن أقوى تجربة تعليمية مع مستر أحمد سماره</p>
+          <p className="text-slate-500 dark:text-slate-400 font-medium">خطوات بسيطة تفصلك عن أقوى تجربة تعليمية مع مستر أحمد سامي</p>
       </div>
 
       <div className="flex justify-between items-center mb-10 relative px-4">

@@ -38,6 +38,7 @@ export default function CheckoutPage() {
   const router = useRouter();
   const courseId = params.id as string;
   const supabase = createClient();
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const [currentStep, setCurrentStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -398,9 +399,10 @@ export default function CheckoutPage() {
                <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest leading-none">خطوات بسيطة للبدء</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 bg-emerald-50 dark:bg-emerald-900/20 px-4 py-2 rounded-xl">
+          <div className="flex items-center gap-3 bg-emerald-50 dark:bg-emerald-900/20 px-3 md:px-4 py-2 rounded-xl">
              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-             <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest leading-none">تشفير بمستوى البنوك</span>
+             <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest leading-none hidden sm:inline">تشفير بمستوى البنوك</span>
+             <span className="text-[10px] font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-widest leading-none sm:hidden">آمن</span>
           </div>
         </div>
       </header>
@@ -409,29 +411,29 @@ export default function CheckoutPage() {
          <div className="grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-8 space-y-6">
                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
-                  <div className="bg-slate-50/50 dark:bg-slate-800/50 px-8 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                     <div className="flex items-center gap-4">
+                  <div className="bg-slate-50/50 dark:bg-slate-800/50 px-4 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between overflow-x-auto no-scrollbar">
+                     <div className="flex items-center gap-3 md:gap-4 shrink-0">
                         {steps.map((step, idx) => (
                            <React.Fragment key={step.id}>
                               <div className="flex items-center gap-2">
                                  <div className={cn(
-                                    "w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-black transition-all",
+                                    "w-7 h-7 md:w-8 md:h-8 rounded-lg flex items-center justify-center text-[10px] md:text-xs font-black transition-all",
                                     currentStep === step.id ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20" : 
                                     currentStep > step.id ? "bg-emerald-100 text-emerald-700" : "bg-white dark:bg-slate-900 text-slate-300 border border-slate-100 dark:border-slate-800"
                                  )}>
                                     {currentStep > step.id ? <Check className="w-4 h-4" /> : step.id}
                                  </div>
                                  <span className={cn(
-                                    "text-[11px] font-black uppercase tracking-widest leading-none",
+                                    "text-[10px] md:text-[11px] font-black uppercase tracking-widest leading-none hidden xs:inline",
                                     currentStep === step.id ? "text-slate-900 dark:text-white" : "text-slate-300"
                                  )}>{step.name}</span>
                               </div>
-                              {idx < steps.length - 1 && <ChevronLeft className="w-3 h-3 text-slate-200" />}
+                              {idx < steps.length - 1 && <ChevronLeft className="w-3 h-3 text-slate-200 shrink-0" />}
                            </React.Fragment>
                         ))}
                      </div>
-                     <button onClick={() => setShowHelpModal(true)} className="text-[10px] font-black text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-xl hover:bg-indigo-100 transition-all flex items-center gap-2 uppercase tracking-widest leading-none">
-                        <HelpCircle className="w-3.5 h-3.5" /> مساعدة؟
+                     <button onClick={() => setShowHelpModal(true)} className="text-[10px] font-black text-indigo-600 bg-indigo-50 px-2 md:px-3 py-1.5 rounded-xl hover:bg-indigo-100 transition-all flex items-center gap-1 md:gap-2 uppercase tracking-widest leading-none shrink-0 ml-4">
+                        <HelpCircle className="w-3.5 h-3.5" /> <span className="hidden sm:inline">مساعدة؟</span>
                      </button>
                   </div>
 
@@ -526,10 +528,29 @@ export default function CheckoutPage() {
                                     </div>
                                     <div className="space-y-2">
                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 leading-none">إيصال التحويل (Screenshot)</label>
-                                       <div className="relative border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-2xl p-8 hover:bg-slate-50/50 dark:hover:bg-slate-800/20 hover:border-emerald-400 transition-all text-center group">
-                                          <Input type="file" className="absolute inset-0 opacity-0 cursor-pointer z-10" onChange={e => setWalletForm({...walletForm, screenshot: e.target.files?.[0] || null})} />
-                                          <ImageIcon className="w-8 h-8 text-slate-200 mx-auto mb-2 group-hover:scale-110 transition-transform" />
-                                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">{walletForm.screenshot ? walletForm.screenshot.name : "اضغط لرفع الصورة"}</p>
+                                       <div 
+                                          onClick={() => fileInputRef.current?.click()}
+                                          className={cn(
+                                             "relative border-2 border-dashed rounded-2xl p-6 md:p-8 transition-all text-center group cursor-pointer",
+                                             walletForm.screenshot ? "border-emerald-500 bg-emerald-50/10" : "border-slate-100 dark:border-slate-800 hover:bg-slate-50/50 dark:hover:bg-slate-800/20 hover:border-emerald-400"
+                                          )}
+                                       >
+                                          <input 
+                                             type="file" 
+                                             ref={fileInputRef}
+                                             className="hidden" 
+                                             accept="image/*"
+                                             onChange={e => setWalletForm({...walletForm, screenshot: e.target.files?.[0] || null})} 
+                                          />
+                                          <div className="flex flex-col items-center">
+                                             <ImageIcon className={cn("w-8 h-8 mb-2 transition-transform group-hover:scale-110", walletForm.screenshot ? "text-emerald-500" : "text-slate-200")} />
+                                             <p className={cn("text-[10px] font-black uppercase tracking-widest leading-none", walletForm.screenshot ? "text-emerald-600" : "text-slate-400")}>
+                                                {walletForm.screenshot ? `تم اختيار: ${walletForm.screenshot.name}` : "اضغط هنا لرفع صورة الإيصال"}
+                                             </p>
+                                             {walletForm.screenshot && (
+                                                <p className="text-[8px] text-emerald-500 mt-2">انقر لتغيير الصورة</p>
+                                             )}
+                                          </div>
                                        </div>
                                     </div>
                                  </div>

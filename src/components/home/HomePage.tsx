@@ -1,12 +1,35 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Trophy, BookOpen, GraduationCap, Star, ArrowLeft, ArrowRight, CheckCircle2, Mail, Phone, Target, Award } from "lucide-react";
+import { Trophy, BookOpen, GraduationCap, CheckCircle2, Mail, Phone, Target, Award, Menu, X, Loader2 } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
 
-export default function HomePage() {
+type CoursePreview = {
+  id: string;
+  title: string;
+  description: string | null;
+  thumbnail_url: string | null;
+  grade_level: string | null;
+  price: number | null;
+};
+
+type HomePageProps = {
+  initialCourses?: CoursePreview[];
+};
+
+export default function HomePage({ initialCourses = [] }: HomePageProps) {
+  const [isMounted, setIsMounted] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [realCourses, setRealCourses] = useState<CoursePreview[]>(initialCourses);
+  const [loadingCourses, setLoadingCourses] = useState(initialCourses.length === 0);
   const mathSymbolsRef = useRef<HTMLDivElement>(null);
+  const supabase = createClient();
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   useEffect(() => {
     // SCROLL PROGRESS
@@ -74,15 +97,53 @@ export default function HomePage() {
 
     document.querySelectorAll("[data-count]").forEach((el) => countObserver.observe(el));
 
+    // FETCH REAL COURSES
+    const fetchCourses = async () => {
+      try {
+        const { data, error } = await supabase
+          .from("courses")
+          .select("*")
+          .eq("status", "published")
+          .order("created_at", { ascending: false })
+          .limit(3);
+        
+        if (error) throw error;
+        setRealCourses(data || []);
+        
+        // Re-run observer for new elements
+        setTimeout(() => {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((e) => {
+                if (e.isIntersecting) {
+                  e.target.classList.add("visible");
+                }
+              });
+            },
+            { threshold: 0.1 }
+          );
+          document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+        }, 100);
+      } catch (err) {
+        console.error("Error fetching courses:", err);
+      } finally {
+        setLoadingCourses(false);
+      }
+    };
+
+    if (initialCourses.length === 0) {
+      void fetchCourses();
+    }
+
     return () => {
       window.removeEventListener("scroll", handleScroll);
       observer.disconnect();
       countObserver.disconnect();
     };
-  }, []);
+  }, [initialCourses.length, supabase]);
 
   return (
-    <>
+    <div suppressHydrationWarning>
       <style dangerouslySetInnerHTML={{ __html: `
         :root {
           --bg: #07090F;
@@ -133,13 +194,13 @@ export default function HomePage() {
         .ahmed-alsharif-page nav {
           position: fixed;
           top: 0; left: 0; right: 0;
-          z-index: 100;
+          z-index: 1000;
           backdrop-filter: blur(20px);
           -webkit-backdrop-filter: blur(20px);
           background: rgba(7, 9, 15, 0.85);
           border-bottom: 1px solid rgba(255,255,255,0.05);
           padding: 0 5%;
-          height: 68px;
+          height: 72px;
           display: flex;
           align-items: center;
           justify-content: space-between;
@@ -198,6 +259,17 @@ export default function HomePage() {
           display: flex;
           align-items: center;
           gap: 12px;
+        }
+
+        .ahmed-alsharif-page .mobile-toggle {
+          display: none;
+          color: var(--text);
+          cursor: pointer;
+          z-index: 1001;
+        }
+
+        .ahmed-alsharif-page .nav-actions-mobile {
+          display: none;
         }
 
         .ahmed-alsharif-page .btn-ghost {
@@ -422,6 +494,10 @@ export default function HomePage() {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 24px;
+        }
+
+        .ahmed-alsharif-page .metric-span-2 {
+          grid-column: span 2;
         }
 
         .ahmed-alsharif-page .metric-box {
@@ -737,17 +813,82 @@ export default function HomePage() {
         }
 
         @media (max-width: 1024px) {
+          .ahmed-alsharif-page .nav-links { gap: 20px; }
           .ahmed-alsharif-page .features-grid { grid-template-columns: repeat(2, 1fr); }
           .ahmed-alsharif-page .hero-inner { grid-template-columns: 1fr; text-align: center; }
           .ahmed-alsharif-page .hero-desc { margin: 0 auto 40px; }
           .ahmed-alsharif-page .teacher-hero-img-wrap { max-width: 400px; margin: 40px auto 0; }
-          .ahmed-alsharif-page .about-grid { grid-template-columns: 1fr; }
+          .ahmed-alsharif-page .about-grid { grid-template-columns: 1fr; gap: 40px; }
+          .ahmed-alsharif-page .section-title { font-size: 2.8rem !important; }
         }
 
         @media (max-width: 768px) {
+          .ahmed-alsharif-page nav { padding: 0 20px; }
+          .ahmed-alsharif-page .mobile-toggle { display: block; }
+          
+          .ahmed-alsharif-page .nav-links {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            height: 100vh;
+            background: var(--surface);
+            flex-direction: column;
+            justify-content: center;
+            gap: 40px;
+            transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+          }
+
+          .ahmed-alsharif-page .nav-links.active {
+            right: 0;
+          }
+
+          .ahmed-alsharif-page .nav-actions {
+            display: none;
+          }
+
+          .ahmed-alsharif-page .nav-actions-mobile {
+             display: flex;
+             flex-direction: column;
+             gap: 15px;
+             width: 80%;
+          }
+
           .ahmed-alsharif-page .features-grid { grid-template-columns: 1fr; }
-          .ahmed-alsharif-page .hero-h1 { font-size: 3.5rem; }
-          .ahmed-alsharif-page .section-title { font-size: 2.5rem !important; }
+          .ahmed-alsharif-page .hero-h1 { font-size: 2.8rem; }
+          .ahmed-alsharif-page .section-title { font-size: 2.2rem !important; }
+          
+          .ahmed-alsharif-page .hero { padding: 100px 20px 60px; }
+          .ahmed-alsharif-page .about-section { padding: 60px 20px; }
+          .ahmed-alsharif-page .features-section { padding: 60px 20px !important; }
+          .ahmed-alsharif-page .courses-section { padding: 60px 20px; }
+          .ahmed-alsharif-page footer { padding: 60px 20px 40px; }
+          
+          .ahmed-alsharif-page .metrics-grid { grid-template-columns: 1fr; }
+          .ahmed-alsharif-page .metric-span-2 { grid-column: span 1; }
+          .ahmed-alsharif-page .metric-box { padding: 20px; }
+          
+          .ahmed-alsharif-page .footer-grid-container { 
+            grid-template-columns: 1fr !important; 
+            text-align: center !important;
+            gap: 40px !important;
+          }
+          .ahmed-alsharif-page .footer-col { text-align: center !important; }
+          .ahmed-alsharif-page .footer-col p { margin: 0 auto !important; }
+          .ahmed-alsharif-page .contact-li { justify-content: center !important; }
+          .ahmed-alsharif-page .footer-mahmoud { justify-content: center; }
+          
+          .ahmed-alsharif-page .subject-tags div { justify-content: center !important; }
+        }
+
+        @media (max-width: 480px) {
+          .ahmed-alsharif-page .hero-h1 { font-size: 2.2rem; }
+          .ahmed-alsharif-page .section-title { font-size: 1.8rem !important; }
+          .ahmed-alsharif-page .about-badge { font-size: 0.75rem; }
+          .ahmed-alsharif-page .hero-desc { font-size: 1rem; }
+          .ahmed-alsharif-page .btn-hero { padding: 12px 28px; font-size: 1rem; }
         }
       ` }} />
 
@@ -756,12 +897,24 @@ export default function HomePage() {
 
         <nav>
           <Link href="/" className="nav-logo">أ. <span>سامي</span></Link>
-          <ul className="nav-links">
-            <li><a href="#about">عن المدرس</a></li>
-            <li><a href="#features">المميزات</a></li>
-            <li><a href="#courses">الكورسات</a></li>
-            <li><a href="#contact">تواصل</a></li>
+          
+          <div className="mobile-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+          </div>
+
+          <ul className={`nav-links ${mobileMenuOpen ? 'active' : ''}`}>
+            <li><a href="#about" onClick={() => setMobileMenuOpen(false)}>عن المدرس</a></li>
+            <li><a href="#features" onClick={() => setMobileMenuOpen(false)}>المميزات</a></li>
+            <li><a href="#courses" onClick={() => setMobileMenuOpen(false)}>الكورسات</a></li>
+            <li><a href="#contact" onClick={() => setMobileMenuOpen(false)}>تواصل</a></li>
+            
+            {/* Mobile Actions */}
+            <li className="nav-actions-mobile">
+              <Link href="/login" className="btn-ghost" style={{ textAlign: 'center' }}>تسجيل الدخول</Link>
+              <Link href="/register" className="btn-primary" style={{ textAlign: 'center' }}>إنشاء حساب</Link>
+            </li>
           </ul>
+
           <div className="nav-actions">
             <Link href="/login" className="btn-ghost">تسجيل الدخول</Link>
             <Link href="/register" className="btn-primary">إنشاء حساب</Link>
@@ -799,6 +952,8 @@ export default function HomePage() {
                 width={600} 
                 height={600} 
                 className="teacher-hero-img"
+                sizes="(max-width: 768px) 92vw, 45vw"
+                quality={70}
                 priority
               />
             </div>
@@ -826,7 +981,7 @@ export default function HomePage() {
                 <span className="metric-lab">تقييم الطلاب</span>
               </div>
               
-              <div className="about-bio-card" style={{ gridColumn: 'span 2', background: 'rgba(59, 130, 246, 0.05)', borderColor: 'rgba(59, 130, 246, 0.2)' }}>
+              <div className="about-bio-card metric-span-2" style={{ background: 'rgba(59, 130, 246, 0.05)', borderColor: 'rgba(59, 130, 246, 0.2)' }}>
                 <h4 style={{ color: 'var(--accent)', fontWeight: 900, marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <Target size={20} /> الرؤية التعليمية
                 </h4>
@@ -857,6 +1012,65 @@ export default function HomePage() {
                     <span key={tag} className="subject-tag" style={{ padding: '8px 16px', fontSize: '0.85rem', fontWeight: 800 }}>{tag}</span>
                   ))}
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* GRADES SECTION */}
+        <section id="grades" className="grades-section" style={{ padding: '100px 5%', background: 'var(--surface)' }}>
+          <div className="reveal" style={{ textAlign: 'center', marginBottom: '60px' }}>
+            <div className="about-badge" style={{ margin: '0 auto 16px' }}>اختر صفك الدراسي</div>
+            <h2 className="section-title" style={{ fontSize: '3.5rem', fontWeight: 900, color: 'var(--text)' }}>الصفوف <span className="gradient-text">الدراسية</span></h2>
+            <p style={{ color: 'var(--text-secondary)', maxWidth: '600px', margin: '10px auto', fontWeight: 600 }}>نقدم محتوى تعليمي متخصص وشامل لجميع صفوف المرحلة الإعدادية والثانوية</p>
+          </div>
+
+          <div className="grades-container" style={{ maxWidth: '1280px', margin: '0 auto' }}>
+            {/* Secondary Stage */}
+            <div className="stage-block reveal" style={{ marginBottom: '60px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '30px' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'var(--accent-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent)' }}>
+                  <GraduationCap size={24} />
+                </div>
+                <h3 style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--text)' }}>المرحلة الثانوية</h3>
+              </div>
+              <div className="features-grid">
+                {[
+                  { id: 'sec1', name: 'الأول الثانوي', desc: 'تأسيس قوي في الرياضيات ومنهج متطور لمواكبة النظام الجديد' },
+                  { id: 'sec2', name: 'الثاني الثانوي', desc: 'شرح مفصل لجميع فروع الرياضيات (بحتة وتطبيقية) للقسمين العلمي والأدبي' },
+                  { id: 'sec3', name: 'الثالث الثانوي', desc: 'الطريق للدرجة النهائية والتميز في الثانوية العامة مع أقوى المراجعات' },
+                ].map((grade) => (
+                  <div key={grade.id} className="feature-card">
+                    <div className="feature-icon-box"><BookOpen /></div>
+                    <h4 className="feature-title">{grade.name}</h4>
+                    <p className="feature-desc">{grade.desc}</p>
+                    <Link href={`/courses?grade=${grade.id}`} className="btn-course-details" style={{ marginTop: '20px' }}>استكشف الدروس</Link>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Prep Stage */}
+            <div className="stage-block reveal">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '30px' }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(16, 185, 129, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981' }}>
+                  <Target size={24} />
+                </div>
+                <h3 style={{ fontSize: '1.8rem', fontWeight: 900, color: 'var(--text)' }}>المرحلة الإعدادية</h3>
+              </div>
+              <div className="features-grid">
+                {[
+                  { id: 'prep1', name: 'الأول الإعدادي', desc: 'تبسيط الرياضيات لأولى خطوات المرحلة الإعدادية بأحدث الأساليب' },
+                  { id: 'prep2', name: 'الثاني الإعدادي', desc: 'تعميق المفاهيم الرياضية بأسلوب مشوق يضمن الفهم قبل الحفظ' },
+                  { id: 'prep3', name: 'الثالث الإعدادي', desc: 'مراجعات نهائية وتجهيز شامل للشهادة الإعدادية لضمان التفوق' },
+                ].map((grade) => (
+                  <div key={grade.id} className="feature-card">
+                    <div className="feature-icon-box" style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.2)' }}><Award /></div>
+                    <h4 className="feature-title">{grade.name}</h4>
+                    <p className="feature-desc">{grade.desc}</p>
+                    <Link href={`/courses?grade=${grade.id}`} className="btn-course-details" style={{ marginTop: '20px', borderColor: 'rgba(16, 185, 129, 0.3)', color: '#10b981' }}>استكشف الدروس</Link>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -897,59 +1111,90 @@ export default function HomePage() {
           </div>
 
           <div className="course-grid-new">
-            {[
-              { id: 1, title: "تأسيس الرياضيات للمرحلة الإعدادية", desc: "بناء أساس قوي في الجبر والهندسة لضمان التفوق في السنين القادمة.", level: "المرحلة الإعدادية", price: 150 },
-              { id: 2, title: "منهج الرياضيات — الصف الأول الثانوي", desc: "شرح مفصل لمحاور المنهج مع تطبيقات وحل امتحانات سابقة.", level: "الأول الثانوي", price: 200 },
-              { id: 3, title: "محاضرات المراجعة النهائية — ثالثة ثانوي", desc: "مراجعة شاملة لجميع أجزاء المنهج مع أقوى التوقعات والتدريبات.", level: "الثالث الثانوي", price: 300 }
-            ].map(course => (
-              <div key={course.id} className="course-card-new reveal">
-                <div className="course-card-thumb">
-                  <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg, #0f172a, #1e293b)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '3rem', color: 'rgba(255,255,255,0.1)' }}>
-                    <BookOpen size={60} style={{ opacity: 0.2 }} />
+            {loadingCourses ? (
+               <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px', padding: '100px 0' }}>
+                 <Loader2 size={40} className="animate-spin" style={{ color: 'var(--accent)' }} />
+                 <p style={{ fontWeight: 800, color: 'var(--text-secondary)' }}>جاري تحميل الكورسات...</p>
+               </div>
+            ) : realCourses.length > 0 ? (
+              realCourses.map(course => (
+                <div key={course.id} className="course-card-new reveal">
+                  <div className="course-card-thumb">
+                    {course.thumbnail_url ? (
+                      <Image 
+                        src={course.thumbnail_url} 
+                        alt={course.title} 
+                        fill 
+                        sizes="(max-width: 768px) 92vw, 30vw"
+                        style={{ objectFit: 'cover' }}
+                      />
+                    ) : (
+                      <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg, #0f172a, #1e293b)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '3rem', color: 'rgba(255,255,255,0.1)' }}>
+                        <BookOpen size={60} style={{ opacity: 0.2 }} />
+                      </div>
+                    )}
                   </div>
-                </div>
-                <div className="course-card-content">
-                  <h3 className="course-card-title">{course.title}</h3>
-                  <div style={{ width: '100%', height: '1px', background: 'rgba(255,255,255,0.05)', marginBottom: '16px' }}></div>
-                  <p className="course-card-desc">{course.desc}</p>
-                  
-                  <div style={{ marginBottom: '20px' }}>
-                    <Link href="/courses" className="btn-course-details">الدخول للكورس</Link>
-                    <Link href="/register" className="btn-course-enroll">اشترك الآن !</Link>
-                  </div>
+                  <div className="course-card-content">
+                    <h3 className="course-card-title">{course.title}</h3>
+                    <div style={{ width: '100%', height: '1px', background: 'rgba(255,255,255,0.05)', marginBottom: '16px' }}></div>
+                    <p className="course-card-desc" style={{ 
+                      display: '-webkit-box',
+                      WebkitLineClamp: 3,
+                      WebkitBoxOrient: 'vertical',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis'
+                    }}>
+                      {course.description || "لا يوجد وصف متاح حالياً لهذا الكورس."}
+                    </p>
+                    
+                    <div style={{ marginBottom: '20px' }}>
+                      <Link href={`/courses/${course.id}`} className="btn-course-details">الدخول للكورس</Link>
+                      <Link href={`/courses/${course.id}`} className="btn-course-enroll">اشترك الآن !</Link>
+                    </div>
 
-                  <div className="course-card-footer">
-                    <div className="course-meta-info">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                        <GraduationCap size={14} className="text-secondary" />
-                        <span>{course.level}</span>
+                    <div className="course-card-footer">
+                      <div className="course-meta-info">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                          <GraduationCap size={14} className="text-secondary" />
+                          <span>{course.grade_level}</span>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <Trophy size={14} className="text-secondary" />
+                          <span>منهج كامل</span>
+                        </div>
                       </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Trophy size={14} className="text-secondary" />
-                        <span>منهج كامل</span>
+                      <div className="course-price-tag">
+                        <span style={{ fontSize: '0.7rem' }}>جنيهاً</span>
+                        <span style={{ fontSize: '1.2rem' }}>{course.price}</span>
                       </div>
-                    </div>
-                    <div className="course-price-tag">
-                      <span style={{ fontSize: '0.7rem' }}>جنيهاً</span>
-                      <span style={{ fontSize: '1.2rem' }}>{course.price}</span>
                     </div>
                   </div>
                 </div>
+              ))
+            ) : (
+              <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '60px 0' }}>
+                <p style={{ fontWeight: 800, color: 'var(--text-secondary)' }}>لا يوجد كورسات متاحة حالياً.</p>
               </div>
-            ))}
+            )}
+          </div>
+
+          <div className="reveal" style={{ textAlign: 'center', marginTop: '60px' }}>
+            <Link href="/courses" className="btn-hero" style={{ padding: '16px 50px', fontSize: '1.2rem' }}>
+              عرض جميع الكورسات
+            </Link>
           </div>
         </section>
 
         {/* FOOTER */}
         <footer id="contact">
-          <div style={{ maxWidth: '1280px', margin: '0 auto', display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '60px', marginBottom: '60px' }}>
-            <div style={{ textAlign: 'right' }}>
+          <div className="footer-grid-container" style={{ maxWidth: '1280px', margin: '0 auto', display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '60px', marginBottom: '60px' }}>
+            <div className="footer-col" style={{ textAlign: 'right' }}>
               <Link href="/" className="nav-logo" style={{ marginBottom: '20px', display: 'inline-block' }}>أ. <span>سامي</span></Link>
-              <p style={{ color: 'var(--text-secondary)', fontWeight: 600, maxWidth: '400px' }}>
+              <p style={{ color: 'var(--text-secondary)', fontWeight: 600, maxWidth: '400px', margin: '0 auto 0 0' }}>
                 المنصة التعليمية للأستاذ أحمد سامي. نؤمن أن كل طالب لديه القدرة على النجاح إذا حصل على التوجيه الصحيح.
               </p>
             </div>
-            <div>
+            <div className="footer-col">
               <h4 style={{ fontWeight: 900, marginBottom: '24px', fontSize: '1.1rem' }}>روابط سريعة</h4>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <li><a href="#about" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontWeight: 600 }}>عن المدرس</a></li>
@@ -957,13 +1202,13 @@ export default function HomePage() {
                 <li><a href="#courses" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontWeight: 600 }}>الكورسات</a></li>
               </ul>
             </div>
-            <div>
+            <div className="footer-col">
               <h4 style={{ fontWeight: 900, marginBottom: '24px', fontSize: '1.1rem' }}>تواصل معنا</h4>
               <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <li style={{ color: 'var(--text-secondary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <li style={{ color: 'var(--text-secondary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'flex-start' }} className="contact-li">
                   <Mail size={16} /> <span>ahmed.samy@example.com</span>
                 </li>
-                <li style={{ color: 'var(--text-secondary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <li style={{ color: 'var(--text-secondary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'flex-start' }} className="contact-li">
                   <Phone size={16} /> <span>01000000000</span>
                 </li>
               </ul>
@@ -977,6 +1222,6 @@ export default function HomePage() {
           </div>
         </footer>
       </div>
-    </>
+    </div>
   );
 }

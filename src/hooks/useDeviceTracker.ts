@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
 
 const DEVICE_ID_KEY = "manasa_device_id";
 const HEARTBEAT_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
@@ -10,21 +9,30 @@ const HEARTBEAT_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 /**
  * Generates or retrieves a persistent device fingerprint stored in localStorage.
  */
-function getOrCreateDeviceId(): string {
+export function getOrCreateDeviceId(): string {
+  if (typeof window === "undefined") return "";
   const existing = localStorage.getItem(DEVICE_ID_KEY);
-  if (existing) return existing;
+  let deviceId = existing;
+  
+  if (!existing) {
+    // Generate a random UUID-style device ID
+    deviceId =
+      "device-" +
+      Math.random().toString(36).substring(2, 10) +
+      "-" +
+      Math.random().toString(36).substring(2, 10) +
+      "-" +
+      Date.now().toString(36);
 
-  // Generate a random UUID-style device ID
-  const newId =
-    "device-" +
-    Math.random().toString(36).substring(2, 10) +
-    "-" +
-    Math.random().toString(36).substring(2, 10) +
-    "-" +
-    Date.now().toString(36);
+    localStorage.setItem(DEVICE_ID_KEY, deviceId);
+  }
 
-  localStorage.setItem(DEVICE_ID_KEY, newId);
-  return newId;
+  // Ensure cookie is always set for middleware
+  if (deviceId && !document.cookie.includes(DEVICE_ID_KEY)) {
+    document.cookie = `${DEVICE_ID_KEY}=${deviceId}; path=/; max-age=31536000; SameSite=Lax`;
+  }
+  
+  return deviceId || "";
 }
 
 /**
@@ -79,13 +87,12 @@ function buildDeviceName(): string {
  *
  * Must be placed in a layout that is only rendered for authenticated students.
  */
-export function useDeviceTracker() {
-  const { user } = useAuth();
+export function useDeviceTracker(userId?: string | null) {
   const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const registeredRef = useRef(false);
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!userId) return;
     if (registeredRef.current) return;
 
     const supabase = createClient();
@@ -99,7 +106,7 @@ export function useDeviceTracker() {
         // Upsert: insert or update last_seen if device_id already exists for this user
         const { error } = await supabase.from("user_devices").upsert(
           {
-            user_id: user.id,
+            user_id: userId,
             device_id: deviceId,
             device_name: deviceName,
             last_seen: now,
@@ -122,13 +129,13 @@ export function useDeviceTracker() {
 
     const updateHeartbeat = async () => {
       try {
-        const deviceId = localStorage.getItem(DEVICE_ID_KEY);
+        const deviceId = getOrCreateDeviceId();
         if (!deviceId) return;
 
         await supabase
           .from("user_devices")
           .update({ last_seen: new Date().toISOString() })
-          .eq("user_id", user.id)
+          .eq("user_id", userId)
           .eq("device_id", deviceId);
       } catch {
         // Silently ignore heartbeat failures
@@ -149,5 +156,5 @@ export function useDeviceTracker() {
       }
       registeredRef.current = false;
     };
-  }, [user?.id]);
+  }, [userId]);
 }

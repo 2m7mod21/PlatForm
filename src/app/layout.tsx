@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { Cairo } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { LanguageProvider } from "@/components/providers/LanguageContext";
 import { SidebarProvider } from "@/components/providers/SidebarContext";
 import { ClientGuards } from "@/components/layout/ClientGuards";
-import WebVitalsTracker from "@/components/performance/WebVitalsTracker";
+import { ThemeProvider as ColorThemeProvider } from "@/context/ThemeContext";
 import "./globals.css";
-
-import { Cairo } from "next/font/google";
 
 const arabicFont = Cairo({
   subsets: ["latin", "arabic"],
@@ -26,16 +25,19 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "مستر أحمد سماره | منصة اللغة الإنجليزية",
-  description: "المنصة الرسمية لمستر أحمد سماره لتعليم اللغة الإنجليزية لطلاب المرحلة الثانوية في مصر. شروحات فيديو، اختبارات، مذكرات حصرية.",
-  metadataBase: new URL("https://samara-english.com"),
+  title: "مستر أحمد سامي | منصة اللغة الإنجليزية",
+  description:
+    "المنصة الرسمية لمستر أحمد سامي لتعليم اللغة الإنجليزية لطلاب المرحلة الثانوية في مصر. شروحات فيديو، اختبارات، مذكرات حصرية.",
+  metadataBase: new URL("https://mrahmed0.netlify.app"),
   manifest: "/manifest.json",
   icons: {
-    apple: "/icons/icon-192x192.png",
+    icon: "/icon.png",
+    apple: "/icon.png",
   },
   openGraph: {
-    title: "مستر أحمد سماره | منصة اللغة الإنجليزية",
-    description: "المنصة الرسمية لمستر أحمد سماره لتعليم اللغة الإنجليزية لطلاب المرحلة الثانوية في مصر",
+    title: "مستر أحمد سامي | منصة اللغة الإنجليزية",
+    description:
+      "المنصة الرسمية لمستر أحمد سامي لتعليم اللغة الإنجليزية لطلاب المرحلة الثانوية في مصر",
     type: "website",
     locale: "ar_EG",
   },
@@ -45,32 +47,25 @@ export const metadata: Metadata = {
   },
 };
 
-import { ThemeProvider as ColorThemeProvider } from "@/context/ThemeContext";
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ar" dir="rtl" suppressHydrationWarning className={`h-full w-full overflow-x-hidden antialiased font-sans bg-background ${arabicFont.variable}`}>
-      <body className={`${arabicFont.className} font-sans m-0 p-0 w-full min-h-full flex flex-col overflow-x-hidden`}>
+    <html
+      lang="ar"
+      dir="rtl"
+      suppressHydrationWarning
+      className={`h-full w-full overflow-x-hidden antialiased font-sans bg-background ${arabicFont.variable}`}
+    >
+      <body
+        className={`${arabicFont.className} font-sans m-0 p-0 w-full min-h-full flex flex-col overflow-x-hidden`}
+      >
         <ThemeProvider>
           <LanguageProvider>
             <ColorThemeProvider>
               <SidebarProvider>
-                <style dangerouslySetInnerHTML={{
-                  __html: `
-                    :root {
-                      --font-playpen: ${arabicFont.style.fontFamily}, sans-serif;
-                    }
-                    * {
-                      font-family: var(--font-playpen) !important;
-                    }
-                  `
-                }} />
-                
-                {/* ─── DYNAMIC BACKGROUND LAYERS ─── */}
                 <div className="bg-mesh-container">
                   <div className="bg-mesh-glow" />
                   <div className="bg-mesh-grid" />
@@ -78,15 +73,22 @@ export default function RootLayout({
                 <div className="bg-noise" />
 
                 <ClientGuards />
-                <WebVitalsTracker />
                 {children}
                 <Toaster position="top-center" richColors />
                 <script
                   dangerouslySetInnerHTML={{
                     __html: `
-                      if ('serviceWorker' in navigator) {
+                      if (typeof window !== 'undefined' && 'serviceWorker' in navigator && location.hostname !== 'localhost') {
                         window.addEventListener('load', function() {
-                          navigator.serviceWorker.register('/sw.js');
+                          const register = function() {
+                            navigator.serviceWorker.register('/sw.js');
+                          };
+
+                          if ('requestIdleCallback' in window) {
+                            window.requestIdleCallback(register, { timeout: 5000 });
+                          } else {
+                            setTimeout(register, 3000);
+                          }
                         });
                       }
                     `,

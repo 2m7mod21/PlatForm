@@ -20,7 +20,7 @@ export default function LoginPage() {
                <Sparkles className="w-7 h-7 text-[var(--primary-foreground)]" />
             </div>
             <div className="flex flex-col">
-               <span className="text-2xl font-black tracking-tighter leading-none"><Link href="/">مستر أحمد سماره</Link></span>
+               <span className="text-2xl font-black tracking-tighter leading-none"><Link href="/">مستر أحمد سامي</Link></span>
                <span className="text-[10px] font-black text-[var(--primary)] opacity-80 uppercase tracking-[0.2em] mt-1">English Academy</span>
             </div>
          </div>
@@ -31,7 +31,7 @@ export default function LoginPage() {
                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[var(--primary)] to-[var(--primary-soft)] opacity-90">عالم التميز!</span>
             </h1>
             <p className="text-xl text-slate-400 font-medium leading-relaxed">
-               سجل دخولك الآن لمتابعة محاضراتك مع مستر أحمد سماره والوصول لأقوى المحتويات التعليمية في اللغة الإنجليزية.
+               سجل دخولك الآن لمتابعة محاضراتك مع مستر أحمد سامي والوصول لأقوى المحتويات التعليمية في اللغة الإنجليزية.
             </p>
             
             <div className="mt-16 space-y-6">
@@ -72,7 +72,7 @@ export default function LoginPage() {
                   <Sparkles className="w-8 h-8 text-[var(--primary-foreground)]" />
                </div>
                <div className="text-center">
-                  <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter uppercase"><Link href="/">أحمد سماره</Link></h2>
+                  <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter uppercase"><Link href="/">أحمد سامي</Link></h2>
                   <p className="text-[10px] font-black text-[var(--primary)] uppercase tracking-widest mt-1">English Academy</p>
                </div>
             </div>

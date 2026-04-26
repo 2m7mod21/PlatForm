@@ -19,12 +19,18 @@ export function FloatingSupportButton() {
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
-    const idleCallback = window.setTimeout(() => {
-      setSupportReady(true);
-    }, 2500);
+    const onIdle = () => setSupportReady(true);
+    const idleId =
+      "requestIdleCallback" in window
+        ? window.requestIdleCallback(onIdle, { timeout: 15000 })
+        : null;
+    const fallbackTimer = window.setTimeout(onIdle, 15000);
 
     return () => {
-      window.clearTimeout(idleCallback);
+      if (idleId !== null) {
+        window.cancelIdleCallback(idleId);
+      }
+      window.clearTimeout(fallbackTimer);
     };
   }, []);
 

@@ -37,6 +37,10 @@ export function AdminLoginForm() {
     setIsLoading(true);
 
     try {
+      // Clear any stale session cookies before signing in
+      document.cookie = "manasa-user-profile=; path=/; max-age=0";
+      document.cookie = "manasa-user-devices=; path=/; max-age=0";
+      
       const { data: result, error } = await supabase.auth.signInWithPassword({
         email: data.email,
         password: data.password,

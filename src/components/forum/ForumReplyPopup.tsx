@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BellRing, MessageSquare, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
 
 type ForumNotification = {
   id: string;
@@ -15,14 +14,23 @@ type ForumNotification = {
   is_read?: boolean;
 };
 
-export function ForumReplyPopup() {
+type NotificationInsertPayload = {
+  new: ForumNotification & {
+    type?: string | null;
+  };
+};
+
+type ForumReplyPopupProps = {
+  userId?: string | null;
+};
+
+export function ForumReplyPopup({ userId }: ForumReplyPopupProps) {
   const supabase = createClient();
-  const { profile } = useAuth();
   const [popupNotification, setPopupNotification] = useState<ForumNotification | null>(null);
-  const seenKey = useMemo(() => `forum-popup-seen-${profile?.id || "guest"}`, [profile?.id]);
+  const seenKey = useMemo(() => `forum-popup-seen-${userId || "guest"}`, [userId]);
 
   useEffect(() => {
-    if (!profile?.id) return;
+    if (!userId) return;
 
     const showIfNew = (notification: ForumNotification) => {
       const seenIds = JSON.parse(sessionStorage.getItem(seenKey) || "[]") as string[];
@@ -36,7 +44,7 @@ export function ForumReplyPopup() {
       const { data } = await supabase
         .from("notifications")
         .select("id, title_ar, body_ar, action_url, metadata, is_read")
-        .eq("user_id", profile.id)
+        .eq("user_id", userId)
         .eq("type", "support_reply")
         .eq("is_read", false)
         .order("created_at", { ascending: false })
@@ -51,12 +59,12 @@ export function ForumReplyPopup() {
     void bootstrap();
 
     const channel = supabase
-      .channel(`forum-popup-${profile.id}`)
+      .channel(`forum-popup-${userId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${profile.id}` },
-        async (payload: any) => {
-          const next = payload.new as any;
+        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+        async (payload: NotificationInsertPayload) => {
+          const next = payload.new;
           if (next.type === "support_reply") {
             showIfNew({
               id: next.id,
@@ -74,7 +82,7 @@ export function ForumReplyPopup() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [profile?.id, seenKey, supabase]);
+  }, [seenKey, supabase, userId]);
 
   if (!popupNotification) return null;
 

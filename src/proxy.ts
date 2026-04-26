@@ -14,6 +14,7 @@ const publicRoutes = [
   "/about",
   "/courses",
   "/admin-login",
+  "/device-limit",
 ];
 
 function isPublicPath(path: string) {
@@ -26,7 +27,7 @@ function hasSupabaseSessionCookie(request: NextRequest) {
   );
 }
 
-export default async function proxy(request: NextRequest) {
+export default async function middleware(request: NextRequest) {
   const response = NextResponse.next({
     request: {
       headers: request.headers,
@@ -42,6 +43,7 @@ export default async function proxy(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
 
+  // 1. FAST PATH: Skip for API (except webhooks) and static assets
   if (path.startsWith("/api") && !path.startsWith("/api/webhooks")) {
     return response;
   }
@@ -51,6 +53,9 @@ export default async function proxy(request: NextRequest) {
   const isPublicRoute = isPublicPath(path);
   const hasAuthCookie = hasSupabaseSessionCookie(request);
 
+  // 2. CHECK CACHED MAINTENANCE MODE
+  let isMaintenance = request.cookies.get("manasa-maintenance-mode")?.value === "true";
+  const maintenanceFetched = !!request.cookies.get("manasa-maintenance-mode");
 
   const supabase = createServerClient(supabaseContextUrl, supabaseContextKey, {
     cookies: {
@@ -66,11 +71,15 @@ export default async function proxy(request: NextRequest) {
     },
   });
 
-  const maintenancePromise = supabase
-    .from("platform_settings")
-    .select("value")
-    .eq("key", "maintenance_mode")
-    .single();
+  // 3. FETCH DATA ONLY IF NECESSARY
+  // If we don't have a cached maintenance mode, fetch it.
+  const maintenancePromise = !maintenanceFetched
+    ? supabase
+        .from("platform_settings")
+        .select("value")
+        .eq("key", "maintenance_mode")
+        .single()
+    : Promise.resolve({ data: { value: isMaintenance }, error: null });
 
   const userPromise = hasAuthCookie
     ? supabase.auth.getUser()
@@ -81,18 +90,20 @@ export default async function proxy(request: NextRequest) {
     { data: maintenance },
   ] = await Promise.all([userPromise, maintenancePromise]);
 
-  const isMaintenance = maintenance?.value === true || maintenance?.value === "true";
+  if (!maintenanceFetched && maintenance) {
+    isMaintenance = maintenance.value === true || maintenance.value === "true";
+    // Cache maintenance mode in cookie for 5 minutes
+    response.cookies.set("manasa-maintenance-mode", String(isMaintenance), { maxAge: 300 });
+  }
 
-  // 1. If maintenance is OFF and user is on /maintenance, send them away
+  // 4. MAINTENANCE LOGIC
   if (!isMaintenance && path === "/maintenance") {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = user ? "/dashboard" : "/";
     return NextResponse.redirect(redirectUrl);
   }
 
-  // 2. If maintenance is ON:
   if (isMaintenance) {
-    // Always allow these paths without any further checks
     if (
       path.startsWith("/maintenance") ||
       path.startsWith("/admin-login") ||
@@ -102,7 +113,6 @@ export default async function proxy(request: NextRequest) {
       return response;
     }
 
-    // If not logged in, force to maintenance
     if (!user) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = "/maintenance";
@@ -110,7 +120,7 @@ export default async function proxy(request: NextRequest) {
     }
   }
 
-  // 3. Auth Check (only if not a public route)
+  // 5. AUTH CHECK
   if (!hasAuthCookie && !isPublicRoute) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/login";
@@ -122,12 +132,49 @@ export default async function proxy(request: NextRequest) {
     return response;
   }
 
-  // Fetch Profile for Role-based logic
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role, approval_status, grade_level")
-    .eq("id", user.id)
-    .single();
+  // 6. CACHED PROFILE CHECK
+  const cachedProfile = request.cookies.get("manasa-user-profile")?.value;
+  const currentDeviceId = request.cookies.get("manasa_device_id")?.value;
+  const cachedDeviceCheck = request.cookies.get("manasa-device-ok")?.value;
+
+  let profile: { role: string; approval_status: string; grade_level: string | null } | null = null;
+  let deviceIds: string[] = [];
+
+  if (cachedProfile) {
+    try {
+      profile = JSON.parse(decodeURIComponent(cachedProfile));
+    } catch {
+      profile = null;
+    }
+  }
+
+  const canReuseRecentDeviceCheck = !!currentDeviceId && cachedDeviceCheck === currentDeviceId;
+
+  // Only fetch profile if not cached.
+  // For students, avoid re-checking the same device on every navigation by
+  // caching a short-lived positive validation cookie.
+  if (!profile || (profile.role === 'student' && !canReuseRecentDeviceCheck)) {
+    const profilePromise = profile 
+      ? Promise.resolve({ data: profile, error: null })
+      : supabase
+        .from("profiles")
+        .select("role, approval_status, grade_level")
+        .eq("id", user.id)
+        .single();
+    
+    const devicesPromise = supabase.from("user_devices").select("device_id").eq("user_id", user.id);
+
+    const [profileRes, devicesRes] = await Promise.all([profilePromise, devicesPromise]);
+    
+    if (profileRes.data && !profile) {
+      profile = profileRes.data as { role: string; approval_status: string; grade_level: string | null };
+      response.cookies.set("manasa-user-profile", encodeURIComponent(JSON.stringify(profile)), { maxAge: 600 });
+    }
+
+    if (devicesRes.data) {
+      deviceIds = devicesRes.data.map((device: { device_id: string }) => device.device_id);
+    }
+  }
 
   if (!profile) {
     return response;
@@ -135,19 +182,51 @@ export default async function proxy(request: NextRequest) {
 
   const isAdmin = profile.role === "admin" || profile.role === "super_admin";
 
-  // 4. Maintenance check for logged-in non-admins
-  if (isMaintenance && !isAdmin && !path.startsWith("/maintenance")) {
-    const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = "/maintenance";
-    return NextResponse.redirect(redirectUrl);
+  // 7. STRICT DEVICE CHECK (Students Only)
+  if (profile.role === "student" && !path.startsWith("/device-limit") && !path.startsWith("/api") && !path.startsWith("/_next") && !path.startsWith("/login") && !path.startsWith("/register") && path !== "/pending-approval") {
+    const isRegistered = canReuseRecentDeviceCheck || (currentDeviceId ? deviceIds.includes(currentDeviceId) : false);
+    
+    // If NOT registered, they MUST go to device-limit page
+    // This prevents the auto-registration loop and allows admins to kick users
+    if (!isRegistered) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = "/device-limit";
+      const redirectResponse = NextResponse.redirect(redirectUrl);
+      
+      // Copy cookies to redirect response
+      if (profile) {
+        redirectResponse.cookies.set("manasa-user-profile", encodeURIComponent(JSON.stringify(profile)), { maxAge: 600 });
+      }
+      
+      return redirectResponse;
+    }
+
+    if (currentDeviceId) {
+      response.cookies.set("manasa-device-ok", currentDeviceId, { maxAge: 60, path: "/" });
+    }
   }
 
+  // 8. MAINTENANCE FOR LOGGED-IN USERS
+  if (isMaintenance && !isAdmin && !path.startsWith("/maintenance") && !path.startsWith("/device-limit")) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = "/maintenance";
+    const maintenanceResponse = NextResponse.redirect(redirectUrl);
+    
+    if (profile) {
+       maintenanceResponse.cookies.set("manasa-user-profile", encodeURIComponent(JSON.stringify(profile)), { maxAge: 600 });
+    }
+    
+    return maintenanceResponse;
+  }
+
+  // 9. SET HEADERS FOR DOWNSTREAM
   response.headers.set("x-user-id", user.id);
   response.headers.set("x-user-role", profile.role || "student");
   if (profile.grade_level) {
     response.headers.set("x-user-grade", encodeURIComponent(profile.grade_level));
   }
 
+  // 10. APPROVAL & ROUTING
   const isPendingApproval = ["pending", "pending_verification"].includes(profile.approval_status);
   const isApprovedStudentState = ["approved", "active"].includes(profile.approval_status);
 
@@ -171,7 +250,7 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (isAdmin && (path.startsWith("/dashboard") || path.startsWith("/courses") || path.startsWith("/studio") || path.startsWith("/parent"))) {
+  if (isAdmin && (path.startsWith("/dashboard") || path.startsWith("/courses") || path.startsWith("/studio") || path.startsWith("/parent") || path === "/")) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/admin";
     return NextResponse.redirect(redirectUrl);

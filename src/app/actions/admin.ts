@@ -385,7 +385,12 @@ export async function getStudentProgressOverviewAdmin(studentId: string) {
         .eq("student_id", studentId)
         .order("enrolled_at", { ascending: false }),
       admin.from("student_course_progress").select("course_id, completed_contents, total_contents").eq("student_id", studentId),
-      admin.from("student_sessions").select("created_at, duration_minutes").eq("student_id", studentId).order("created_at", { ascending: false }),
+      admin
+        .from("student_sessions")
+        .select("created_at, duration_minutes")
+        .eq("student_id", studentId)
+        .order("created_at", { ascending: false })
+        .limit(100),
       admin.from("certificates").select("id, issued_at, course_id").eq("student_id", studentId).order("issued_at", { ascending: false }),
       admin
         .from("quiz_attempts")
@@ -421,8 +426,12 @@ export async function getStudentProgressOverviewAdmin(studentId: string) {
       };
     });
 
-    const totalLearningMinutes = ((sessionsResult.data || []) as SessionRow[]).reduce(
-      (sum, session) => sum + (session.duration_minutes || 0),
+    const sessions = (sessionsResult.data || []) as any[];
+    const totalLearningMinutes = sessions.reduce(
+      (sum, session) => {
+        const mins = session.duration_minutes || 0;
+        return mins >= 15 ? sum + mins : sum;
+      },
       0
     );
 
@@ -450,11 +459,11 @@ export async function getStudentProgressOverviewAdmin(studentId: string) {
         completedCourses: courseProgress.filter((course) => (course.progress_percent || 0) === 100).length,
         totalCertificates: (certificatesResult.data || []).length,
         totalQuizAttempts: quizDetails.length,
-        lastSessionAt: sessionsResult.data?.[0]?.created_at || null,
+        lastSessionAt: sessions[0]?.created_at || null,
       },
       courseProgress,
       quizDetails,
-      sessions: (sessionsResult.data || []) as SessionRow[],
+      sessions,
       certificates: certificatesResult.data || [],
     };
   } catch (error: unknown) {
@@ -716,5 +725,55 @@ export async function resetPlatformAdmin(confirmation: string) {
   } catch (error: unknown) {
     console.error("Platform reset error:", error);
     return { success: false, error: getErrorMessage(error, "Failed to reset platform") };
+  }
+}
+
+/**
+ * Standalone user deletion for admin panel
+ */
+export async function deleteUserAdmin(userId: string) {
+  try {
+    await verifyAdmin();
+    const admin = createAdminClient();
+    // 1. Safety Check: Verify role
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("role")
+      .eq("id", userId)
+      .single();
+
+    if (!profile) {
+      throw new Error("المستخدم غير موجود");
+    }
+
+    if (profile.role === "admin" || profile.role === "super_admin") {
+      throw new Error("لا يمكن حذف حساب مسؤول من هنا؛ يرجى استخدام صفحة إدارة المسؤولين.");
+    }
+
+    // 2. Clean up user-specific data
+    const tablesToClean = [
+      { table: "student_sessions", col: "student_id" },
+      { table: "user_devices", col: "user_id" },
+      { table: "wallet_transactions", col: "user_id" },
+      { table: "enrollments", col: "student_id" },
+      { table: "quiz_attempts", col: "student_id" },
+      { table: "student_course_progress", col: "student_id" },
+      { table: "notifications", col: "user_id" },
+      { table: "certificates", col: "student_id" },
+    ];
+
+    for (const item of tablesToClean) {
+      await admin.from(item.table).delete().eq(item.col, userId);
+    }
+
+    // 3. Final Step: Delete from Auth
+    const { error } = await admin.auth.admin.deleteUser(userId);
+    if (error) throw error;
+
+    revalidatePath("/admin/users");
+    return { success: true };
+  } catch (error: unknown) {
+    console.error("Delete user error:", error);
+    return { success: false, error: getErrorMessage(error, "فشل حذف حساب المستخدم") };
   }
 }

@@ -23,7 +23,7 @@
   --color-nav-active-bg: var(--nav-active-bg);
   --color-nav-active-text: var(--nav-active-text);
 
-  --font-sans: ui-sans-serif, system-ui;
+  --font-sans: var(--font-playpen), ui-sans-serif, system-ui;
   --font-mono: var(--font-geist-mono);
   
   /* Status Colors */
@@ -38,25 +38,32 @@
   --foreground: #ffffff;
   --radius: 1rem;
   
-  --primary: #3b82f6;
-  --primary-rgb: 59, 130, 246;
-  --primary-dark: #2563eb;
-  --primary-light: #60a5fa;
-  --primary-muted: rgba(59, 130, 246, 0.1);
+  --primary: #18AEDD;
+  --primary-rgb: 24, 174, 221;
+  --primary-dark: #0E8DB3;
+  --primary-light: #4DC6EB;
+  --primary-muted: rgba(24, 174, 221, 0.1);
   --primary-foreground: #ffffff;
+
+  --secondary: #6366F1;
+  --secondary-rgb: 99, 102, 241;
+  --secondary-dark: #4F46E5;
+  --secondary-light: #818CF8;
+
+  --brand-gradient: linear-gradient(135deg, #18AEDD 0%, #6366F1 100%);
   
   --banner-from: #080B14;
   --banner-to: #07090F;
   
-  --nav-active-bg: rgba(59, 130, 246, 0.15);
-  --nav-active-text: #3b82f6;
+  --nav-active-bg: rgba(24, 174, 221, 0.15);
+  --nav-active-text: #18AEDD;
 
   --card: #0C121E;
   --border: rgba(255, 255, 255, 0.05);
   --muted-foreground: #8896b3;
 
-  --status-active: #3b82f6;
-  --status-success: #10b981;
+  --status-active: #18AEDD;
+  --status-success: #00A8A8;
   --status-warning: #f59e0b;
   --status-error: #ef4444;
 
@@ -68,19 +75,12 @@
 }
 
 
-*, *::before, *::after {
-  font-family: var(--font-playpen), sans-serif !important;
-}
-
-body {
-  font-family: var(--font-playpen), sans-serif !important;
-}
-
 .ArabicFont {
   font-family: var(--font-playpen), sans-serif;
 }
 
 body {
+  font-family: var(--font-playpen), sans-serif;
   background: var(--background);
   color: var(--foreground);
   margin: 0;
@@ -155,9 +155,16 @@ html {
 /* Glassmorphism utility */
 .glass {
   background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 1024px) {
+  .glass {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
 }
 
 .dark .glass {
@@ -192,15 +199,7 @@ html {
     linear-gradient(rgba(var(--primary-rgb), 0.1) 1.5px, transparent 1.5px),
     linear-gradient(90deg, rgba(var(--primary-rgb), 0.1) 1.5px, transparent 1.5px);
   background-size: 60px 60px;
-  transform: perspective(600px) rotateX(25deg);
-  animation: mesh-move 20s linear infinite;
   mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 80%);
-}
-
-.dark .bg-mesh-grid {
-  background-image: 
-    linear-gradient(rgba(var(--primary-rgb), 0.1) 1.5px, transparent 1.5px),
-    linear-gradient(90deg, rgba(var(--primary-rgb), 0.1) 1.5px, transparent 1.5px);
 }
 
 .bg-mesh-glow {
@@ -209,8 +208,18 @@ html {
   height: 1000px;
   background-image: radial-gradient(circle at 50% 50%, rgba(var(--primary-rgb), 0.08), transparent 70%);
   filter: blur(100px);
-  animation: mesh-glow 15s ease-in-out infinite alternate;
   border-radius: 50%;
+}
+
+@media (min-width: 1024px) {
+  .bg-mesh-grid {
+    transform: perspective(600px) rotateX(25deg);
+    animation: mesh-move 20s linear infinite;
+  }
+  
+  .bg-mesh-glow {
+    animation: mesh-glow 15s ease-in-out infinite alternate;
+  }
 }
 
 .bg-noise {
@@ -219,7 +228,14 @@ html {
   z-index: -9;
   opacity: 0.035;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  display: none; /* Disabled on mobile for performance */
+}
+
+@media (min-width: 1024px) {
+  .bg-noise {
+    display: block;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
 }
 
 @keyframes mesh-move {
@@ -230,6 +246,19 @@ html {
 @keyframes mesh-glow {
   0% { transform: translate(-30%, -30%) scale(1); }
   100% { transform: translate(30%, 30%) scale(1.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-mesh-grid,
+  .bg-mesh-glow,
+  .animate-gradient,
+  .animate-shimmer {
+    animation: none !important;
+  }
+
+  .theme-transition * {
+    transition: none !important;
+  }
 }
 
 

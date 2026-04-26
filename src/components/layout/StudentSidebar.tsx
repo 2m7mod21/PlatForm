@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { usePathname } from "next/navigation";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { ThemeToggle } from "./ThemeToggle";
 import { LanguageToggle } from "./LanguageToggle";
 import { useAuth } from "@/hooks/useAuth";
@@ -24,17 +24,18 @@ import {
   Info,
   Wallet
 } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useSidebar } from "@/components/providers/SidebarContext";
 
 export function StudentSidebar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { profile, clearAuth } = useAuth();
   const { isRTL } = useLanguage();
   const { isPlatformSidebarCollapsed } = useSidebar();
+  const prefersReducedMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [showUserActions, setShowUserActions] = useState(false);
 
@@ -55,14 +56,6 @@ export function StudentSidebar() {
     { href: "/about", icon: Info, label: isRTL ? "عن المنصة" : "About Us" },
     { href: "/privacy", icon: ShieldCheck, label: isRTL ? "سياسة الخصوصية" : "Privacy Policy" },
   ], [isRTL]);
-
-  useEffect(() => {
-    navItems.forEach((item) => {
-      if (item.href !== pathname) {
-        router.prefetch(item.href);
-      }
-    });
-  }, [navItems, pathname, router]);
 
   const handleLogout = async () => {
     try {
@@ -115,7 +108,7 @@ export function StudentSidebar() {
           <div className="flex flex-col items-center gap-2 group cursor-default">
             <div className="relative text-white flex flex-col items-center select-none overflow-hidden transition-all duration-300">
               <span className={cn("text-[34px] font-black leading-tight drop-shadow-xl tracking-normal transition-all duration-500", isPlatformSidebarCollapsed && "text-[18px]")}>مستر</span>
-              <span className={cn("text-[28px] font-black leading-none -mt-2 drop-shadow-lg transition-all duration-500", isPlatformSidebarCollapsed && "text-[14px] -mt-1")}>أحمد سماره</span>
+              <span className={cn("text-[28px] font-black leading-none -mt-2 drop-shadow-lg transition-all duration-500", isPlatformSidebarCollapsed && "text-[14px] -mt-1")}>أحمد سامي</span>
             </div>
             {!isPlatformSidebarCollapsed && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center">
@@ -133,11 +126,15 @@ export function StudentSidebar() {
           {navItems.map((item, idx) => {
             const isActive = pathname === item.href;
             return (
-              <motion.div key={item.href} initial={{ opacity: 0, x: isRTL ? 15 : -15 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.02 }}>
+              <motion.div
+                key={item.href}
+                initial={prefersReducedMotion ? false : { opacity: 0, x: isRTL ? 15 : -15 }}
+                animate={prefersReducedMotion ? undefined : { opacity: 1, x: 0 }}
+                transition={prefersReducedMotion ? undefined : { delay: idx * 0.02 }}
+              >
                 <Link
                   href={item.href}
-                  prefetch
-                  onMouseEnter={() => router.prefetch(item.href)}
+                  prefetch={false}
                   onClick={() => setIsOpen(false)}
                   className={cn(
                     "flex items-center gap-4 px-4 py-3 rounded-2xl text-[14px] font-black transition-all duration-300 group relative",
@@ -150,7 +147,11 @@ export function StudentSidebar() {
                     <item.icon size={20} strokeWidth={2.5} />
                   </div>
                   {!isPlatformSidebarCollapsed && (
-                    <motion.span initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} className="flex-1 text-right truncate">
+                    <motion.span
+                      initial={prefersReducedMotion ? false : { opacity: 0, x: 10 }}
+                      animate={prefersReducedMotion ? undefined : { opacity: 1, x: 0 }}
+                      className="flex-1 text-right truncate"
+                    >
                       {item.label}
                     </motion.span>
                   )}
@@ -178,8 +179,18 @@ export function StudentSidebar() {
                     onClick={() => setShowUserActions(v => !v)}
                   >
                     {/* Avatar */}
-                    <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white font-black border border-white/10 shrink-0 shadow-inner">
-                      {(profile.full_name || "U").charAt(0)}
+                    <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white font-black border border-white/10 shrink-0 shadow-inner overflow-hidden">
+                      {profile.avatar_url ? (
+                        <Image
+                          src={profile.avatar_url}
+                          width={36}
+                          height={36}
+                          alt={profile.full_name || "User"}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <User size={20} />
+                      )}
                     </div>
                     {/* Name + grade */}
                     <div className="flex-1 min-w-0">
@@ -229,8 +240,18 @@ export function StudentSidebar() {
               {isPlatformSidebarCollapsed && (
                 <div className="flex flex-col items-center gap-2">
                   {/* Avatar */}
-                  <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white font-black border border-white/10 shadow-inner">
-                    {(profile.full_name || "U").charAt(0)}
+                  <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white font-black border border-white/10 shadow-inner overflow-hidden">
+                    {profile.avatar_url ? (
+                      <Image
+                        src={profile.avatar_url}
+                        width={36}
+                        height={36}
+                        alt={profile.full_name || "User"}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <User size={20} />
+                    )}
                   </div>
                   <ThemeToggle />
                   <LanguageToggle />

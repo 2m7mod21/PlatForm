@@ -191,7 +191,7 @@ export default function BookDetailsPage() {
                 {book.title}
               </h1>
               <p className="text-base text-slate-500 font-bold flex items-center gap-2">
-                تأليف: {book.author || "أحمد سمارة"}
+                تأليف: {book.author || "أحمد سامي"}
               </p>
             </div>
 

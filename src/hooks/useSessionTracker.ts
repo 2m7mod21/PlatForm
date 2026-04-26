@@ -1,24 +1,22 @@
 import { useEffect, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { useAuth } from "@/hooks/useAuth";
 
 /**
  * Hook that tracks how long a student spends on the platform.
  * Creates a session_start record on mount and updates session_end on unmount.
  * Should be placed in the student layout to track across all student pages.
  */
-export function useSessionTracker() {
-  const { user } = useAuth();
+export function useSessionTracker(userId?: string | null) {
   const sessionIdRef = useRef<string | null>(null);
   const sessionStartRef = useRef<number | null>(null);
   const isEndingRef = useRef(false);
   const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const supabase = createClient();
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!userId) return;
 
     let isMounted = true;
+    const supabase = createClient();
 
     // Start session
     const startSession = async () => {
@@ -28,8 +26,7 @@ export function useSessionTracker() {
         const { data, error } = await supabase
           .from("student_sessions")
           .insert({
-            student_id: user.id,
-            started_at: new Date().toISOString(),
+            student_id: userId,
           })
           .select("id")
           .single();
@@ -91,7 +88,7 @@ export function useSessionTracker() {
     const handleVisibilityChange = () => {
       if (document.visibilityState === "hidden") {
         void endSession();
-      } else if (document.visibilityState === "visible" && user?.id) {
+      } else if (document.visibilityState === "visible" && userId) {
         void startSession();
       }
     };
@@ -113,5 +110,5 @@ export function useSessionTracker() {
       window.removeEventListener("beforeunload", endSession);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [supabase, user?.id]);
+  }, [userId]);
 }

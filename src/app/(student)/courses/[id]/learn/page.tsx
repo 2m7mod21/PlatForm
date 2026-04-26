@@ -481,7 +481,7 @@ export default function CourseLearnPage() {
           </button>
           <div className="flex flex-col">
             <span className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">
-              أكاديمية مستر أحمد سماره
+              أكاديمية مستر أحمد سامي
             </span>
             <h1 className="text-sm font-black text-white truncate max-w-[150px] sm:max-w-[250px] lg:max-w-[400px]">
               {course?.title}

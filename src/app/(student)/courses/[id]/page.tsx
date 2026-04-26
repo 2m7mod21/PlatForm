@@ -171,7 +171,7 @@ export default function CourseDetailPage() {
   if (!course) return notFound();
 
   return (
-    <div className="min-h-screen bg-[var(--background)] pb-24 font-sans text-right" dir="rtl">
+    <div className="min-h-screen bg-[var(--background)] pb-24 text-right" dir="rtl">
       {/* VIBRANT COMPACT HEADER */}
       <div className="relative bg-[#18AEDD] pt-10 pb-32 overflow-hidden rounded-b-[3rem] shadow-xl">
         <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10" />

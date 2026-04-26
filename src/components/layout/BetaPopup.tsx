@@ -1,17 +1,18 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Info, X, Zap, MessageSquare, ShieldAlert } from "lucide-react";
+import { motion } from "framer-motion";
+import { X, Zap, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+
+const BETA_POPUP_SESSION_KEY = "manasa-beta-popup-seen";
 
 export function BetaPopup() {
   const [isOpen, setIsOpen] = useState(false);
@@ -19,6 +20,10 @@ export function BetaPopup() {
   const supabase = createClient();
 
   useEffect(() => {
+    if (typeof window !== "undefined" && sessionStorage.getItem(BETA_POPUP_SESSION_KEY) === "1") {
+      return;
+    }
+
     const checkStatus = async () => {
       // 1. Check Maintenance Mode
       const { data: maintenance } = await supabase
@@ -30,20 +35,19 @@ export function BetaPopup() {
       const inMaintenance = maintenance?.value === true;
       setIsMaintenance(inMaintenance);
 
-      // 2. Show every time (removed local storage check as requested)
-      
-      // Only show if NOT in maintenance
       if (!inMaintenance) {
-        // Show after a slight delay for better UX
-        const timer = setTimeout(() => setIsOpen(true), 1500);
+        const timer = setTimeout(() => setIsOpen(true), 4000);
         return () => clearTimeout(timer);
       }
     };
 
-    checkStatus();
+    void checkStatus();
   }, [supabase]);
 
   const handleDismiss = () => {
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem(BETA_POPUP_SESSION_KEY, "1");
+    }
     setIsOpen(false);
   };
 

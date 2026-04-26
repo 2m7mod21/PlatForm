@@ -84,7 +84,7 @@ export default function AdminBooksPage() {
   const [bookForm, setBookForm] = React.useState({
     title: "",
     description: "",
-    author: "أحمد سمارة",
+    author: "أحمد سامي",
     price: 0,
     discount_price: null as number | null,
     grade_level: "الثالث الثانوي",
@@ -183,7 +183,7 @@ export default function AdminBooksPage() {
     setBookForm({
       title: "",
       description: "",
-      author: "أحمد سمارة",
+      author: "أحمد سامي",
       price: 0,
       discount_price: null,
       grade_level: "الثالث الثانوي",
@@ -201,7 +201,7 @@ export default function AdminBooksPage() {
     setBookForm({
       title: book.title || "",
       description: book.description || "",
-      author: book.author || "أحمد سمارة",
+      author: book.author || "أحمد سامي",
       price: book.price || 0,
       discount_price: book.discount_price || null,
       grade_level: book.grade_level || "الثالث الثانوي",

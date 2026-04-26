@@ -14,7 +14,7 @@ export default function RegisterPage() {
                <Sparkles className="w-8 h-8 text-[var(--primary-foreground)]" />
             </div>
             <div className="text-center">
-               <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter uppercase"><Link href="/">أحمد سماره</Link></h2>
+               <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter uppercase"><Link href="/">أحمد سامي</Link></h2>
                <p className="text-[10px] font-black text-[var(--primary)] uppercase tracking-widest mt-1">English Academy</p>
             </div>
          </div>
@@ -23,7 +23,7 @@ export default function RegisterPage() {
             <div className="w-full max-w-lg">
                <div className="mb-10 text-center lg:text-right">
                   <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tighter mb-3">ابدأ رحلتك اليوم 🚀</h1>
-                  <p className="text-slate-500 font-bold">انضم لآلاف المتفوقين مع مستر أحمد سماره في دقائق معدودة.</p>
+                  <p className="text-slate-500 font-bold">انضم لآلاف المتفوقين مع مستر أحمد سامي في دقائق معدودة.</p>
                </div>
                <RegisterForm />
             </div>
@@ -42,7 +42,7 @@ export default function RegisterPage() {
 
          <div className="relative z-10 flex items-center gap-4 self-end group">
             <div className="flex flex-col text-right">
-               <span className="text-2xl font-black tracking-tighter leading-none"><Link href="/">مستر أحمد سماره</Link></span>
+               <span className="text-2xl font-black tracking-tighter leading-none"><Link href="/">مستر أحمد سامي</Link></span>
                <span className="text-[10px] font-black text-[var(--primary)] opacity-80 uppercase tracking-[0.2em] mt-1">English Academy</span>
             </div>
             <div className="w-14 h-14 bg-[var(--primary)] rounded-2xl flex items-center justify-center shadow-2xl shadow-[var(--primary-glow)] group-hover:rotate-12 transition-transform duration-500">
@@ -56,7 +56,7 @@ export default function RegisterPage() {
                <span className="text-transparent bg-clip-text bg-gradient-to-l from-[var(--primary)] to-[var(--primary-soft)] opacity-90">الدرجة النهائية</span>
             </h1>
             <p className="text-xl text-slate-400 font-medium leading-relaxed mb-16">
-               في أكاديمية مستر أحمد سماره، نحن لا ندرس الإنجليزية فقط، نحن نصنع مستقبلاً يليق بطموحاتك.
+               في أكاديمية مستر أحمد سامي، نحن لا ندرس الإنجليزية فقط، نحن نصنع مستقبلاً يليق بطموحاتك.
             </p>
             
             <div className="grid gap-8">

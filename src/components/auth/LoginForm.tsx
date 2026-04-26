@@ -60,6 +60,10 @@ export function LoginForm() {
     }
 
     try {
+      // Clear any stale session cookies before signing in
+      document.cookie = "manasa-user-profile=; path=/; max-age=0";
+      document.cookie = "manasa-user-devices=; path=/; max-age=0";
+
       const credentials = method === "email" 
         ? { email: emailOrPhone, password: data.password }
         : { phone: emailOrPhone, password: data.password };
@@ -84,6 +88,8 @@ export function LoginForm() {
              deviceUniqueId = crypto.randomUUID();
              localStorage.setItem('manasa_device_id', deviceUniqueId);
           }
+          // Also set as cookie for middleware to see
+          document.cookie = `manasa_device_id=${deviceUniqueId}; path=/; max-age=31536000; SameSite=Lax`;
 
           // Check if this device is already registered
           const { data: existingDevice } = await supabase
@@ -101,8 +107,10 @@ export function LoginForm() {
               .eq('user_id', result.user.id);
 
             if (count && count >= 2) {
+              // Sign out first to invalidate the session on this unauthorized device
               await supabase.auth.signOut();
-              toast.error("عذراً! لا يمكن فتح الحساب من أكثر من جهازين. يرجى تسجيل الخروج من الأجهزة الأخرى أولاً.");
+              // Redirect to the blocking page
+              router.push('/device-limit');
               setIsLoading(false);
               return;
             }
@@ -147,7 +155,7 @@ export function LoginForm() {
     <div className="w-full animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out">
       <div className="text-center mb-8 space-y-2">
           <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">مرحباً بعودتك! 👋</h1>
-          <p className="text-slate-500 dark:text-slate-400 font-medium">سجل دخولك لمتابعة رحلتك مع مستر أحمد سماره</p>
+          <p className="text-slate-500 dark:text-slate-400 font-medium">سجل دخولك لمتابعة رحلتك مع مستر أحمد سامي</p>
       </div>
 
       <div className="bg-slate-100 p-1.5 rounded-2xl flex relative mb-8">

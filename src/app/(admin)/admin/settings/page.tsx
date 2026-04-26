@@ -30,7 +30,7 @@ export default function AdminSettingsPage() {
 
   // Settings State
   const [settings, setSettings] = useState({
-    platform_name: "أكاديمية مستر أحمد سماره",
+    platform_name: "أكاديمية مستر أحمد سامي",
     platform_description: "المنصة التعليمية الأولى لمادة الكيمياء",
     maintenance_mode: false,
     auto_approve_students: false,

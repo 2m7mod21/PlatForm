@@ -249,14 +249,15 @@ export function ConnectedDevicesPanel({
 
                   {/* Delete Button */}
                   <button
-                    onClick={() => onRemove(device.id)}
-                    disabled={isDeleting}
+                    onClick={() => !isCurrent && onRemove(device.id)}
+                    disabled={isDeleting || isCurrent}
                     className={cn(
                       "w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-200 active:scale-95 disabled:opacity-50 shrink-0",
-                      "bg-rose-50 dark:bg-rose-900/20 text-rose-400",
-                      "hover:bg-rose-500 hover:text-white hover:shadow-lg hover:shadow-rose-500/30"
+                      isCurrent 
+                        ? "bg-slate-100 dark:bg-slate-800 text-slate-300 cursor-not-allowed"
+                        : "bg-rose-50 dark:bg-rose-900/20 text-rose-400 hover:bg-rose-500 hover:text-white hover:shadow-lg hover:shadow-rose-500/30"
                     )}
-                    title="إزالة هذا الجهاز"
+                    title={isCurrent ? "لا يمكن إزالة الجهاز الحالي من هنا" : "إزالة هذا الجهاز"}
                   >
                     {isDeleting ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

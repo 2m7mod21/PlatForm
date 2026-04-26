@@ -10,7 +10,6 @@ import {
    Target,
    Flame,
    Clock,
-   TrendingUp,
    CheckCircle2,
    ChevronRight,
    BookOpen,
@@ -20,7 +19,7 @@ import {
    ArrowUpRight,
    BrainCircuit
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import Image from "next/image";
@@ -59,14 +58,21 @@ interface QuizAttempt {
    }[];
 }
 
+interface ProgressCourseCard extends Enrollment {
+   completed: number;
+   total: number;
+   percent: number;
+}
+
 export default function ProgressPage() {
-   const { isRTL } = useLanguage();
+   useLanguage();
    const { profile } = useAuth();
+   const prefersReducedMotion = useReducedMotion();
    const supabase = createClient();
 
    const [loading, setLoading] = useState(true);
    const [activityData, setActivityData] = useState<number[]>([0, 0, 0, 0, 0, 0, 0]);
-   const [progressData, setProgressData] = useState<any[]>([]);
+   const [progressData, setProgressData] = useState<ProgressCourseCard[]>([]);
    const [globalStats, setGlobalStats] = useState({
       totalProgress: 0,
       totalMins: 0,
@@ -98,7 +104,7 @@ export default function ProgressPage() {
 
             const today = new Date().toDateString();
             const yesterday = new Date(Date.now() - 86400000).toDateString();
-            let lastDate = activeDays[0];
+            const lastDate = activeDays[0];
 
             if (lastDate === today || lastDate === yesterday) {
                streakCount = 1;
@@ -162,7 +168,7 @@ export default function ProgressPage() {
 
          const avgScore = quizAttempts && quizAttempts.length > 0
             ? Math.round(quizAttempts.reduce((acc: number, curr: QuizAttempt) => {
-               const quizObj: any = Array.isArray(curr.quiz) ? curr.quiz[0] : curr.quiz;
+               const quizObj = Array.isArray(curr.quiz) ? curr.quiz[0] : curr.quiz;
                const max = quizObj?.max_score || 100;
                return acc + ((curr.total_score / max) * 100);
             }, 0) / quizAttempts.length)
@@ -229,8 +235,8 @@ export default function ProgressPage() {
    return (
       <motion.div
          variants={containerVariants}
-         initial="hidden"
-         animate="show"
+         initial={prefersReducedMotion ? false : "hidden"}
+         animate={prefersReducedMotion ? undefined : "show"}
          className="space-y-6 pb-20 rtl text-right max-w-7xl mx-auto"
          dir="rtl"
       >
@@ -259,9 +265,9 @@ export default function ProgressPage() {
                         strokeWidth="14"
                         fill="none"
                         strokeDasharray="515"
-                        initial={{ strokeDashoffset: 515 }}
+                        initial={prefersReducedMotion ? false : { strokeDashoffset: 515 }}
                         animate={{ strokeDashoffset: 515 - (515 * globalStats.totalProgress / 100) }}
-                        transition={{ duration: 2, ease: "circOut" }}
+                        transition={prefersReducedMotion ? { duration: 0 } : { duration: 2, ease: "circOut" }}
                         strokeLinecap="round"
                      />
                   </svg>
@@ -341,10 +347,10 @@ export default function ProgressPage() {
                               <div className="space-y-2.5">
                                  <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                                     <motion.div
-                                       initial={{ width: 0 }}
+                                       initial={prefersReducedMotion ? false : { width: 0 }}
                                        animate={{ width: `${course.percent}%` }}
                                        className="h-full bg-[var(--primary)] shadow-[0_0_10px_rgba(var(--primary-rgb),0.3)]"
-                                       transition={{ duration: 1.5, ease: "circOut" }}
+                                       transition={prefersReducedMotion ? { duration: 0 } : { duration: 1.5, ease: "circOut" }}
                                     />
                                  </div>
                                  <div className="flex items-center justify-between text-[10px] font-bold text-slate-400">
@@ -385,8 +391,9 @@ export default function ProgressPage() {
                         <div key={i} className="flex-1 flex flex-col items-center gap-2">
                            <div className="w-full h-full flex flex-col justify-end min-h-[30%]">
                               <motion.div
-                                 initial={{ height: 0 }}
+                                 initial={prefersReducedMotion ? false : { height: 0 }}
                                  animate={{ height: `${Math.max(8, h)}%` }}
+                                 transition={prefersReducedMotion ? { duration: 0 } : undefined}
                                  className={cn(
                                     "w-full rounded-t-lg transition-all duration-700 relative group",
                                     h > 0 ? "bg-[var(--primary)] shadow-lg shadow-[var(--primary)]/10" : "bg-slate-50 dark:bg-slate-800"
@@ -405,7 +412,7 @@ export default function ProgressPage() {
                      <div className="flex gap-3">
                         <Medal className="w-5 h-5 text-amber-500 shrink-0" />
                         <p className="text-[10px] font-bold text-slate-500 leading-relaxed italic">
-                           "أنت في المسار الصحيح! متابعة نشاطك اليومي بشكل منتظم هو سر التفوق الدراسي."
+                           &quot;أنت في المسار الصحيح! متابعة نشاطك اليومي بشكل منتظم هو سر التفوق الدراسي.&quot;
                         </p>
                      </div>
                   </div>
@@ -420,7 +427,7 @@ export default function ProgressPage() {
                         </div>
                         <div>
                            <h4 className="text-lg font-black">جاهز للمستوى التالي؟</h4>
-                           <p className="text-[8px] font-black text-white/40 uppercase tracking-widest mt-0.5">أكاديمية مستر أحمد سماره</p>
+                           <p className="text-[8px] font-black text-white/40 uppercase tracking-widest mt-0.5">أكاديمية مستر أحمد سامي</p>
                         </div>
                      </div>
                      <p className="text-xs font-medium leading-relaxed text-white/70">

@@ -38,7 +38,8 @@ import {
    ArrowUpRight,
    ArrowDownLeft,
    CircleCheck,
-   CircleAlert
+   CircleAlert,
+   Camera
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -61,7 +62,7 @@ const notificationPresentationMap: Record<string, { icon: any; color: string }> 
 };
 
 export default function ProfilePage() {
-   const { profile, setAuth, user } = useAuth();
+   const { profile, setAuth, user, refreshProfile } = useAuth();
    const supabase = createClient();
    const [activeTab, setActiveTab] = useState<TabType>('general');
    const [isLoading, setIsLoading] = useState(false);
@@ -72,6 +73,7 @@ export default function ProfilePage() {
    const [authUser, setAuthUser] = useState<any>(null);
    const [isTracking, setIsTracking] = useState(false);
    const [trackedPayment, setTrackedPayment] = useState<any>(null);
+   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
    const [enrollments, setEnrollments] = useState<any[]>([]);
    const [payments, setPayments] = useState<any[]>([]);
@@ -247,6 +249,63 @@ export default function ProfilePage() {
       }
    };
 
+    const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+       const file = event.target.files?.[0];
+       if (!file) return;
+
+       if (!file.type.startsWith("image/")) {
+          toast.error("يرجى اختيار ملف صورة صالح");
+          return;
+       }
+
+       setIsUploadingAvatar(true);
+       try {
+          const fileExt = file.name.split(".").pop();
+          const fileName = `${profile?.id}-${Date.now()}.${fileExt}`;
+          const filePath = `avatars/${fileName}`;
+
+          const { error: uploadError } = await supabase.storage
+             .from('avatars')
+             .upload(filePath, file);
+
+          if (uploadError) {
+             // If bucket doesn't exist, try payment_proofs as fallback
+             if (uploadError.message.includes('bucket not found')) {
+                const { error: fallbackError } = await supabase.storage
+                   .from('payment_proofs')
+                   .upload(filePath, file);
+                
+                if (fallbackError) throw fallbackError;
+                
+                const { data: { publicUrl } } = supabase.storage
+                   .from('payment_proofs')
+                   .getPublicUrl(filePath);
+                
+                setFormData(prev => ({ ...prev, avatarUrl: publicUrl }));
+                // Update profile immediately in DB
+                await supabase.from('profiles').update({ avatar_url: publicUrl }).eq('id', profile?.id);
+             } else {
+                throw uploadError;
+             }
+          } else {
+             const { data: { publicUrl } } = supabase.storage
+                .from('avatars')
+                .getPublicUrl(filePath);
+             
+             setFormData(prev => ({ ...prev, avatarUrl: publicUrl }));
+             // Update profile immediately in DB
+             await supabase.from('profiles').update({ avatar_url: publicUrl }).eq('id', profile?.id);
+          }
+
+          toast.success("تم تحديث صورة الملف الشخصي");
+          if (profile?.id) await refreshProfile(profile.id);
+       } catch (error: any) {
+          toast.error("فشل رفع الصورة: " + error.message);
+       } finally {
+          setIsUploadingAvatar(false);
+       }
+    };
+
    const handleTrackCode = async () => {
       if (!trackingCode.trim()) return toast.error("يرجى إدخال كود التتبع");
       setIsTracking(true);
@@ -280,6 +339,7 @@ export default function ProfilePage() {
             parent_phone: formData.parentPhone,
             grade_level: formData.gradeLevel,
             governorate: formData.governorate,
+            avatar_url: formData.avatarUrl,
             updated_at: new Date().toISOString(),
          };
 
@@ -339,21 +399,40 @@ export default function ProfilePage() {
 
             <div className="relative flex flex-col lg:flex-row items-center gap-6 lg:gap-12">
                <div className="relative group/avatar shrink-0">
-                  <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.8, type: "spring" }} className="relative z-10">
-                     <div className="w-32 md:w-44 h-32 md:h-44 shadow-2xl rounded-[2rem] border-8 border-white dark:border-slate-800 relative z-10 overflow-hidden bg-slate-100 flex items-center justify-center">
-                        <Image
-                           src={profile?.avatar_url || "/placeholder.jpg"}
-                           width={200}
-                           height={200}
-                           alt="Profile"
-                           className="w-full h-full object-cover"
-                        />
-                     </div>
-                     <motion.div animate={{ rotate: 360 }} transition={{ duration: 30, repeat: Infinity, ease: "linear" }} className="absolute -inset-4 border-2 border-dashed border-[var(--primary)]/30 rounded-[2.5rem] -z-0" />
-                     <div className="absolute -bottom-2 -right-2 bg-amber-500 text-white p-2.5 rounded-xl shadow-2xl border-4 border-white dark:border-slate-900 z-20">
-                        <Trophy className="w-4 h-4" />
-                     </div>
-                  </motion.div>
+                   <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.8, type: "spring" }} className="relative z-10 group/avatar-container">
+                      <div className="w-32 md:w-44 h-32 md:h-44 shadow-2xl rounded-[2rem] border-8 border-white dark:border-slate-800 relative z-10 overflow-hidden bg-slate-100 flex items-center justify-center">
+                         {formData.avatarUrl ? (
+                            <Image
+                               src={formData.avatarUrl}
+                               width={200}
+                               height={200}
+                               alt="Profile"
+                               className="w-full h-full object-cover"
+                            />
+                         ) : (
+                            <div className="flex flex-col items-center justify-center text-slate-300">
+                               <User className="w-16 h-16 md:w-20 md:h-20" />
+                            </div>
+                         )}
+
+                         {/* Upload Overlay */}
+                         <label className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover/avatar-container:opacity-100 transition-opacity cursor-pointer z-20">
+                            {isUploadingAvatar ? (
+                               <Loader2 className="w-8 h-8 text-white animate-spin" />
+                            ) : (
+                               <>
+                                  <Camera className="w-8 h-8 text-white mb-2" />
+                                  <span className="text-white text-[10px] font-black">تغيير الصورة</span>
+                               </>
+                            )}
+                            <input type="file" className="hidden" accept="image/*" onChange={handleAvatarUpload} disabled={isUploadingAvatar} />
+                         </label>
+                      </div>
+                      <motion.div animate={{ rotate: 360 }} transition={{ duration: 30, repeat: Infinity, ease: "linear" }} className="absolute -inset-4 border-2 border-dashed border-[var(--primary)]/30 rounded-[2.5rem] -z-0" />
+                      <div className="absolute -bottom-2 -right-2 bg-amber-500 text-white p-2.5 rounded-xl shadow-2xl border-4 border-white dark:border-slate-900 z-20">
+                         <Trophy className="w-4 h-4" />
+                      </div>
+                   </motion.div>
                </div>
 
                <div className="flex-1 text-center lg:text-right space-y-2">
