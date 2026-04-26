@@ -51,12 +51,6 @@ export default async function proxy(request: NextRequest) {
   const isPublicRoute = isPublicPath(path);
   const hasAuthCookie = hasSupabaseSessionCookie(request);
 
-  if (!hasAuthCookie && !isPublicRoute) {
-    const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = "/login";
-    redirectUrl.searchParams.set("redirectTo", path);
-    return NextResponse.redirect(redirectUrl);
-  }
 
   const supabase = createServerClient(supabaseContextUrl, supabaseContextKey, {
     cookies: {
@@ -89,22 +83,38 @@ export default async function proxy(request: NextRequest) {
 
   const isMaintenance = maintenance?.value === true || maintenance?.value === "true";
 
-  if (!isMaintenance && path.startsWith("/maintenance")) {
+  // 1. If maintenance is OFF and user is on /maintenance, send them away
+  if (!isMaintenance && path === "/maintenance") {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = user ? "/dashboard" : "/";
     return NextResponse.redirect(redirectUrl);
   }
 
-  if (
-    isMaintenance &&
-    !user &&
-    !path.startsWith("/maintenance") &&
-    !path.startsWith("/login") &&
-    !path.startsWith("/admin-login") &&
-    !path.startsWith("/api")
-  ) {
+  // 2. If maintenance is ON:
+  if (isMaintenance) {
+    // Always allow these paths without any further checks
+    if (
+      path.startsWith("/maintenance") ||
+      path.startsWith("/admin-login") ||
+      path.startsWith("/login") ||
+      path.startsWith("/api")
+    ) {
+      return response;
+    }
+
+    // If not logged in, force to maintenance
+    if (!user) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = "/maintenance";
+      return NextResponse.redirect(redirectUrl);
+    }
+  }
+
+  // 3. Auth Check (only if not a public route)
+  if (!hasAuthCookie && !isPublicRoute) {
     const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = "/maintenance";
+    redirectUrl.pathname = "/login";
+    redirectUrl.searchParams.set("redirectTo", path);
     return NextResponse.redirect(redirectUrl);
   }
 
@@ -112,6 +122,7 @@ export default async function proxy(request: NextRequest) {
     return response;
   }
 
+  // Fetch Profile for Role-based logic
   const { data: profile } = await supabase
     .from("profiles")
     .select("role, approval_status, grade_level")
@@ -124,6 +135,7 @@ export default async function proxy(request: NextRequest) {
 
   const isAdmin = profile.role === "admin" || profile.role === "super_admin";
 
+  // 4. Maintenance check for logged-in non-admins
   if (isMaintenance && !isAdmin && !path.startsWith("/maintenance")) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/maintenance";
