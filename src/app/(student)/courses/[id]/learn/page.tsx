@@ -36,6 +36,9 @@ import { markContentAsCompleted } from "@/app/actions/progress";
 import { YouTubePlayer } from "@/components/video/YouTubePlayer";
 import { saveProgress } from "@/components/video/VideoProgressStore";
 import Link from "next/link";
+import { buildScopedCacheKey, readClientCache, writeClientCache } from "@/lib/client-cache";
+
+const LEARN_CACHE_TTL = 30_000; // 30 seconds for background refresh logic
 
 // ─── View / Completion Tracking Constants ────────────────────────────────
 // A "view" is counted when student watches ≥ 40% of the video duration.
@@ -50,6 +53,9 @@ export default function CourseLearnPage() {
   const { profile } = useAuth();
   const supabase = createClient();
   const { isPlatformSidebarCollapsed, togglePlatformSidebar } = useSidebar();
+
+  // ── Cache Key (scoped per course + user) ─────────────────────────────────
+  const cacheKey = buildScopedCacheKey(`course-learn:${id}`, profile?.id);
 
   // ── Core State ────────────────────────────────────────────────────────────
   const [course, setCourse] = useState<any>(null);
@@ -206,10 +212,70 @@ export default function CourseLearnPage() {
     return vd.views >= vd.max_views;
   }, [activeItem, viewData]);
 
-   // ── Fetch all data ─────────────────────────────────────────────────────────
+  // ── Apply cached/fetched payload to state ────────────────────────────────
+  const applyPayload = useCallback((payload: {
+    course: any;
+    lessons: any[];
+    completedContentIds: string[];
+    attemptedQuizIds: string[];
+    quizAttemptsData: Record<string, any>;
+    viewData: Record<string, any>;
+    isEnrolled: boolean;
+  }) => {
+    setCourse(payload.course);
+    setLessons(payload.lessons);
+    setCompletedContentIds(new Set(payload.completedContentIds));
+    setAttemptedQuizIds(new Set(payload.attemptedQuizIds));
+    setQuizAttemptsData(payload.quizAttemptsData);
+    setViewData(payload.viewData);
+    setIsEnrolled(payload.isEnrolled);
+
+    // Restore last viewed lesson
+    if (payload.lessons.length > 0) {
+      const allItems = payload.lessons.flatMap((l: any) => l.lesson_contents || []);
+      const lessonIdFromUrl = typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("lesson")
+        : null;
+      
+      const lastLessonId = lessonIdFromUrl ||
+        (typeof window !== "undefined" ? localStorage.getItem(`lastLesson_${payload.course?.id}`) : null);
+      
+      const restored = lastLessonId ? allItems.find((i: any) => i.id === lastLessonId) : null;
+      const firstUnlocked = allItems.find((i: any) => !i.isLocked);
+      const target = restored || firstUnlocked || allItems[0];
+      
+      if (target) {
+        setActiveItem((prev: any) => {
+          // If we already have an active item and it's the same as the target, 
+          // don't update to avoid unnecessary re-renders (and video restarts)
+          if (prev?.id === target.id) return prev;
+          return target;
+        });
+      }
+
+      // Auto-expand the chapter that contains the active item
+      const parentChapterId = payload.lessons.find((l: any) =>
+        l.lesson_contents?.some((c: any) => c.id === target?.id)
+      )?.id;
+      
+      if (parentChapterId) {
+        setExpandedChapters(prev => {
+          if (prev[parentChapterId]) return prev;
+          return { ...prev, [parentChapterId]: true };
+        });
+      }
+    }
+  }, []);
+
+  // ── Fetch all data ─────────────────────────────────────────────────────────
   const fetchData = useCallback(async () => {
     if (!id) return;
     const currentProfileId = profile?.id;
+
+    // Declare these here so they're in scope for the final payload
+    let compSet = new Set<string>();
+    let vdMap: Record<string, any> = {};
+
     try {
       const { data: courseData } = await supabase
         .from("courses")
@@ -226,14 +292,13 @@ export default function CourseLearnPage() {
 
       if (lessonsError) {
         console.error("Lessons fetch error:", lessonsError.message, lessonsError.details);
-        // If it's an RLS error or missing column error, we should know
       }
       if (!lessonsData) {
         setLessons([]);
         return;
       }
 
-       // Enrollment Check
+      // Enrollment Check
       let enrolled = false;
       if (currentProfileId) {
         const { data: enrollment } = await supabase
@@ -252,7 +317,7 @@ export default function CourseLearnPage() {
           .from("lesson_progress")
           .select("content_id")
           .eq("student_id", currentProfileId);
-        const compSet = new Set<string>((progressData || []).map((p: any) => p.content_id));
+        compSet = new Set<string>((progressData || []).map((p: any) => p.content_id));
         setCompletedContentIds(compSet);
       }
 
@@ -281,34 +346,33 @@ export default function CourseLearnPage() {
 
       // Video view counts per content
       if (currentProfileId) {
-          const videoContentIds = allContents
+        const videoContentIds = allContents
+          .filter((c: any) => c.content_type === "video")
+          .map((c: any) => c.id);
+        if (videoContentIds.length > 0) {
+          const { data: viewsData } = await supabase
+            .from("video_views")
+            .select("content_id")
+            .eq("student_id", currentProfileId)
+            .in("content_id", videoContentIds);
+
+          const viewCounts: Record<string, number> = {};
+          (viewsData || []).forEach((v: any) => {
+            viewCounts[v.content_id] = (viewCounts[v.content_id] || 0) + 1;
+          });
+
+          // Build viewData map (max_views / view_limit_enabled come from lesson_contents columns)
+          allContents
             .filter((c: any) => c.content_type === "video")
-            .map((c: any) => c.id);
-          if (videoContentIds.length > 0) {
-            const { data: viewsData } = await supabase
-              .from("video_views")
-              .select("content_id")
-              .eq("student_id", currentProfileId)
-              .in("content_id", videoContentIds);
-
-            const viewCounts: Record<string, number> = {};
-            (viewsData || []).forEach((v: any) => {
-              viewCounts[v.content_id] = (viewCounts[v.content_id] || 0) + 1;
+            .forEach((c: any) => {
+              vdMap[c.id] = {
+                views: viewCounts[c.id] || 0,
+                max_views: c.max_views ?? null,
+                view_limit_enabled: c.view_limit_enabled ?? false,
+              };
             });
-
-            // Build viewData map (max_views / view_limit_enabled come from lesson_contents columns)
-            const vdMap: Record<string, any> = {};
-            allContents
-              .filter((c: any) => c.content_type === "video")
-              .forEach((c: any) => {
-                vdMap[c.id] = {
-                  views: viewCounts[c.id] || 0,
-                  max_views: c.max_views ?? null,
-                  view_limit_enabled: c.view_limit_enabled ?? false,
-                };
-              });
-            setViewData(vdMap);
-          }
+          setViewData(vdMap);
+        }
       }
 
       // Lock logic
@@ -319,7 +383,7 @@ export default function CourseLearnPage() {
           .sort((a: any, b: any) => a.order_index - b.order_index)
           .map((c: any) => {
             let isLocked = pendingMandatoryQuiz;
-            
+
             // If not enrolled and not a preview, it's locked
             if (!enrolled && !c.is_free_preview) {
               isLocked = true;
@@ -332,43 +396,41 @@ export default function CourseLearnPage() {
           }),
       }));
 
-      setLessons(sorted);
+      const payload = {
+        course: courseData,
+        lessons: sorted,
+        completedContentIds: Array.from(compSet),
+        attemptedQuizIds: Array.from(attemptedSet),
+        quizAttemptsData: attemptsMap,
+        viewData: vdMap,
+        isEnrolled: enrolled,
+      };
 
-      // ── Restore active item: URL param → last saved in localStorage → first unlocked ──
-      const urlLessonId = searchParams?.get("lesson");
-      const storedLessonId = typeof window !== "undefined"
-        ? localStorage.getItem(`lastLesson_${id}`)
-        : null;
-      const targetId = urlLessonId || storedLessonId;
-
-      const allItems = sorted.flatMap((l: any) => l.lesson_contents);
-
-      if (!activeItem) {
-        let target = targetId
-          ? allItems.find((c: any) => c.id === targetId && !c.isLocked)
-          : null;
-
-        // fallback to first unlocked if saved lesson not found / locked
-        if (!target) target = allItems.find((c: any) => !c.isLocked);
-
-        if (target) {
-          const parent = sorted.find((l: any) =>
-            l.lesson_contents.some((c: any) => c.id === target!.id)
-          );
-          if (parent) setExpandedChapters((prev) => ({ ...prev, [parent.id]: true }));
-          setActiveItem(target);
-        }
-      }
+      applyPayload(payload);
+      writeClientCache(cacheKey, payload);
     } catch (err) {
       console.error("fetchData error:", err);
     } finally {
       setLoading(false);
     }
-  }, [id, profile]);
+  }, [id, profile, supabase, cacheKey, applyPayload]);
 
   useEffect(() => {
-    if (id) fetchData();
-  }, [fetchData, id, profile]);
+    if (!id) return;
+
+    // 1. Try to load from cache first (instant display)
+    const cached = readClientCache<any>(cacheKey, LEARN_CACHE_TTL);
+    if (cached.data) {
+      applyPayload(cached.data);
+      setLoading(false);
+      // 2. Refresh in background while showing cached data
+      void fetchData();
+    } else {
+      // 3. No cache — fetch from network
+      void fetchData();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, profile?.id]); // cacheKey & fetchData intentionally omitted to avoid re-fetch loops
 
   // ── Sidebar / Chapter helpers ─────────────────────────────────────────────
   const toggleChapter = (chapterId: string) => {

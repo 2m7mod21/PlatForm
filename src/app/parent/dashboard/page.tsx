@@ -23,10 +23,11 @@ export default function ParentDashboardPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('focus_sessions')
-        .select('*, courses(title)')
+        .select('id, started_at, duration_minutes, session_type, courses(title)')
         .eq('student_id', studentId)
         .eq('completed', true)
-        .order('started_at', { ascending: false });
+        .order('started_at', { ascending: false })
+        .limit(100); // Limit to last 100 sessions for performance
       if (error) throw error;
       return data;
     },
@@ -39,9 +40,10 @@ export default function ParentDashboardPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('lesson_progress')
-        .select('*, lessons(title, courses(title))')
+        .select('id, progress_percent, updated_at, lesson_id, lessons(title, courses(title))')
         .eq('student_id', studentId)
-        .order('updated_at', { ascending: false });
+        .order('updated_at', { ascending: false })
+        .limit(50);
       if (error) throw error;
       return data;
     },
@@ -53,9 +55,9 @@ export default function ParentDashboardPage() {
     queryKey: ['parent', studentId, 'finance'],
     queryFn: async () => {
       const [payments, walletTx, bookOrders] = await Promise.all([
-        supabase.from('payments').select('*').eq('user_id', studentId).order('created_at', { ascending: false }),
-        supabase.from('wallet_transactions').select('*').eq('user_id', studentId).order('created_at', { ascending: false }),
-        supabase.from('book_orders').select('*').eq('student_id', studentId).order('created_at', { ascending: false })
+        supabase.from('payments').select('id, amount_egp, status, created_at, metadata').eq('user_id', studentId).order('created_at', { ascending: false }).limit(20),
+        supabase.from('wallet_transactions').select('id, type, amount, description, created_at').eq('user_id', studentId).order('created_at', { ascending: false }).limit(20),
+        supabase.from('book_orders').select('id, book_id, quantity, total_price, status, created_at').eq('student_id', studentId).order('created_at', { ascending: false }).limit(20)
       ]);
       return { 
         payments: payments.data || [], 

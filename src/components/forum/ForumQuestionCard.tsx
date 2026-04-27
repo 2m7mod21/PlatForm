@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Clock, Eye, Heart, Headphones, MessageSquare, Pin, User } from "lucide-react";
 import { formatRelativeTime } from "@/lib/utils";
 import { toggleQuestionLike } from "@/app/actions/forum";
+import { motion } from "framer-motion";
 
 interface ForumQuestionCardProps {
   question: {
@@ -92,7 +93,7 @@ export function ForumQuestionCard({ question }: ForumQuestionCardProps) {
   };
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-slate-200/60 bg-white shadow-sm transition-all hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="group relative overflow-hidden bg-card rounded-3xl border border-card-border shadow-card-shadow transition-all duration-300 hover:shadow-xl hover:border-[var(--primary)]/20">
       {question.is_pinned ? (
         <div className="absolute left-0 top-0 z-10 flex items-center gap-1.5 rounded-br-xl bg-amber-500 px-2.5 py-1 text-white">
           <Pin className="h-3.5 w-3.5 fill-current" />
@@ -107,7 +108,7 @@ export function ForumQuestionCard({ question }: ForumQuestionCardProps) {
               {question.category.name}
             </span>
             {question.user.grade_level ? (
-              <span className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-black text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span className="rounded-lg border border-border bg-background px-2 py-0.5 text-[10px] font-black text-muted-foreground">
                 {question.user.grade_level}
               </span>
             ) : null}
@@ -122,7 +123,7 @@ export function ForumQuestionCard({ question }: ForumQuestionCardProps) {
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-[11px] font-medium text-slate-400 flex-row-reverse">
+          <div className="flex items-center gap-3 text-[11px] font-medium text-muted-foreground flex-row-reverse">
             <div className="flex items-center gap-1">
               <Clock className="h-3.5 w-3.5" />
               {formatRelativeTime(question.created_at)}
@@ -136,13 +137,13 @@ export function ForumQuestionCard({ question }: ForumQuestionCardProps) {
 
         {!shouldHideTitle ? (
           <Link href={`/forum/${question.id}`} className="block">
-            <h2 className="text-lg font-black leading-tight text-slate-900 transition-colors hover:text-indigo-600 dark:text-white">
+              <h3 className="text-base font-black text-foreground transition-colors group-hover:text-[var(--primary)]">
               {question.title}
-            </h2>
+            </h3>
           </Link>
         ) : null}
 
-        <div className="whitespace-pre-wrap text-sm font-medium leading-7 text-slate-600 dark:text-slate-300">
+        <div className="whitespace-pre-wrap text-sm font-medium leading-7 text-muted-foreground">
           {question.content}
         </div>
 
@@ -153,11 +154,11 @@ export function ForumQuestionCard({ question }: ForumQuestionCardProps) {
               const isAdminReply = ["admin", "super_admin"].includes(answer.user?.role || "");
 
               return (
-                <div key={answer.id} className="rounded-2xl bg-white/70 p-3 dark:bg-slate-900/60">
+                <div key={answer.id} className="rounded-2xl bg-card p-3">
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <span className="text-[10px] font-bold text-slate-400">{formatRelativeTime(answer.created_at)}</span>
+                    <span className="text-[10px] font-bold text-muted-foreground">{formatRelativeTime(answer.created_at)}</span>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-black text-slate-800 dark:text-slate-100">
+                      <span className="text-xs font-black text-foreground">
                         {answer.user?.full_name || "الإدارة"}
                       </span>
                       {isAdminReply ? (
@@ -181,7 +182,7 @@ export function ForumQuestionCard({ question }: ForumQuestionCardProps) {
                   ) : null}
 
                   {parsedReply.text ? (
-                    <p className="whitespace-pre-wrap text-sm font-medium leading-6 text-slate-700 dark:text-slate-300">
+                    <p className="mt-2 line-clamp-2 text-xs font-medium leading-relaxed text-muted-foreground">
                       {parsedReply.text}
                     </p>
                   ) : null}
@@ -220,13 +221,13 @@ export function ForumQuestionCard({ question }: ForumQuestionCardProps) {
 
             <Link
               href={`/forum/${question.id}`}
-              className="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm font-black text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="rounded-2xl border border-card-border bg-card px-3 py-2 text-sm font-black text-foreground transition hover:border-[var(--primary)] hover:text-[var(--primary)] shadow-card-shadow"
             >
               عرض السؤال
             </Link>
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

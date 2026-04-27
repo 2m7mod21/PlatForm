@@ -7,6 +7,7 @@ import { ForumSidebar } from "@/components/forum/ForumSidebar";
 import { ForumQuestionCard } from "@/components/forum/ForumQuestionCard";
 import { ForumComposer } from "@/components/forum/ForumComposer";
 import { createClient } from "@/lib/supabase/client";
+import { readClientCache, writeClientCache, buildScopedCacheKey } from "@/lib/client-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -115,6 +116,14 @@ export default function ForumPage() {
 
   const loadBootstrap = async () => {
     setLoading(true);
+    
+    // 1. Load Bootstrap from Cache
+    const cachedCats = readClientCache<ForumCategory[]>('forum-categories', 1000 * 60 * 60 * 24);
+    if (cachedCats.data) {
+      setCategories(cachedCats.data);
+      // We don't set loading false yet because we need the user profile
+    }
+
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -128,13 +137,30 @@ export default function ForumPage() {
       return;
     }
 
+    // Load Profile from Cache
+    const profileCacheKey = buildScopedCacheKey("forum-profile", user.id);
+    const cachedProfile = readClientCache<ViewerProfile>(profileCacheKey, 1000 * 60 * 60 * 24);
+    if (cachedProfile.data) {
+      setViewer(cachedProfile.data);
+      setLoading(false);
+    }
+
     const [{ data: profile }, { data: categoriesData }] = await Promise.all([
       supabase.from("profiles").select("id, full_name, role, grade_level").eq("id", user.id).maybeSingle(),
       supabase.from("forum_categories").select("id, name, slug, icon").order("name"),
     ]);
 
-    setViewer((profile as ViewerProfile | null) || null);
-    setCategories((categoriesData || []) as ForumCategory[]);
+    if (profile) {
+      setViewer(profile as ViewerProfile);
+      const profileCacheKey = buildScopedCacheKey("forum-profile", user.id);
+      writeClientCache(profileCacheKey, profile);
+    }
+    
+    if (categoriesData) {
+      setCategories(categoriesData as ForumCategory[]);
+      writeClientCache('forum-categories', categoriesData);
+    }
+    
     setLoading(false);
   };
 
@@ -373,6 +399,12 @@ export default function ForumPage() {
 
     setVisibleQuestions(nextVisibleQuestions);
 
+    // 3. Save to Cache
+    if (viewer?.id) {
+        const cacheKey = `forum-feed:${viewer.id}:${activeCategoryId}:${scope}:${safeCurrentPage}:${deferredSearch}`;
+        writeClientCache(cacheKey, nextVisibleQuestions);
+    }
+
     if (!options?.silent) {
       setDetailsLoading(false);
     }
@@ -384,6 +416,15 @@ export default function ForumPage() {
 
   useEffect(() => {
     if (!viewer) return;
+    
+    // 2. Load Questions from Cache (Instant Feed)
+    const cacheKey = `forum-feed:${viewer.id}:${activeCategoryId}:${scope}:${safeCurrentPage}:${deferredSearch}`;
+    const cachedFeed = readClientCache<VisibleQuestion[]>(cacheKey, 1000 * 60 * 60 * 24);
+    if (cachedFeed.data) {
+      setVisibleQuestions(cachedFeed.data);
+      // No need to set detailsLoading(false) yet as the background fetch will handle it
+    }
+
     void loadQuestionIndex();
   }, [viewer?.id, viewer?.grade_level, activeCategoryId, scope, deferredSearch, safeCurrentPage]);
 
@@ -439,17 +480,17 @@ export default function ForumPage() {
   return (
     <div className="flex flex-col gap-8 lg:flex-row-reverse rtl" dir="rtl">
       <div className="flex-1 space-y-6">
-        <div className="rounded-2xl border border-slate-200/60 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-2xl border border-card-border bg-card p-5 shadow-card-shadow">
           <div className="flex flex-col gap-4 md:flex-row-reverse md:items-center md:justify-between">
             <div>
-              <h1 className="text-2xl font-black text-slate-900 dark:text-white">ساحة المناقشة</h1>
-              <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-slate-400">
+              <h1 className="text-2xl font-black text-foreground">ساحة المناقشة</h1>
+              <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
                 أسئلة نفس الصف وردود الإدارة تظهر مباشرة
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+              <div className="flex items-center gap-2 rounded-xl border border-card-border bg-card px-4 py-2 text-xs font-bold text-foreground">
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 الأحدث أولًا
               </div>
@@ -474,7 +515,7 @@ export default function ForumPage() {
               className={`rounded-2xl px-4 py-2 text-sm font-black transition ${
                 scope === "grade"
                   ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                  : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                  : "bg-background text-muted-foreground border border-card-border"
               }`}
             >
               أسئلة {viewer?.grade_level || "الصف"}
@@ -485,7 +526,7 @@ export default function ForumPage() {
               className={`rounded-2xl px-4 py-2 text-sm font-black transition ${
                 scope === "mine"
                   ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                  : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                  : "bg-background text-muted-foreground border border-card-border"
               }`}
             >
               أسئلتي فقط
@@ -498,7 +539,7 @@ export default function ForumPage() {
 
           {loading || detailsLoading ? (
             Array.from({ length: 3 }).map((_, index) => (
-              <div key={index} className="h-40 animate-pulse rounded-3xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" />
+              <div key={index} className="h-40 animate-pulse rounded-3xl border border-card-border bg-card" />
             ))
           ) : visibleQuestions.length > 0 ? (
             <>
@@ -516,7 +557,7 @@ export default function ForumPage() {
                       className={`h-11 min-w-11 rounded-2xl px-4 text-sm font-black transition ${
                         safeCurrentPage === pageNumber
                           ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                          : "border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+                          : "border border-card-border bg-card text-foreground"
                       }`}
                     >
                       {pageNumber}
@@ -526,11 +567,11 @@ export default function ForumPage() {
               ) : null}
             </>
           ) : (
-            <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-slate-200 bg-white p-20 text-center dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-card-border bg-card p-20 text-center shadow-card-shadow">
               <div className="mb-6 rounded-full bg-[var(--primary-soft)] p-5">
                 <Filter className="h-10 w-10 text-[var(--primary)] opacity-50" />
               </div>
-              <h3 className="mb-2 text-xl font-black text-slate-800 dark:text-white">لا توجد أسئلة حاليًا</h3>
+              <h3 className="mb-2 text-xl font-black text-foreground">لا توجد أسئلة حاليًا</h3>
               <p className="max-w-sm text-sm font-bold text-slate-400">
                 اطرح أول سؤال في هذا القسم وسيظهر الرد من الإدارة مباشرة داخل قائمة المنتدى.
               </p>

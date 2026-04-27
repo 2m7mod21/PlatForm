@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { 
   CreditCard, 
   Wallet, 
@@ -278,7 +279,7 @@ export default function BookstoreCheckoutPage() {
       <div className="min-h-screen bg-[#FDFDFD] dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-right rtl" dir="rtl">
          <motion.div 
             initial={{ opacity: 0, scale: 0.9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[3rem] border border-slate-100 dark:border-slate-800 shadow-2xl p-10 md:p-16 text-center space-y-10"
+            className="bg-card w-full max-w-2xl rounded-[3rem] border border-card-border shadow-card-shadow p-10 md:p-16 text-center space-y-10"
          >
             <div className="relative">
                <div className="w-24 h-24 bg-[#2D1F7B]/10 rounded-[2rem] flex items-center justify-center mx-auto text-[#2D1F7B] rotate-6 shadow-xl shadow-[#2D1F7B]/10">
@@ -317,11 +318,11 @@ export default function BookstoreCheckoutPage() {
 
   return (
     <div className="min-h-[100vh] bg-[#FDFDFD] dark:bg-slate-950 font-sans text-right pb-20 rtl selection:bg-[#2D1F7B]/20" dir="rtl">
-      <header className="border-b border-slate-100 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md sticky top-0 z-50">
+      <header className="border-b border-card-border bg-card/80 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-[1400px] mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => router.back()} className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-900 flex items-center justify-center hover:bg-slate-100 transition-all group">
-               <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white" />
+            <button onClick={() => router.back()} className="w-10 h-10 rounded-xl bg-background border border-card-border flex items-center justify-center hover:bg-slate-100 transition-all group">
+               <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
             </button>
             <div>
                <h1 className="text-sm font-black text-slate-900 dark:text-white leading-none">إتمام الطلب</h1>
@@ -339,8 +340,8 @@ export default function BookstoreCheckoutPage() {
       <div className="max-w-[1400px] mx-auto px-6 py-10">
          <div className="grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-8 space-y-6">
-                <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
-                  <div className="bg-slate-50/50 dark:bg-slate-800/50 px-4 md:px-8 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3 md:gap-4 overflow-x-auto no-scrollbar">
+                <div className="bg-card rounded-[2rem] border border-card-border shadow-card-shadow overflow-hidden">
+                  <div className="bg-background px-4 md:px-8 py-5 border-b border-card-border flex items-center gap-3 md:gap-4 overflow-x-auto no-scrollbar">
                        {steps.map((step, idx) => (
                           <React.Fragment key={step.id}>
                              <div className="flex-shrink-0 flex items-center gap-2">
@@ -368,8 +369,8 @@ export default function BookstoreCheckoutPage() {
                         {currentStep === 1 && (
                            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-8">
                               <div className="space-y-2">
-                                 <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">بيانات الشحن والتوصيل 📍</h2>
-                                 <p className="text-sm font-bold text-slate-400 leading-relaxed">أدخل تفاصيل العنوان والاتصال لنتمكن من توصيل الطلب إليك بسلام وسرعة.</p>
+                                 <h2 className="text-2xl font-black text-foreground tracking-tight">بيانات الشحن والتوصيل 📍</h2>
+                                 <p className="text-sm font-bold text-muted-foreground leading-relaxed">أدخل تفاصيل العنوان والاتصال لنتمكن من توصيل الطلب إليك بسلام وسرعة.</p>
                               </div>
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-100 dark:border-slate-800/50 mt-4">
                                  <div className="space-y-1.5 pt-4">
@@ -426,7 +427,7 @@ export default function BookstoreCheckoutPage() {
                               </div>
                               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-2 border-t border-slate-100 dark:border-slate-800/50 mt-4">
                                  {storeSettings.enabled_payment_methods?.includes('cod') && (
-                                   <div onClick={() => setPaymentMethod('cod')} className={cn("relative p-6 mt-4 rounded-[2rem] border-2 transition-all duration-300 group cursor-pointer", paymentMethod === 'cod' ? "border-[#2D1F7B] bg-[#2D1F7B]/5 shadow-xl shadow-[#2D1F7B]/5" : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#2D1F7B]/40")}>
+                                   <div onClick={() => setPaymentMethod('cod')} className={cn("relative p-6 mt-4 rounded-[2rem] border-2 transition-all duration-300 group cursor-pointer", paymentMethod === 'cod' ? "border-[#2D1F7B] bg-[#2D1F7B]/5 shadow-lg" : "border-card-border bg-background hover:border-[#2D1F7B]/40")}>
                                       <div className="flex flex-col items-center gap-4 text-center">
                                          <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center text-white transition-all shadow-md", paymentMethod === 'cod' ? "bg-[#2D1F7B]" : "bg-slate-100 dark:bg-slate-800 text-slate-400")}>
                                             <Banknote className="w-6 h-6" />
@@ -440,7 +441,7 @@ export default function BookstoreCheckoutPage() {
                                  )}
                                  
                                  {storeSettings.enabled_payment_methods?.includes('platform_wallet') && (
-                                   <div onClick={() => setPaymentMethod('platform_wallet')} className={cn("relative p-6 mt-4 rounded-[2rem] border-2 transition-all duration-300 group cursor-pointer", paymentMethod === 'platform_wallet' ? "border-[#2D1F7B] bg-[#2D1F7B]/5 shadow-xl shadow-[#2D1F7B]/5" : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#2D1F7B]/40")}>
+                                   <div onClick={() => setPaymentMethod('platform_wallet')} className={cn("relative p-6 mt-4 rounded-[2rem] border-2 transition-all duration-300 group cursor-pointer", paymentMethod === 'platform_wallet' ? "border-[#2D1F7B] bg-[#2D1F7B]/5 shadow-lg" : "border-card-border bg-background hover:border-[#2D1F7B]/40")}>
                                        <div className="flex flex-col items-center gap-4 text-center">
                                           <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center text-white transition-all shadow-md", paymentMethod === 'platform_wallet' ? "bg-emerald-600" : "bg-slate-100 dark:bg-slate-800 text-slate-400")}>
                                              <Wallet className="w-6 h-6" />
@@ -454,7 +455,7 @@ export default function BookstoreCheckoutPage() {
                                  )}
 
                                  {storeSettings.enabled_payment_methods?.includes('wallet') && (
-                                   <div onClick={() => setPaymentMethod('wallet')} className={cn("relative p-6 mt-4 rounded-[2rem] border-2 transition-all duration-300 group cursor-pointer", paymentMethod === 'wallet' ? "border-[#2D1F7B] bg-[#2D1F7B]/5 shadow-xl shadow-[#2D1F7B]/5" : "border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-[#2D1F7B]/40")}>
+                                   <div onClick={() => setPaymentMethod('wallet')} className={cn("relative p-6 mt-4 rounded-[2rem] border-2 transition-all duration-300 group cursor-pointer", paymentMethod === 'wallet' ? "border-[#2D1F7B] bg-[#2D1F7B]/5 shadow-lg" : "border-card-border bg-background hover:border-[#2D1F7B]/40")}>
                                       <div className="flex flex-col items-center gap-4 text-center">
                                          <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center text-white transition-all shadow-md", paymentMethod === 'wallet' ? "bg-slate-900" : "bg-slate-100 dark:bg-slate-800 text-slate-400")}>
                                             <Smartphone className="w-6 h-6" />
@@ -569,7 +570,7 @@ export default function BookstoreCheckoutPage() {
                            <motion.div key={item.bookId} layout initial={{opacity:0, scale:0.95}} animate={{opacity:1, scale:1}} exit={{opacity:0, scale:0.95}} className="flex gap-3 p-3 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800 group relative">
                               <div className="w-16 h-[5rem] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 relative">
                                  {item.cover_image_url ? (
-                                    <img src={item.cover_image_url} className="w-full h-full object-cover group-hover:scale-105 transition-transform" alt={item.title} />
+                                    <Image src={item.cover_image_url} width={64} height={80} className="w-full h-full object-cover group-hover:scale-105 transition-transform" alt={item.title} />
                                  ) : (
                                     <BookText className="w-6 h-6 text-slate-300 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
                                  )}
@@ -578,10 +579,10 @@ export default function BookstoreCheckoutPage() {
                                  <h4 className="font-black text-[11px] text-slate-800 dark:text-white leading-tight line-clamp-2 pr-4">{item.title}</h4>
                                  <div className="mt-auto flex items-center justify-between">
                                     <p className="text-sm font-black text-[#2D1F7B]">{item.price} ج.م</p>
-                                    <div className="flex items-center gap-1.5 bg-white dark:bg-slate-800 rounded-lg p-1 border border-slate-200 dark:border-slate-700 shadow-sm">
-                                       <button onClick={() => updateQuantity(item.bookId, item.quantity - 1)} disabled={item.quantity <= 1} className="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-slate-900 disabled:opacity-30">-</button>
-                                       <span className="text-[10px] font-black w-3 text-center">{item.quantity}</span>
-                                       <button onClick={() => updateQuantity(item.bookId, item.quantity + 1)} disabled={item.quantity >= item.stock_quantity} className="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-slate-900 disabled:opacity-30">+</button>
+                                    <div className="flex items-center gap-1.5 bg-background dark:bg-slate-900 rounded-lg p-1 border border-card-border shadow-sm">
+                                       <button onClick={() => updateQuantity(item.bookId, item.quantity - 1)} disabled={item.quantity <= 1} className="w-5 h-5 flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30">-</button>
+                                       <span className="text-[10px] font-black w-3 text-center text-foreground">{item.quantity}</span>
+                                       <button onClick={() => updateQuantity(item.bookId, item.quantity + 1)} disabled={item.quantity >= item.stock_quantity} className="w-5 h-5 flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30">+</button>
                                     </div>
                                  </div>
                                  <button onClick={() => removeItem(item.bookId)} className="absolute top-3 left-3 w-6 h-6 bg-rose-50 hover:bg-rose-100 text-rose-500 rounded-md flex items-center justify-center transition-all">
@@ -600,8 +601,8 @@ export default function BookstoreCheckoutPage() {
 
                      <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                         <div className="flex gap-2">
-                           <Input placeholder="كود الخصم (إن وجد)" value={promoCode} onChange={e => setPromoCode(e.target.value)} className="h-10 text-[10px] font-black border-slate-200 dark:border-slate-800 rounded-xl" />
-                           <Button onClick={applyPromoCode} disabled={isApplyingPromo} className="h-10 bg-slate-900 hover:bg-black text-white px-4 rounded-xl font-black text-[10px]">تطبيق</Button>
+                           <Input placeholder="كود الخصم (إن وجد)" value={promoCode} onChange={e => setPromoCode(e.target.value)} className="h-10 text-[10px] font-black border-card-border bg-background rounded-xl text-foreground" />
+                           <Button onClick={applyPromoCode} disabled={isApplyingPromo} className="h-10 bg-slate-900 dark:bg-slate-800 hover:bg-black text-white px-4 rounded-xl font-black text-[10px]">تطبيق</Button>
                         </div>
                         <AnimatePresence>
                            {discount > 0 && (

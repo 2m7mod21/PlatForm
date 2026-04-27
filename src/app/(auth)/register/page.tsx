@@ -1,6 +1,7 @@
 import { RegisterForm } from "@/components/auth/RegisterForm";
 import { Sparkles, Map, PhoneCall, Star, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function RegisterPage() {
   return (
@@ -81,9 +82,9 @@ export default function RegisterPage() {
              <div className="mt-16 flex items-center justify-end gap-5 text-sm font-black text-slate-500 uppercase tracking-widest">
                 <span>أكثر من +150,000 طالب تثق في رحلتنا</span>
                 <div className="flex -space-x-3 space-x-reverse">
-                   <img className="w-10 h-10 rounded-full border-4 border-slate-950 shadow-2xl" src="https://i.pravatar.cc/100?img=11" alt="Student"/>
-                   <img className="w-10 h-10 rounded-full border-4 border-slate-950 shadow-2xl" src="https://i.pravatar.cc/100?img=22" alt="Student"/>
-                   <img className="w-10 h-10 rounded-full border-4 border-slate-950 shadow-2xl" src="https://i.pravatar.cc/100?img=33" alt="Student"/>
+                   <Image className="w-10 h-10 rounded-full border-4 border-slate-950 shadow-2xl" src="https://i.pravatar.cc/100?img=11" alt="Student" width={40} height={40} unoptimized />
+                   <Image className="w-10 h-10 rounded-full border-4 border-slate-950 shadow-2xl" src="https://i.pravatar.cc/100?img=22" alt="Student" width={40} height={40} unoptimized />
+                   <Image className="w-10 h-10 rounded-full border-4 border-slate-950 shadow-2xl" src="https://i.pravatar.cc/100?img=33" alt="Student" width={40} height={40} unoptimized />
                 </div>
              </div>
          </div>

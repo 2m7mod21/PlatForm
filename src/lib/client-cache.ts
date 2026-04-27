@@ -11,11 +11,12 @@ type CacheReadResult<T> = {
   updatedAt: number | null;
 };
 
+const CACHE_VERSION = "v1.0.2"; // ⬅️ Change this to invalidate all cache
 const STORAGE_PREFIX = "manasa-cache";
 const memoryCache = new Map<string, CacheEnvelope<unknown>>();
 
 function toStorageKey(key: string) {
-  return `${STORAGE_PREFIX}:${key}`;
+  return `${STORAGE_PREFIX}:${CACHE_VERSION}:${key}`;
 }
 
 function isBrowser() {

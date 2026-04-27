@@ -73,13 +73,13 @@ async function getInitialDashboardData(): Promise<DashboardCachePayload | null> 
     { data: userDevices }
   ] = await Promise.all([
     supabase.from("profiles").select("role, grade_level").eq("id", user.id).single(),
-    supabase.from("student_sessions").select("created_at, duration_minutes").eq("student_id", user.id),
+    supabase.from("student_sessions").select("created_at, duration_minutes").eq("student_id", user.id).order('created_at', { ascending: false }).limit(200), // Limit to last 200 sessions
     getLeaderboardData(),
-    supabase.from("enrollments").select("progress_percent, course_id, last_accessed_at, course:courses(title, thumbnail_url)").eq("student_id", user.id).order("last_accessed_at", { ascending: false }),
-    supabase.from("student_course_progress").select("course_id, completed_contents, total_contents").eq("student_id", user.id),
+    supabase.from("enrollments").select("progress_percent, course_id, last_accessed_at, course:courses(title, thumbnail_url)").eq("student_id", user.id).order("last_accessed_at", { ascending: false }).limit(50),
+    supabase.from("student_course_progress").select("course_id, completed_contents, total_contents").eq("student_id", user.id).limit(50),
     supabase.from("notifications").select("id, title_ar, body_ar, is_read, created_at, type, metadata, user_id").or(`user_id.eq.${user.id},user_id.is.null`).order("created_at", { ascending: false }).limit(5),
     supabase.from("quiz_attempts").select("submitted_at, quiz:quizzes(title)").eq("student_id", user.id).order("submitted_at", { ascending: false }).limit(5),
-    supabase.from("user_devices").select("id, device_id, device_name, last_seen").eq("user_id", user.id).order("last_seen", { ascending: false })
+    supabase.from("user_devices").select("id, device_id, device_name, last_seen").eq("user_id", user.id).order("last_seen", { ascending: false }).limit(10)
   ]);
 
   const gradeLevel = (profile?.grade_level as GradeLevel | null) ?? null;
@@ -246,6 +246,6 @@ async function getInitialDashboardData(): Promise<DashboardCachePayload | null> 
 }
 
 export default async function StudentDashboardPage() {
-  const initialData = await getInitialDashboardData();
-  return <StudentDashboardClient initialData={initialData} />;
+  // We keep this lightweight to allow instant client-side hydration from cache
+  return <StudentDashboardClient initialData={null} />;
 }

@@ -134,7 +134,7 @@ export default async function QuestionDetailPage({
           </div>
         </div>
 
-        <div className="space-y-6 rounded-3xl border border-slate-200/60 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="space-y-6 rounded-3xl border border-card-border bg-card p-8 shadow-card-shadow">
           <div className="mb-2 flex flex-col items-start justify-between gap-4 border-b border-slate-100 pb-6 md:flex-row-reverse dark:border-slate-800">
             <div className="flex flex-row-reverse items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-100/50 bg-indigo-50 text-lg font-black text-indigo-600 shadow-sm dark:border-indigo-800/50 dark:bg-indigo-900/40">
@@ -193,7 +193,7 @@ export default async function QuestionDetailPage({
                     className={`overflow-hidden rounded-3xl border p-6 shadow-sm transition-all ${
                       isAdminReply
                         ? "border-emerald-500/20 bg-emerald-50/10 dark:border-emerald-500/20"
-                        : "border-slate-200/60 bg-white dark:border-slate-800 dark:bg-slate-900"
+                        : "border-card-border bg-card shadow-card-shadow"
                     }`}
                   >
                     <div className="space-y-4">
@@ -230,7 +230,7 @@ export default async function QuestionDetailPage({
                 );
               })
             ) : (
-              <div className="rounded-3xl border border-dashed border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
+              <div className="rounded-3xl border border-dashed border-card-border bg-card p-10 text-center shadow-card-shadow">
                 <ShieldCheck className="mx-auto mb-4 h-10 w-10 text-slate-300" />
                 <h3 className="mb-2 text-xl font-black text-slate-900 dark:text-white">السؤال قيد المراجعة</h3>
                 <p className="text-sm font-bold text-slate-500">

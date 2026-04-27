@@ -29,6 +29,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import Image from "next/image";
 import { WatermarkOverlay } from "@/components/video/WatermarkOverlay";
 import { cn } from "@/lib/utils";
 import {
@@ -517,9 +518,12 @@ export function YouTubePlayer({
             exit={{ opacity: 0, transition: { duration: 0.5 } }}
             className="absolute inset-0 z-[25] pointer-events-none"
           >
-             <img 
+             <Image 
                src={`https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`} 
                alt="" 
+               priority
+               width={1280}
+               height={720}
                className="w-full h-full object-cover"
                style={{ opacity: 0.35 }}
              />

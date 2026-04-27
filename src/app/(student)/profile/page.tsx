@@ -400,7 +400,7 @@ export default function ProfilePage() {
             <div className="relative flex flex-col lg:flex-row items-center gap-6 lg:gap-12">
                <div className="relative group/avatar shrink-0">
                    <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.8, type: "spring" }} className="relative z-10 group/avatar-container">
-                      <div className="w-32 md:w-44 h-32 md:h-44 shadow-2xl rounded-[2rem] border-8 border-white dark:border-slate-800 relative z-10 overflow-hidden bg-slate-100 flex items-center justify-center">
+                      <div className="w-32 md:w-44 h-32 md:h-44 shadow-2xl rounded-[2rem] border-8 border-card-border relative z-10 overflow-hidden bg-slate-100 flex items-center justify-center">
                          {formData.avatarUrl ? (
                             <Image
                                src={formData.avatarUrl}
@@ -410,7 +410,7 @@ export default function ProfilePage() {
                                className="w-full h-full object-cover"
                             />
                          ) : (
-                            <div className="flex flex-col items-center justify-center text-slate-300">
+                            <div className="flex flex-col items-center justify-center text-muted-foreground">
                                <User className="w-16 h-16 md:w-20 md:h-20" />
                             </div>
                          )}
@@ -429,7 +429,7 @@ export default function ProfilePage() {
                          </label>
                       </div>
                       <motion.div animate={{ rotate: 360 }} transition={{ duration: 30, repeat: Infinity, ease: "linear" }} className="absolute -inset-4 border-2 border-dashed border-[var(--primary)]/30 rounded-[2.5rem] -z-0" />
-                      <div className="absolute -bottom-2 -right-2 bg-amber-500 text-white p-2.5 rounded-xl shadow-2xl border-4 border-white dark:border-slate-900 z-20">
+                      <div className="absolute -bottom-2 -right-2 bg-amber-500 text-white p-2.5 rounded-xl shadow-2xl border-4 border-card z-20">
                          <Trophy className="w-4 h-4" />
                       </div>
                    </motion.div>
@@ -444,15 +444,15 @@ export default function ProfilePage() {
                         {profile?.approval_status === 'active' ? 'حساب موثق' : 'قيد المراجعة'}
                      </span>
                   </div>
-                  <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tighter leading-tight">
+                  <h1 className="text-2xl md:text-3xl font-black text-foreground tracking-tighter leading-tight">
                      {profile?.full_name || "بطلنا القادم"}
                   </h1>
                   <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 mt-4">
-                     <div className="flex items-center gap-2 text-slate-400 font-bold text-sm">
+                     <div className="flex items-center gap-2 text-muted-foreground font-bold text-sm">
                         <Target className="w-4 h-4 text-[var(--primary)]" />
                         <span>{profile?.grade_level || "لم يتم تحديد المستوى"}</span>
                      </div>
-                     <div className="flex items-center gap-2 text-slate-400 font-bold text-sm">
+                     <div className="flex items-center gap-2 text-muted-foreground font-bold text-sm">
                         <Smartphone className="w-4 h-4 text-[var(--primary)]" />
                         <span>{profile?.phone || "بدون رقم مثبت"}</span>
                      </div>
@@ -465,7 +465,7 @@ export default function ProfilePage() {
                      { label: "الكورسات", val: enrollments.length, icon: BookOpen, color: "indigo" },
                      { label: "الشهادات", val: certificates.length, icon: Receipt, color: "emerald" },
                   ].map((item, idx) => (
-                     <div key={idx} className="bg-slate-50 dark:bg-slate-800/50 p-2.5 rounded-[1rem] text-center border border-white dark:border-slate-800 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 group/item">
+                     <div key={idx} className="bg-card p-2.5 rounded-[1rem] text-center border border-card-border shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 group/item">
                         <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center mx-auto mb-1 group-hover/item:scale-110 transition-transform",
                            item.color === 'amber' ? "bg-amber-50 text-amber-500" :
                               item.color === 'indigo' ? "bg-[var(--primary-soft)] text-[var(--primary)]" :
@@ -473,15 +473,15 @@ export default function ProfilePage() {
                         )}>
                            <item.icon className="w-3.5 h-3.5" />
                         </div>
-                        <p className="text-[7px] font-black text-slate-400 uppercase tracking-widest">{item.label}</p>
-                        <p className="text-sm font-black text-slate-900 dark:text-white tabular-nums">{item.val}</p>
+                        <p className="text-[7px] font-black text-muted-foreground uppercase tracking-widest">{item.label}</p>
+                        <p className="text-sm font-black text-foreground tabular-nums">{item.val}</p>
                      </div>
                   ))}
                </div>
             </div>
          </div>
 
-         <div className="flex p-1 bg-white/70 dark:bg-slate-900/70 backdrop-blur-3xl rounded-[1.2rem] border border-white/20 dark:border-slate-800 shadow-xl gap-1 overflow-x-auto no-scrollbar sticky top-4 z-40 w-full lg:w-max mx-auto ring-1 ring-black/5">
+         <div className="flex p-1 bg-card/70 backdrop-blur-3xl rounded-[1.2rem] border border-border shadow-xl gap-1 overflow-x-auto no-scrollbar sticky top-4 z-40 w-full lg:w-max mx-auto ring-1 ring-black/5">
             {[
                { id: 'general', label: 'البيانات الأساسية', icon: User },
                { id: 'learning', label: 'مساري الدراسي', icon: Target },
@@ -495,13 +495,13 @@ export default function ProfilePage() {
                      "flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[0.8rem] font-black text-[10px] transition-all duration-500 whitespace-nowrap relative group",
                      activeTab === tab.id
                         ? "bg-[#2D1F7B] text-white shadow-lg shadow-[#2D1F7B]/30"
-                        : "text-slate-500 hover:text-[#2D1F7B] hover:bg-[#2D1F7B]/5 dark:hover:bg-slate-800"
+                        : "text-muted-foreground hover:text-[#2D1F7B] hover:bg-[#2D1F7B]/5"
                   )}
                >
                   <tab.icon className={cn("w-3.5 h-3.5 transition-transform group-hover:scale-110", activeTab === tab.id && "animate-pulse")} />
                   {tab.label}
                   {tab.id === 'notifications' && notifications.length > 0 && (
-                     <span className="absolute top-2 right-4 w-2 h-2 rounded-full bg-rose-500 border-2 border-white dark:border-slate-900 animate-bounce" />
+                     <span className="absolute top-2 right-4 w-2 h-2 rounded-full bg-rose-500 border-2 border-card animate-bounce" />
                   )}
                </button>
             ))}
@@ -512,80 +512,80 @@ export default function ProfilePage() {
 
                {activeTab === 'general' && (
                   <div className="grid lg:grid-cols-12 gap-6">
-                     <div className="lg:col-span-8 bg-white dark:bg-slate-900 p-6 md:p-10 rounded-[1.5rem] border border-slate-100 dark:border-slate-800 shadow-xl shadow-slate-200/20 space-y-8">
+                     <div className="lg:col-span-8 bg-card p-6 md:p-10 rounded-[1.5rem] border border-card-border shadow-lg shadow-black/5 space-y-8">
                         <div className="space-y-1">
-                           <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tighter flex items-center gap-3">إعدادات الهوية <Sparkles className="w-5 h-5 text-amber-500" /></h2>
-                           <p className="text-slate-400 font-bold text-xs">تحكم في ظهورك الشخصي وتأمين حسابك الملكي.</p>
+                           <h2 className="text-xl font-black text-foreground tracking-tighter flex items-center gap-3">إعدادات الهوية <Sparkles className="w-5 h-5 text-amber-500" /></h2>
+                           <p className="text-muted-foreground font-bold text-xs">تحكم في ظهورك الشخصي وتأمين حسابك الملكي.</p>
                         </div>
                          <div className="grid md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                               <Label className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mr-1">البريد الإلكتروني (لا يمكن تعديله)</Label>
-                               <div className="h-12 rounded-[1rem] bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center px-4 font-bold text-slate-500 text-sm opacity-80 select-none" dir="ltr">
+                               <Label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mr-1">البريد الإلكتروني (لا يمكن تعديله)</Label>
+                               <div className="h-12 rounded-[1rem] bg-slate-100 border border-border flex items-center px-4 font-bold text-muted-foreground text-sm opacity-80 select-none" dir="ltr">
                                   {authUser?.email || "..."}
                                </div>
                             </div>
                             <div className="space-y-2">
-                               <Label className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mr-1">رقم الهاتف الأساسي (لا يمكن تعديله)</Label>
-                               <div className="h-12 rounded-[1rem] bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center px-4 font-bold text-slate-500 text-sm opacity-80 select-none tabular-nums" dir="ltr">
+                               <Label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mr-1">رقم الهاتف الأساسي (لا يمكن تعديله)</Label>
+                               <div className="h-12 rounded-[1rem] bg-slate-100 border border-border flex items-center px-4 font-bold text-muted-foreground text-sm opacity-80 select-none tabular-nums" dir="ltr">
                                   {profile?.phone}
                                </div>
                             </div>
                             <div className="space-y-2">
-                               <Label className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mr-1">الاسم بالكامل</Label>
-                               <Input value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} className="h-12 rounded-[1rem] bg-slate-50 dark:bg-slate-800/50 border-none focus:ring-4 focus:ring-[#2D1F7B]/10 transition-all font-black px-4 text-sm" />
+                               <Label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mr-1">الاسم بالكامل</Label>
+                               <Input value={formData.fullName} onChange={(e) => setFormData({ ...formData, fullName: e.target.value })} className="h-12 rounded-[1rem] bg-card border-border focus:ring-4 focus:ring-[#2D1F7B]/10 transition-all font-black px-4 text-sm" />
                             </div>
                             <div className="space-y-2">
-                               <Label className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mr-1">هاتف ولي الأمر</Label>
-                               <Input value={formData.parentPhone} onChange={(e) => setFormData({ ...formData, parentPhone: e.target.value })} className="h-12 rounded-[1rem] bg-slate-50 dark:bg-slate-800/50 border-none font-black px-4 text-sm tabular-nums" />
+                               <Label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mr-1">هاتف ولي الأمر</Label>
+                               <Input value={formData.parentPhone} onChange={(e) => setFormData({ ...formData, parentPhone: e.target.value })} className="h-12 rounded-[1rem] bg-card border-border font-black px-4 text-sm tabular-nums" />
                             </div>
                             <div className="space-y-2">
-                               <Label className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mr-1">المستوى الدراسي</Label>
+                               <Label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mr-1">المستوى الدراسي</Label>
                                <div className="relative">
-                                  <select value={formData.gradeLevel} onChange={(e) => setFormData({ ...formData, gradeLevel: e.target.value })} className="w-full h-12 rounded-[1rem] bg-slate-50 dark:bg-slate-800/50 border-none px-4 font-black outline-none focus:ring-4 focus:ring-[#2D1F7B]/10 appearance-none text-right text-sm">
+                                  <select value={formData.gradeLevel} onChange={(e) => setFormData({ ...formData, gradeLevel: e.target.value })} className="w-full h-12 rounded-[1rem] bg-card border-border px-4 font-black outline-none focus:ring-4 focus:ring-[#2D1F7B]/10 appearance-none text-right text-sm">
                                      <option value="" disabled>اختر المستوى...</option>
                                      <option value="الأول الثانوي">الأول الثانوي</option>
                                      <option value="الثاني الثانوي">الثاني الثانوي</option>
                                      <option value="الثالث الثانوي">الثالث الثانوي</option>
                                   </select>
-                                  <ChevronLeft className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 pointer-events-none" />
+                                  <ChevronLeft className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                                </div>
                             </div>
                             <div />
 
-                            <div className="md:col-span-2 pt-4 border-t border-slate-100 dark:border-slate-800 mt-2">
+                            <div className="md:col-span-2 pt-4 border-t border-border mt-2">
                                <div className="flex items-center gap-3 mb-6">
                                   <div className="w-10 h-10 rounded-xl bg-[#2D1F7B]/5 flex items-center justify-center text-[#2D1F7B]">
                                      <Lock className="w-5 h-5" />
                                   </div>
                                   <div>
-                                     <h3 className="text-sm font-black text-slate-900 dark:text-white">تغيير كلمة المرور</h3>
-                                     <p className="text-[10px] text-slate-400 font-bold">اترك الحقول فارغة إذا كنت لا ترغب في التغيير</p>
+                                     <h3 className="text-sm font-black text-foreground">تغيير كلمة المرور</h3>
+                                     <p className="text-[10px] text-muted-foreground font-bold">اترك الحقول فارغة إذا كنت لا ترغب في التغيير</p>
                                   </div>
                                </div>
                                
                                <div className="grid md:grid-cols-3 gap-4">
                                  <div className="space-y-2">
-                                    <Label className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mr-1">كلمة المرور الحالية</Label>
-                                    <Input type="password" value={formData.currentPassword} onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })} className="h-12 rounded-[1rem] bg-slate-50 dark:bg-slate-800/50 border-none font-black text-sm" />
+                                    <Label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mr-1">كلمة المرور الحالية</Label>
+                                    <Input type="password" value={formData.currentPassword} onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })} className="h-12 rounded-[1rem] bg-card border-border font-black text-sm" />
                                  </div>
                                  <div className="space-y-2">
-                                    <Label className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mr-1">كلمة المرور الجديدة</Label>
-                                    <Input type={showPassword ? "text" : "password"} value={formData.newPassword} onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })} className="h-12 rounded-[1rem] bg-slate-50 dark:bg-slate-800/50 border-none font-black text-sm" />
+                                    <Label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mr-1">كلمة المرور الجديدة</Label>
+                                    <Input type={showPassword ? "text" : "password"} value={formData.newPassword} onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })} className="h-12 rounded-[1rem] bg-card border-border font-black text-sm" />
                                  </div>
                                  <div className="space-y-2">
-                                    <Label className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mr-1">تأكيد كلمة المرور</Label>
+                                    <Label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] mr-1">تأكيد كلمة المرور</Label>
                                     <div className="relative">
-                                       <Input type={showPassword ? "text" : "password"} value={formData.confirmPassword} onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} className="h-12 rounded-[1rem] bg-slate-50 dark:bg-slate-800/50 border-none font-black text-sm" />
-                                       <button onClick={() => setShowPassword(!showPassword)} className="absolute left-3 top-1/2 -translate-y-1/2 p-1.5 bg-white dark:bg-slate-900 rounded-lg shadow-md text-slate-400 hover:text-[#2D1F7B] transition-colors z-10">
+                                       <Input type={showPassword ? "text" : "password"} value={formData.confirmPassword} onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })} className="h-12 rounded-[1rem] bg-card border-border font-black text-sm" />
+                                       <button onClick={() => setShowPassword(!showPassword)} className="absolute left-3 top-1/2 -translate-y-1/2 p-1.5 bg-card rounded-lg shadow-md text-muted-foreground hover:text-[#2D1F7B] transition-colors z-10">
                                           {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                                        </button>
                                     </div>
                                  </div>
                                </div>
 
-                               <div className="mt-4 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/30 flex items-start gap-3">
+                               <div className="mt-4 p-4 rounded-xl bg-amber-50 border border-amber-100 flex items-start gap-3">
                                   <AlertCircle className="w-5 h-5 text-amber-500 shrink-0" />
-                                  <p className="text-[11px] font-bold text-amber-900 dark:text-amber-200 leading-relaxed">
+                                  <p className="text-[11px] font-bold text-amber-900 leading-relaxed">
                                      إذا كنت قد نسيت كلمة المرور الحالية، يرجى التواصل مع الدعم الفني للمساعدة في استعادة حسابك.
                                   </p>
                                </div>
@@ -623,17 +623,17 @@ export default function ProfilePage() {
                               </div>
                            </div>
                         </div>
-                        <div className="bg-slate-50 dark:bg-slate-800/80 p-6 rounded-[1.5rem] space-y-4 border border-white dark:border-slate-800">
+                        <div className="bg-card p-6 rounded-[1.5rem] space-y-4 border border-border">
                            <h4 className="font-black text-[10px] uppercase tracking-widest text-[#2D1F7B] flex items-center gap-2">
                               <Clock className="w-3 h-3" /> ملخص النشاط
                            </h4>
                            <div className="space-y-2">
-                              <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 flex items-center justify-between">
-                                 <span className="text-[9px] font-bold text-slate-500">بداية الرحلة</span>
-                                 <span className="text-[9px] font-black text-slate-900">{new Date(profile?.created_at || "").toLocaleDateString('ar-EG')}</span>
+                              <div className="p-3 rounded-xl bg-card border border-border flex items-center justify-between">
+                                 <span className="text-[9px] font-bold text-muted-foreground">بداية الرحلة</span>
+                                 <span className="text-[9px] font-black text-foreground">{new Date(profile?.created_at || "").toLocaleDateString('ar-EG')}</span>
                               </div>
-                              <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 flex items-center justify-between">
-                                 <span className="text-[9px] font-bold text-slate-500">إجمالي المدفوعات</span>
+                              <div className="p-3 rounded-xl bg-card border border-border flex items-center justify-between">
+                                 <span className="text-[9px] font-bold text-muted-foreground">إجمالي المدفوعات</span>
                                  <span className="text-[9px] font-black text-emerald-600 tabular-nums">
                                     {payments.filter(p => p.status === 'paid').reduce((acc, curr) => acc + (curr.amount_egp || 0), 0)} ج.م
                                  </span>
@@ -647,7 +647,7 @@ export default function ProfilePage() {
                {activeTab === 'learning' && (
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
                      {enrollments.length > 0 ? enrollments.map((en, idx) => (
-                        <motion.div whileHover={{ y: -4 }} key={en.id} className="bg-white dark:bg-slate-900 rounded-[1.2rem] border border-slate-100 dark:border-slate-800 p-3 flex flex-col gap-3 group shadow-sm hover:shadow-md transition-all">
+                        <motion.div whileHover={{ y: -4 }} key={en.id} className="bg-card rounded-[1.2rem] border border-border p-3 flex flex-col gap-3 group shadow-lg shadow-black/5 hover:shadow-md transition-all">
                            <div className="relative h-28 overflow-hidden rounded-[1rem] shadow-sm">
                               <Image src={en.course?.thumbnail_url || "/placeholder.jpg"} width={400} height={200} alt="Course Thumbnail" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" />
                               <div className="absolute inset-0 bg-gradient-to-t from-[#2D1F7B]/80 via-transparent to-transparent" />
@@ -714,19 +714,19 @@ export default function ProfilePage() {
                         <div className="lg:col-span-12 space-y-4">
                            <div className="flex items-center justify-between px-2">
                               <h3 className="font-black text-lg">سجل الحركات</h3>
-                              <span className="px-3 py-1 rounded-lg bg-slate-50 text-[9px] font-black uppercase tracking-widest border">{walletTransactions.length} سجل</span>
+                              <span className="px-3 py-1 rounded-lg bg-card text-[9px] font-black uppercase tracking-widest border border-border">{walletTransactions.length} سجل</span>
                            </div>
                            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
                               {walletTransactions.map((tx) => (
-                                 <div key={tx.id} className="bg-white dark:bg-slate-900 p-4 rounded-[1.2rem] border flex items-center gap-4 justify-between transition-all">
+                                 <div key={tx.id} className="bg-card p-4 rounded-[1.2rem] border border-border flex items-center gap-4 justify-between shadow-sm transition-all">
                                     <div className="flex items-center gap-3">
                                        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center border", tx.type === 'deposit' ? "bg-emerald-50 text-emerald-600" : "bg-[#2D1F7B]/5 text-[#2D1F7B]")}>
                                           {tx.type === 'deposit' ? <ArrowDownLeft className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
                                        </div>
                                        <div className="space-y-0.5 text-right">
                                           <div className="flex items-center gap-2 justify-end">
-                                             <span className="text-[7px] font-black text-slate-400">#{tx.id.slice(0, 6)}</span>
-                                             <span className="text-[8px] font-bold text-slate-300">{new Date(tx.created_at).toLocaleDateString('ar-EG')}</span>
+                                             <span className="text-[7px] font-black text-muted-foreground">#{tx.id.slice(0, 6)}</span>
+                                             <span className="text-[8px] font-bold text-muted-foreground">{new Date(tx.created_at).toLocaleDateString('ar-EG')}</span>
                                           </div>
                                           <h4 className="font-black text-[11px] mb-1">{tx.description || (tx.type === 'deposit' ? "شحن رصيد" : "شراء كورس")}</h4>
                                        </div>
@@ -740,26 +740,26 @@ export default function ProfilePage() {
                         </div>
 
                         <div className="lg:col-span-12 space-y-4">
-                           <div className="bg-white dark:bg-slate-900 rounded-[1.5rem] border overflow-hidden">
+                           <div className="bg-card rounded-[1.5rem] border border-border shadow-sm overflow-hidden">
                               <table className="w-full text-right">
                                  <thead>
-                                    <tr className="bg-slate-50 dark:bg-slate-800">
-                                       <th className="px-6 py-4 text-[9px] font-black text-slate-400">المرجع</th>
-                                       <th className="px-6 py-4 text-[9px] font-black text-slate-400">التاريخ</th>
-                                       <th className="px-6 py-4 text-[9px] font-black text-slate-400">القيمة</th>
-                                       <th className="px-6 py-4 text-[9px] font-black text-slate-400">الحالة</th>
-                                       <th className="px-6 py-4 text-[9px] font-black text-slate-400 text-left">تحميل</th>
+                                    <tr className="bg-slate-50 dark:bg-slate-800/50">
+                                       <th className="px-6 py-4 text-[9px] font-black text-muted-foreground">المرجع</th>
+                                       <th className="px-6 py-4 text-[9px] font-black text-muted-foreground">التاريخ</th>
+                                       <th className="px-6 py-4 text-[9px] font-black text-muted-foreground">القيمة</th>
+                                       <th className="px-6 py-4 text-[9px] font-black text-muted-foreground">الحالة</th>
+                                       <th className="px-6 py-4 text-[9px] font-black text-muted-foreground text-left">تحميل</th>
                                     </tr>
                                  </thead>
-                                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                 <tbody className="divide-y divide-border">
                                     {payments.filter(p => p.status === 'paid').map((invoice) => (
                                        <tr key={invoice.id}>
-                                          <td className="px-6 py-4 font-black text-xs">#{invoice.tracking_number || invoice.id.slice(0, 6).toUpperCase()}</td>
-                                          <td className="px-6 py-4 text-slate-400 text-[11px]">{new Date(invoice.created_at).toLocaleDateString('ar-EG')}</td>
+                                          <td className="px-6 py-4 font-black text-xs text-foreground">#{invoice.tracking_number || invoice.id.slice(0, 6).toUpperCase()}</td>
+                                          <td className="px-6 py-4 text-muted-foreground text-[11px]">{new Date(invoice.created_at).toLocaleDateString('ar-EG')}</td>
                                           <td className="px-6 py-4 font-black text-emerald-600 text-xs">{invoice.amount_egp} ج.م</td>
-                                          <td className="px-6 py-4 text-[9px] font-black text-slate-500 uppercase">Paid</td>
+                                          <td className="px-6 py-4 text-[9px] font-black text-muted-foreground uppercase">Paid</td>
                                           <td className="px-6 py-4 text-left">
-                                             <button className="w-8 h-8 rounded-lg bg-slate-50 text-slate-400 hover:bg-[#2D1F7B] hover:text-white transition-all flex items-center justify-center">
+                                             <button className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 text-muted-foreground hover:bg-[#2D1F7B] hover:text-white transition-all flex items-center justify-center">
                                                 <Download className="w-3.5 h-3.5" />
                                              </button>
                                           </td>
@@ -778,16 +778,16 @@ export default function ProfilePage() {
                      <h3 className="font-black text-xl flex items-center gap-2 justify-end">التنبيهات <Bell className="w-5 h-5" /></h3>
                      <div className="grid gap-3">
                         {notifications.length > 0 ? notifications.map((notif) => (
-                           <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} key={notif.id} className="p-4 bg-white dark:bg-slate-900 rounded-2xl border flex items-start gap-4 transition-all">
+                           <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} key={notif.id} className="p-4 bg-card rounded-2xl border border-border shadow-sm flex items-start gap-4 transition-all">
                               <div className={cn("w-10 h-10 rounded-xl shrink-0 flex items-center justify-center", notif.color)}>
                                  <notif.icon className="w-5 h-5" />
                               </div>
                               <div className="flex-1 space-y-2 text-right">
                                  <div className="flex justify-between items-start">
-                                    <span className="text-[8px] font-black text-slate-300 tabular-nums">{new Date(notif.date).toLocaleDateString('ar-EG')}</span>
-                                    <h4 className="font-black text-sm">{notif.title}</h4>
+                                    <span className="text-[8px] font-black text-muted-foreground tabular-nums">{new Date(notif.date).toLocaleDateString('ar-EG')}</span>
+                                    <h4 className="font-black text-sm text-foreground">{notif.title}</h4>
                                  </div>
-                                 <p className="text-slate-500 font-bold text-xs line-clamp-2">{notif.body}</p>
+                                 <p className="text-muted-foreground font-bold text-xs line-clamp-2">{notif.body}</p>
                                  {notif.actionUrl ? (
                                     <Link href={notif.actionUrl} className="inline-flex text-[11px] font-black text-[#2D1F7B] hover:text-[#1a124a]">
                                        فتح التفاصيل
@@ -796,7 +796,7 @@ export default function ProfilePage() {
                               </div>
                            </motion.div>
                         )) : (
-                           <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center text-slate-500">
+                           <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-muted-foreground shadow-sm">
                               لا توجد تنبيهات حالياً.
                            </div>
                         )}

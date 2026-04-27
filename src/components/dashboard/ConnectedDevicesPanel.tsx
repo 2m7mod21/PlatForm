@@ -100,7 +100,7 @@ export function ConnectedDevicesPanel({
     : "bg-emerald-500";
 
   return (
-    <div className="bg-[var(--card)] rounded-[2rem] border-2 border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div className="bg-card rounded-[2rem] border-2 border-card-border shadow-card-shadow overflow-hidden">
       {/* Header */}
       <div className="px-6 pt-6 pb-4 flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800/60">
         <div className="flex flex-col gap-1">
@@ -130,7 +130,7 @@ export function ConnectedDevicesPanel({
           )}
         </div>
         <div className="text-right">
-          <h3 className="font-black text-lg text-slate-950 dark:text-white leading-tight">الأجهزة المتصلة</h3>
+          <h3 className="font-black text-lg text-[var(--foreground)] leading-tight">الأجهزة المتصلة</h3>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
             يمكنك الدخول من {maxDevices} أجهزة بحد أقصى
           </p>
@@ -191,7 +191,7 @@ export function ConnectedDevicesPanel({
                   {/* Info */}
                   <div className="flex-1 min-w-0 text-right">
                     <div className="flex items-center justify-end gap-2 flex-wrap">
-                      <p className="text-sm font-black text-slate-950 dark:text-white truncate">
+                      <p className="text-sm font-black text-[var(--foreground)] truncate">
                         {label}
                       </p>
                       {isCurrent && (

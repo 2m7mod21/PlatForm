@@ -146,28 +146,130 @@ export default function StudentDashboardClient({
     }
   }, [profile]);
 
+  const fetchDashboardData = useCallback(async () => {
+    if (!profile?.id) return;
+
+    try {
+      // Parallel fetch using client-side supabase
+      const [
+        { data: profileData },
+        { data: sessionsData },
+        { data: enrollments },
+        { data: realProgress },
+        { data: notifs },
+        { data: quizAttempts },
+        { data: userDevices },
+        { data: leaderboardCacheRow }
+      ] = await Promise.all([
+        supabase.from("profiles").select("role, grade_level").eq("id", profile.id).single(),
+        supabase.from("student_sessions").select("created_at, duration_minutes").eq("student_id", profile.id).order('created_at', { ascending: false }).limit(200),
+        supabase.from("enrollments").select("progress_percent, course_id, last_accessed_at, course:courses(title, thumbnail_url)").eq("student_id", profile.id).order("last_accessed_at", { ascending: false }).limit(50),
+        supabase.from("student_course_progress").select("course_id, completed_contents, total_contents").eq("student_id", profile.id).limit(50),
+        supabase.from("notifications").select("id, title_ar, body_ar, is_read, created_at, type, metadata, user_id").or(`user_id.eq.${profile.id},user_id.is.null`).order("created_at", { ascending: false }).limit(5),
+        supabase.from("quiz_attempts").select("submitted_at, quiz:quizzes(title)").eq("student_id", profile.id).order("submitted_at", { ascending: false }).limit(5),
+        supabase.from("user_devices").select("id, device_id, device_name, last_seen").eq("user_id", profile.id).order("last_seen", { ascending: false }).limit(10),
+        supabase.from("platform_settings").select("value").eq("key", "leaderboard_daily_cache").maybeSingle()
+      ]);
+
+      const gradeLevel = profileData?.grade_level ?? null;
+      const normalizedEnrollments = (enrollments || []) as EnrollmentRow[];
+      const normalizedProgress = (realProgress || []) as ProgressRow[];
+      
+      const normalizedNotifications = (notifs as any[] || []).filter((notification: NotificationItem) => {
+        if (notification.user_id) return true;
+        if (notification.type !== "announcement") return false;
+        const metadata: any = notification.metadata;
+        if (metadata?.audience === "all") return true;
+        return metadata?.audience === "grade" && metadata?.grade_level === gradeLevel;
+      });
+
+      let totalCompleted = 0;
+      let totalPossible = 0;
+      if (normalizedProgress.length > 0 && normalizedEnrollments.length > 0) {
+        const enrolledCourseIds = new Set(normalizedEnrollments.map((item) => item.course_id));
+        normalizedProgress.forEach((p) => {
+          if (enrolledCourseIds.has(p.course_id)) {
+            totalCompleted += p.completed_contents ?? 0;
+            totalPossible += p.total_contents ?? 0;
+          }
+        });
+      }
+      const totalProgressCalc = totalPossible > 0 ? Math.round((totalCompleted / totalPossible) * 100) : 0;
+
+      const totalMinutes = (sessionsData as any[] || []).reduce((sum: number, s: any) => sum + (s.duration_minutes ?? 0), 0);
+      const hours = Math.floor(totalMinutes / 60);
+      const mins = Math.round(totalMinutes % 60);
+      const timeStr = hours > 0 ? `${hours}س ${mins}د` : `${mins}د`;
+
+      let streakCount = 0;
+      if (sessionsData && sessionsData.length > 0) {
+        const activeDays = Array.from(new Set((sessionsData as any[]).map((s: any) => new Date(s.created_at).toDateString()))).sort((a: string, b: string) => new Date(b).getTime() - new Date(a).getTime());
+        const today = new Date().toDateString();
+        const yesterday = new Date(Date.now() - 86_400_000).toDateString();
+        const current = activeDays[0] === today ? today : activeDays[0] === yesterday ? yesterday : null;
+        if (current) {
+          streakCount = 1;
+          for (let i = 1; i < activeDays.length; i++) {
+            const prev = new Date(activeDays[i-1]);
+            const curr = new Date(activeDays[i]);
+            if ((prev.getTime() - curr.getTime()) / (1000 * 3600 * 24) <= 1.1) streakCount++;
+            else break;
+          }
+        }
+      }
+
+      const leaderboardData = leaderboardCacheRow?.value ? JSON.parse(leaderboardCacheRow.value).students : [];
+      
+      const payload: DashboardCachePayload = {
+        stats: [
+          { label: "الدورات النشطة", value: normalizedEnrollments.filter(e => (e.progress_percent ?? 0) < 100).length.toString(), icon: "book-open", color: "text-[var(--primary)]", bg: "bg-[var(--primary-soft)]" },
+          { label: "وقت الدراسة", value: timeStr, icon: "clock", color: "text-[var(--primary)]", bg: "bg-[var(--primary-soft)]" },
+          { label: "سلسلة التعلم", value: streakCount.toString(), icon: "flame", color: "text-rose-400", bg: "bg-rose-500/10" },
+          { label: "الشهادات", value: normalizedEnrollments.filter(e => (e.progress_percent ?? 0) === 100).length.toString(), icon: "award", color: "text-emerald-400", bg: "bg-emerald-500/10" },
+        ],
+        activities: (quizAttempts as any[] || []).map((a: any, i: number) => ({
+          id: `${a.submitted_at || i}`,
+          title: `تم إكمال اختبار: ${a.quiz?.title || "اختبار"}`,
+          time: a.submitted_at ? new Date(a.submitted_at).toLocaleDateString("ar-EG") : "...",
+          icon: "check-circle",
+          status: "completed"
+        })),
+        totalProgress: totalProgressCalc,
+        notifications: normalizedNotifications as any,
+        notifCount: normalizedNotifications.filter(n => !n.is_read).length,
+        recentCourses: normalizedEnrollments.slice(0, 2).map(e => e.course).filter(Boolean) as RecentCourse[],
+        devices: (userDevices || []) as any,
+        leaderboard: leaderboardData
+      };
+
+      applyPayload(payload);
+      writeClientCache(cacheKey, payload);
+    } catch (err) {
+      console.error("Dashboard fetch error:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [profile, supabase, applyPayload, cacheKey]);
+
   useEffect(() => {
     const cached = readClientCache<DashboardCachePayload>(cacheKey, DASHBOARD_CACHE_TTL_MS);
 
     if (cached.data) {
-      // Force update leaderboard if cache is empty but server has data
-      if ((!cached.data.leaderboard || cached.data.leaderboard.length === 0) && initialData?.leaderboard && initialData.leaderboard.length > 0) {
-        cached.data.leaderboard = initialData.leaderboard;
-        writeClientCache(cacheKey, cached.data);
-      }
       applyPayload(cached.data);
       setLoading(false);
+      // Background fetch to refresh data
+      void fetchDashboardData();
     } else if (initialData) {
       applyPayload(initialData);
       writeClientCache(cacheKey, initialData);
       setLoading(false);
+      // Background fetch to refresh data
+      void fetchDashboardData();
+    } else {
+      // First time, no cache and no initial data
+      void fetchDashboardData();
     }
-
-    if (!profile?.id) {
-      setLoading(false);
-      return;
-    }
-  }, [applyPayload, cacheKey, initialData, profile?.id]);
+  }, [applyPayload, cacheKey, initialData, profile?.id, fetchDashboardData]);
 
   const removeDevice = async (deviceId: string) => {
     setIsDeletingDevice(deviceId);
@@ -272,33 +374,33 @@ export default function StudentDashboardClient({
 
       <div className="grid lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 space-y-6">
-          <div className="relative overflow-hidden bg-[var(--card)] rounded-[2.5rem] p-8 border-2 border-slate-200 dark:border-slate-800 shadow-2xl shadow-slate-200/50 dark:shadow-none group">
+          <div className="relative overflow-hidden bg-white dark:bg-[#0C121E] rounded-[2.5rem] p-8 border-2 border-[var(--border)] shadow-[var(--card-shadow)] group">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2 text-right">
                 <div className="flex items-center gap-3 justify-end">
-                  <h3 className="font-black text-xl text-slate-950 dark:text-white tracking-tight">إنجازك الدراسي الكلي</h3>
+                  <h3 className="font-black text-xl text-[var(--foreground)] tracking-tight">إنجازك الدراسي الكلي</h3>
                   <div className="w-10 h-10 rounded-2xl bg-[var(--primary-soft)] flex items-center justify-center text-[var(--primary)]"><TrendingUp className="w-5 h-5" /></div>
                 </div>
-                <p className="text-[11px] text-slate-700 dark:text-slate-400 font-black">يتم تحديث هذا المؤشر تلقائيًا بناءً على الدروس والاختبارات التي تنهيها</p>
+                <p className="text-[11px] text-[var(--foreground)]/70 font-black">يتم تحديث هذا المؤشر تلقائيًا بناءً على الدروس والاختبارات التي تنهيها</p>
               </div>
-              <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-800/50 px-6 py-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-4 bg-[var(--foreground)]/5 dark:bg-slate-800/50 px-6 py-3 rounded-2xl border border-[var(--border)]">
                 <span className="text-3xl font-black text-[var(--primary)] tabular-nums" dir="ltr">%{totalProgress}</span>
                 <div className="w-px h-8 bg-slate-200 dark:bg-slate-700" />
                 <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest leading-tight">المستوى الحالي</span>
               </div>
             </div>
-            <div className="mt-8 relative h-4 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-[2px]">
+            <div className="mt-8 relative h-4 bg-[var(--foreground)]/5 dark:bg-slate-800 rounded-full overflow-hidden p-[2px]">
               <motion.div initial={{ width: 0 }} animate={{ width: `${totalProgress}%` }} transition={{ duration: 1.5, ease: "circOut" }} className="absolute inset-y-0 right-0 bg-[var(--primary)] rounded-full shadow-[0_0_15px_rgba(var(--primary-rgb),0.4)]" />
             </div>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {stats.map((stat) => (
-              <motion.div key={stat.label} whileHover={{ y: -4 }} className="bg-[var(--card)] p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 shadow-sm group flex flex-col items-center gap-2">
+              <motion.div key={stat.label} whileHover={{ y: -4 }} className="bg-white dark:bg-[#0C121E] p-4 rounded-2xl border-2 border-[var(--border)] shadow-[var(--card-shadow)] group flex flex-col items-center gap-2">
                 <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", stat.bg, stat.color)}><stat.icon className="w-5 h-5" /></div>
                 <div className="text-center">
-                  <p className="text-xl font-black text-slate-950 dark:text-white tabular-nums">{stat.value}</p>
-                  <p className="text-[9px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-widest">{stat.label}</p>
+                  <p className="text-xl font-black text-[var(--foreground)] tabular-nums">{stat.value}</p>
+                  <p className="text-[9px] font-bold text-[var(--foreground)]/60 uppercase tracking-widest">{stat.label}</p>
                 </div>
               </motion.div>
             ))}

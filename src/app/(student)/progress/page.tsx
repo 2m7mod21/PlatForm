@@ -174,7 +174,7 @@ export default function ProgressPage() {
             }, 0) / quizAttempts.length)
             : 0;
 
-         setGlobalStats({
+         const newStats = {
             totalProgress: totalP > 0 ? Math.round((totalC / totalP) * 100) : 0,
             totalMins: totalMins,
             streak: streakCount,
@@ -182,9 +182,15 @@ export default function ProgressPage() {
             completedItems: totalC,
             totalItems: totalP,
             avgQuizScore: avgScore
-         });
+         };
 
+         setGlobalStats(newStats);
          setProgressData(coursesList);
+
+         // 3. Save to Cache
+         localStorage.setItem(`progress_activity_${profile.id}`, JSON.stringify(activity));
+         localStorage.setItem(`progress_data_${profile.id}`, JSON.stringify(coursesList));
+         localStorage.setItem(`progress_stats_${profile.id}`, JSON.stringify(newStats));
 
       } catch (err) {
          console.error("Error fetching progress:", err);
@@ -194,12 +200,22 @@ export default function ProgressPage() {
    }, [profile, supabase]);
 
    useEffect(() => {
-      fetchRealProgress();
+      if (profile) {
+        // 1. Load from Cache
+        const cachedActivity = localStorage.getItem(`progress_activity_${profile.id}`);
+        const cachedProgress = localStorage.getItem(`progress_data_${profile.id}`);
+        const cachedStats = localStorage.getItem(`progress_stats_${profile.id}`);
 
-      if (!profile) return;
+        if (cachedActivity) setActivityData(JSON.parse(cachedActivity));
+        if (cachedProgress) setProgressData(JSON.parse(cachedProgress));
+        if (cachedStats) {
+          setGlobalStats(JSON.parse(cachedStats));
+          setLoading(false);
+        }
 
-      // Data fetching without realtime subscriptions to save connections
-   }, [profile, supabase, fetchRealProgress]);
+        fetchRealProgress();
+      }
+   }, [profile, fetchRealProgress]);
 
    const containerVariants = {
       hidden: { opacity: 0 },
@@ -241,18 +257,18 @@ export default function ProgressPage() {
          dir="rtl"
       >
          {/* 🚀 Header & Global Mastery */}
-         <div className="relative overflow-hidden bg-white dark:bg-slate-950 rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100 dark:border-slate-800">
+         <div className="relative overflow-hidden bg-card rounded-3xl p-6 md:p-8 shadow-card-shadow border border-card-border">
             <div className="absolute -top-24 -left-24 w-64 h-64 bg-[var(--primary)]/5 blur-[100px] rounded-full" />
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
                <div className="space-y-4 flex-1 text-center md:text-right">
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[var(--primary-soft)] dark:bg-[var(--primary)]/10 rounded-xl border border-[var(--primary-glow)] dark:border-indigo-800/30 text-[var(--primary)] text-[10px] font-black uppercase tracking-wider">
                      <Trophy className="w-3.5 h-3.5" /> تقرير الإنجاز الدراسي المباشر
                   </div>
-                  <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+                  <h1 className="text-3xl md:text-5xl font-black text-foreground tracking-tight leading-tight">
                      أداءك في <span className="text-[var(--primary)]">تطور مذهل</span> 🚀
                   </h1>
-                  <p className="text-slate-500 dark:text-slate-400 font-medium text-base max-w-xl">
-                     رائع! لقد أنجزت <span className="font-black text-slate-800 dark:text-white">{globalStats.completedItems}</span> حصة من إجمالي <span className="font-black text-slate-800 dark:text-white">{globalStats.totalItems}</span>. استمر في هذا الزخم!
+                  <p className="text-muted-foreground font-medium text-base max-w-xl">
+                     رائع! لقد أنجزت <span className="font-black text-foreground">{globalStats.completedItems}</span> حصة من إجمالي <span className="font-black text-foreground">{globalStats.totalItems}</span>. استمر في هذا الزخم!
                   </p>
                </div>
 
@@ -272,8 +288,8 @@ export default function ProgressPage() {
                      />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center translate-y-1">
-                     <span className="text-4xl font-black text-slate-900 dark:text-white tabular-nums tracking-tighter">{globalStats.totalProgress}%</span>
-                     <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">معدل الإنجاز</span>
+                     <span className="text-4xl font-black text-foreground tabular-nums tracking-tighter">{globalStats.totalProgress}%</span>
+                     <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mt-0.5">معدل الإنجاز</span>
                   </div>
                </div>
             </div>
@@ -290,19 +306,19 @@ export default function ProgressPage() {
                <motion.div
                   key={idx}
                   variants={itemVariants}
-                  className="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-all group overflow-hidden relative"
+                  className="p-5 bg-card rounded-2xl border border-card-border shadow-card-shadow hover:shadow-md transition-all group overflow-hidden relative"
                >
                   <div className={cn("inline-flex p-2.5 rounded-xl mb-4 transition-all group-hover:scale-110", stat.bg)}>
                      <stat.icon className={cn("w-5 h-5", stat.color)} />
                   </div>
                   <div>
-                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{stat.label}</p>
+                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">{stat.label}</p>
                      <div className="flex items-baseline gap-1">
-                        <span className="text-2xl font-black text-slate-900 dark:text-white uppercase tabular-nums">{stat.value}</span>
+                        <span className="text-2xl font-black text-foreground uppercase tabular-nums">{stat.value}</span>
                      </div>
                      <div className="flex items-center gap-1 mt-2">
                         <div className="w-1 h-1 rounded-full bg-emerald-500 animate-pulse" />
-                        <p className="text-[10px] font-bold text-slate-500">{stat.sub}</p>
+                        <p className="text-[10px] font-bold text-muted-foreground">{stat.sub}</p>
                      </div>
                   </div>
                </motion.div>
@@ -314,7 +330,7 @@ export default function ProgressPage() {
                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                      <div className="w-1 h-6 bg-[var(--primary)] rounded-full" />
-                     <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">تفاصيل تقدم الدورات</h2>
+                     <h2 className="text-xl font-black text-foreground tracking-tight">تفاصيل تقدم الدورات</h2>
                   </div>
                   <Link href="/my-courses" className="text-[10px] font-black text-[var(--primary)] hover:underline flex items-center gap-1 group">
                      عرض كافة دوراتي <ArrowUpRight className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -326,7 +342,7 @@ export default function ProgressPage() {
                      <motion.div
                         key={idx}
                         variants={itemVariants}
-                        className="group p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm hover:border-[var(--primary)]/30 hover:shadow-lg transition-all duration-300"
+                        className="group p-5 bg-card rounded-2xl border border-card-border shadow-card-shadow hover:border-[var(--primary)]/30 hover:shadow-lg transition-all duration-300"
                      >
                         <div className="flex flex-col sm:flex-row items-center gap-6">
                            <div className="w-20 h-20 rounded-2xl overflow-hidden shadow-sm shrink-0 relative group-hover:rotate-1 transition-transform">
@@ -336,8 +352,7 @@ export default function ProgressPage() {
                            <div className="flex-1 space-y-3 w-full">
                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                  <div>
-                                    <span className="bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[8px] font-black px-2 py-0.5 rounded uppercase tracking-widest">{course.courses?.subject}</span>
-                                    <h3 className="text-lg font-black text-slate-900 dark:text-white mt-1 group-hover:text-[var(--primary)] transition-colors">{course.courses?.title}</h3>
+                                    <h3 className="text-lg font-black text-foreground mt-1 group-hover:text-[var(--primary)] transition-colors">{course.courses?.title}</h3>
                                  </div>
                                  <div className="text-left">
                                     <span className="text-2xl font-black text-[var(--primary)] tabular-nums">{course.percent}%</span>
@@ -353,7 +368,7 @@ export default function ProgressPage() {
                                        transition={prefersReducedMotion ? { duration: 0 } : { duration: 1.5, ease: "circOut" }}
                                     />
                                  </div>
-                                 <div className="flex items-center justify-between text-[10px] font-bold text-slate-400">
+                                 <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground">
                                     <div className="flex items-center gap-1.5">
                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                                        <span>أنجزت {course.completed} من {course.total} حصة</span>
@@ -381,9 +396,9 @@ export default function ProgressPage() {
             </div>
 
             <div className="lg:col-span-4 space-y-6">
-               <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 shadow-sm space-y-6">
+               <div className="bg-card rounded-3xl p-6 border border-card-border shadow-card-shadow space-y-6">
                   <div className="flex items-center justify-between">
-                     <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">النشاط الأسبوعي</h3>
+                     <h3 className="text-lg font-black text-foreground tracking-tight">النشاط الأسبوعي</h3>
                      <Activity className="w-5 h-5 text-[var(--primary)]" />
                   </div>
                   <div className="flex items-end justify-between h-36 gap-2 px-1">

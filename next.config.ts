@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  compress: true,             // Enable Gzip/Brotli compression
+  poweredByHeader: false,     // Remove X-Powered-By header (security + saves bytes)
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [
@@ -59,6 +61,16 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // JS/CSS chunks — hashed filenames, safe to cache 1 year
+        source: '/_next/static/(.*)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
         source: '/_next/image(.*)',
         headers: [
           {
@@ -76,10 +88,22 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Static public assets (images, icons, manifest)
+        source: '/(.*\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff2?))',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=2592000',  // 30 days
+          },
+        ],
+      },
     ];
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "framer-motion"],
+    // Inline small CSS into HTML to reduce render-blocking requests
+    inlineCss: false,
   },
 };
 

@@ -164,7 +164,7 @@ export default function WalletPage() {
              </div>
              <h1 className="text-4xl font-black text-slate-900 dark:text-white uppercase tracking-tight">المحفظة الإلكترونيه</h1>
           </div>
-          <p className="text-slate-500 dark:text-slate-400 font-bold pr-16 text-right">إدارة رصيدك، شحن الحساب، ومتابعة مدفوعاتك بكل سهولة وأمان. إدفع دون الانتظار للقبول</p>
+          <p className="text-slate-700 dark:text-slate-300 font-bold text-right">إدارة رصيدك، شحن الحساب، ومتابعة مدفوعاتك بكل سهولة وأمان. إدفع دون الانتظار للقبول</p>
         </div>
         <Button onClick={() => setIsRecharging(true)} className="h-16 px-10 rounded-[1.8rem] bg-[var(--primary)] hover:opacity-90 text-[var(--primary-foreground)] font-black shadow-2xl shadow-[var(--primary)]/10 gap-3 text-lg transition-all active:scale-95 group">
            <Plus className="w-6 h-6 group-hover:rotate-90 transition-transform" /> شحن الرصيد الآن
@@ -174,29 +174,29 @@ export default function WalletPage() {
       <div className="grid lg:grid-cols-12 gap-8">
          {/* Balance Card Section */}
          <div className="lg:col-span-4 space-y-8">
-            <div className="bg-slate-900 dark:bg-[var(--primary)] rounded-[3rem] p-10 text-[var(--primary-foreground)] shadow-2xl shadow-[var(--primary)]/20 relative overflow-hidden group">
-               <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-[60px] rounded-full group-hover:scale-150 transition-transform duration-1000" />
-               <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 blur-[50px] rounded-full" />
+            <div className="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-[var(--primary-dark)] dark:to-[var(--primary)] rounded-[3rem] p-10 text-white shadow-2xl shadow-[var(--primary)]/20 relative overflow-hidden group border border-slate-700/50">
+               <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 blur-[60px] rounded-full group-hover:scale-150 transition-transform duration-1000" />
+               <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/20 blur-[50px] rounded-full" />
                
                <div className="relative z-10 space-y-10">
                   <div className="flex items-center justify-between">
-                     <span className="text-[10px] font-black uppercase tracking-[0.3em] opacity-60">الرصيد المتاح</span>
-                     <Smartphone className="w-5 h-5 opacity-20" />
+                     <span className="text-[11px] font-black uppercase tracking-[0.3em] opacity-90 text-white">الرصيد المتاح</span>
+                     <Smartphone className="w-6 h-6 opacity-50 text-white" />
                   </div>
                   <div className="space-y-2">
                      <div className="flex items-baseline gap-2">
-                        <h2 className="text-6xl font-black tracking-tight tabular-nums">{balance.toLocaleString()}</h2>
-                        <span className="text-lg font-black opacity-60 uppercase tracking-widest">EGP</span>
+                        <h2 className="text-6xl font-black tracking-tight tabular-nums text-white">{balance.toLocaleString()}</h2>
+                        <span className="text-lg font-black opacity-90 uppercase tracking-widest text-white">EGP</span>
                      </div>
-                     <p className="opacity-40 text-xs font-bold font-cairo">رصيدك المتاح حالياً للاشتراك في الكورس</p>
+                     <p className="opacity-90 text-sm font-bold font-cairo text-slate-200">رصيدك المتاح حالياً للاشتراك في الكورس</p>
                   </div>
-                  <div className="pt-6 border-t border-white/5 flex items-center justify-between">
+                  <div className="pt-6 border-t border-white/20 flex items-center justify-between">
                      <div className="flex -space-x-4">
                         {[1, 2, 3].map(i => (
-                           <div key={i} className="w-8 h-8 rounded-full bg-white/10 border-2 border-slate-900" />
+                           <div key={i} className="w-8 h-8 rounded-full bg-white/20 border-2 border-slate-800" />
                         ))}
                      </div>
-                     <span className="text-[10px] font-black uppercase opacity-60">Verified System ✅</span>
+                     <span className="text-[11px] font-black uppercase opacity-100 text-white">Verified System ✅</span>
                   </div>
                </div>
             </div>
@@ -213,7 +213,7 @@ export default function WalletPage() {
                         <div className="w-8 h-8 bg-[var(--primary-soft)] rounded-lg flex items-center justify-center shrink-0 text-[var(--primary)] font-black text-[10px]">{i+1}</div>
                         <div className="text-right">
                            <h4 className="font-black text-sm text-slate-900 dark:text-white leading-tight">{f.t}</h4>
-                           <p className="text-[11px] font-bold text-slate-400 mt-1 leading-relaxed">{f.d}</p>
+                           <p className="text-xs font-bold text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{f.d}</p>
                         </div>
                      </div>
                   ))}
@@ -234,7 +234,7 @@ export default function WalletPage() {
             <div className="bg-white dark:bg-slate-900 rounded-[3rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
                <div className="overflow-x-auto no-scrollbar">
                   <table className="w-full text-right">
-                     <thead className="bg-slate-50/50 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800">
+                     <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
                         <tr>
                            <th className="px-8 py-5 font-black uppercase tracking-widest text-[10px]">العملية</th>
                            <th className="px-6 py-5 font-black uppercase tracking-widest text-[10px]">المبلغ</th>
@@ -262,15 +262,15 @@ export default function WalletPage() {
                                  </div>
                               </td>
                               <td className="px-6 py-6 text-right">
-                                 <div className="text-[11px] font-bold text-slate-400 tabular-nums uppercase">
+                                 <div className="text-xs font-bold text-slate-700 dark:text-slate-300 tabular-nums uppercase">
                                     {new Date(tr.created_at).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', year: 'numeric' })}
                                  </div>
                               </td>
                               <td className="px-8 py-6 text-right">
-                                 <div className={cn("inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border", 
-                                    tr.status === 'paid' ? "bg-[var(--primary-soft)] text-[var(--primary)] border-[var(--primary-glow)]" : 
-                                    tr.status === 'pending' ? "bg-amber-50 text-amber-600 border-amber-100 animate-pulse" : 
-                                    "bg-rose-50 text-rose-600 border-rose-100"
+                                 <div className={cn("inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border", 
+                                    tr.status === 'paid' ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800" : 
+                                    tr.status === 'pending' ? "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800 animate-pulse" : 
+                                    "bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800"
                                  )}>
                                     {tr.status === 'paid' ? 'مكتملة' : tr.status === 'pending' ? 'جاري المراجعة' : 'مرفوضة'}
                                  </div>
@@ -305,7 +305,7 @@ export default function WalletPage() {
                   <div className="w-full md:w-[40%] bg-slate-50 dark:bg-slate-950 border-r border-slate-100 dark:border-slate-800 p-10 space-y-8">
                      <div className="space-y-2">
                         <h4 className="text-xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">خطوات الشحن ⚡</h4>
-                        <p className="text-xs font-bold text-slate-400 leading-relaxed">يرجى اتباع الخطوات بدقة لضمان شحن رصيدك في أسرع وقت.</p>
+                        <p className="text-sm font-bold text-slate-600 dark:text-slate-300 leading-relaxed">يرجى اتباع الخطوات بدقة لضمان شحن رصيدك في أسرع وقت.</p>
                      </div>
                      
                      <div className="space-y-4 pt-4">
@@ -322,9 +322,9 @@ export default function WalletPage() {
                         ))}
                      </div>
 
-                     <div className="bg-[var(--primary)] text-[var(--primary-foreground)] p-5 rounded-2xl shadow-xl space-y-1 relative overflow-hidden">
+                     <div className="bg-[var(--primary)] text-white p-5 rounded-2xl shadow-xl space-y-1 relative overflow-hidden border border-[var(--primary-dark)]">
                         <div className="absolute inset-0 bg-black/10 pointer-events-none" />
-                        <p className="text-[10px] font-black opacity-60 uppercase tracking-widest relative z-10">رقم التحويل</p>
+                        <p className="text-xs font-black opacity-90 uppercase tracking-widest relative z-10">رقم التحويل</p>
                         <div className="flex items-center justify-between relative z-10">
                            <span className="text-xl font-black tracking-widest tabular-nums leading-none">{walletNumber}</span>
                            <button onClick={() => { navigator.clipboard.writeText(walletNumber); toast.success('تم النسخ'); }} className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-lg flex items-center justify-center transition-all"><Copy className="w-4 h-4" /></button>
@@ -346,7 +346,7 @@ export default function WalletPage() {
                         {rechargeStep === 1 ? (
                            <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8">
                               <div className="space-y-3 text-right">
-                                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 leading-none">حدد مبلغ الشحن (ج.م)</label>
+                                 <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest mr-2 leading-none">حدد مبلغ الشحن (ج.م)</label>
                                  <div className="relative group">
                                     <span className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-300 font-black text-xl group-focus-within:text-[var(--primary)] transition-colors">EGP</span>
                                     <Input 
@@ -360,7 +360,7 @@ export default function WalletPage() {
                               </div>
                               <div className="grid grid-cols-3 gap-3">
                                  {[100, 250, 500].map(amt => (
-                                    <button key={amt} onClick={() => setRechargeAmount(amt.toString())} className={cn("h-12 rounded-xl font-black text-sm border-2 transition-all", rechargeAmount === amt.toString() ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] shadow-lg shadow-[var(--primary)]/20" : "bg-white dark:bg-slate-800 text-slate-400 border-slate-100 hover:border-[var(--primary-glow)]")}>
+                                    <button key={amt} onClick={() => setRechargeAmount(amt.toString())} className={cn("h-12 rounded-xl font-black text-sm border-2 transition-all", rechargeAmount === amt.toString() ? "bg-[var(--primary)] text-white border-[var(--primary)] shadow-lg shadow-[var(--primary)]/20" : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[var(--primary-glow)]")}>
                                        {amt} ج.م
                                     </button>
                                  ))}
@@ -370,19 +370,19 @@ export default function WalletPage() {
                         ) : (
                            <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6 text-right">
                               <div className="space-y-2">
-                                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 leading-none text-right block">الاسم المسجل في المحفظة</label>
-                                 <Input value={form.senderName} onChange={e => setForm({...form, senderName: e.target.value})} className="h-12 rounded-xl bg-slate-50 dark:bg-slate-950 border-none font-bold text-right" placeholder="الاسم ثلاثي" />
+                                 <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest mr-2 leading-none text-right block">الاسم المسجل في المحفظة</label>
+                                 <Input value={form.senderName} onChange={e => setForm({...form, senderName: e.target.value})} className="h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border-none font-bold text-right text-slate-900 dark:text-white placeholder:text-slate-400" placeholder="الاسم ثلاثي" />
                               </div>
                               <div className="space-y-2">
-                                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 leading-none text-right block">الرقم المحول منه</label>
-                                 <Input value={form.senderPhone} onChange={e => setForm({...form, senderPhone: e.target.value})} className="h-12 rounded-xl bg-slate-50 dark:bg-slate-950 border-none font-bold tracking-widest text-right" placeholder="01XXX..." dir="ltr" />
+                                 <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest mr-2 leading-none text-right block">الرقم المحول منه</label>
+                                 <Input value={form.senderPhone} onChange={e => setForm({...form, senderPhone: e.target.value})} className="h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border-none font-bold tracking-widest text-right text-slate-900 dark:text-white placeholder:text-slate-400" placeholder="01XXX..." dir="ltr" />
                               </div>
                               <div className="space-y-2">
-                                 <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 leading-none text-right block">صورة إيصال التحويل</label>
-                                 <div className="relative border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-2xl p-8 hover:bg-slate-50/50 dark:hover:bg-slate-800/20 hover:border-[var(--primary)] transition-all text-center group cursor-pointer">
+                                 <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest mr-2 leading-none text-right block">صورة إيصال التحويل</label>
+                                 <div className="relative border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 hover:border-[var(--primary)] transition-all text-center group cursor-pointer bg-slate-50 dark:bg-slate-900">
                                     <input type="file" className="absolute inset-0 opacity-0 cursor-pointer z-10" onChange={e => setForm({...form, screenshot: e.target.files?.[0] || null})} />
-                                    <ImageIcon className="w-8 h-8 text-slate-200 mx-auto mb-2 group-hover:scale-110 transition-transform" />
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">{form.screenshot ? form.screenshot.name : "انقر لرفع الإيصال"}</p>
+                                    <ImageIcon className="w-8 h-8 text-slate-400 dark:text-slate-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
+                                    <p className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest leading-none">{form.screenshot ? form.screenshot.name : "انقر لرفع الإيصال"}</p>
                                  </div>
                               </div>
                               <div className="flex gap-3 pt-4">

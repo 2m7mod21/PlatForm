@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { 
   Plus, 
   Search, 
@@ -325,7 +326,7 @@ export default function CourseManagementPage() {
                  {/* Image Preview */}
                  <div className="relative w-full md:w-[200px] aspect-[4/3] md:aspect-[16/10] shrink-0 bg-slate-100 dark:bg-slate-800 overflow-hidden rounded-2xl">
                     {course.thumbnail_url ? (
-                       <img src={course.thumbnail_url} alt={course.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                       <Image src={course.thumbnail_url} alt={course.title} width={300} height={200} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-slate-300"><ImageIcon className="w-10 h-10" /></div>
                     )}

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import Image from "next/image";
 import {
   Clock,
   ChevronLeft,
@@ -412,7 +413,13 @@ export function ExamPlayer({
 
               {currentQ.image_url && (
                 <div className="rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
-                  <img src={currentQ.image_url} alt="مرفق السؤال" className="w-full max-h-96 object-contain" />
+                  <Image
+                    src={currentQ.image_url}
+                    alt="مرفق السؤال"
+                    width={800}
+                    height={400}
+                    className="w-full max-h-96 object-contain"
+                  />
                 </div>
               )}
 

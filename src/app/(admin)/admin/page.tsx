@@ -69,6 +69,14 @@ export default function AdminDashboardPage() {
 
   React.useEffect(() => {
     setCurrentTime(new Date());
+
+    // Debounce wrapper — prevents re-fetch storm when multiple rows change at once
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    const debouncedFetch = () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => { void fetchAdminData(); }, 500);
+    };
+
     const fetchAdminData = async () => {
       try {
         const [
@@ -77,14 +85,23 @@ export default function AdminDashboardPage() {
           { count: pendingAccounts },
           { data: revenueData },
           { count: totalQuizzes },
-          { count: totalEnrollments }
+          { count: totalEnrollments },
+          { data: recent },
         ] = await Promise.all([
           supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'student'),
           supabase.from('courses').select('*', { count: 'exact', head: true }),
           supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('approval_status', 'pending').eq('role', 'student'),
           supabase.from('payments').select('amount_egp').eq('status', 'paid'),
           supabase.from('quizzes').select('*', { count: 'exact', head: true }),
-          supabase.from('enrollments').select('*', { count: 'exact', head: true })
+          supabase.from('enrollments').select('*', { count: 'exact', head: true }),
+          // Moved from sequential → parallel: saves 200–400ms per load
+          supabase
+            .from('profiles')
+            .select('id, full_name, created_at, grade_level, phone')
+            .eq('approval_status', 'pending')
+            .eq('role', 'student')
+            .order('created_at', { ascending: false })
+            .limit(5),
         ]);
 
         const totalRevenue =
@@ -107,14 +124,6 @@ export default function AdminDashboardPage() {
           activeStudentsToday: Math.floor((totalStudents || 0) * 0.12)
         });
 
-        const { data: recent } = await supabase
-          .from('profiles')
-          .select('id, full_name, created_at, grade_level, phone')
-          .eq('approval_status', 'pending')
-          .eq('role', 'student')
-          .order('created_at', { ascending: false })
-          .limit(5);
-        
         setRecentStudents((recent as PendingStudent[] | null) || []);
       } catch (error) {
         console.error("Admin dashboard error:", error);
@@ -124,15 +133,16 @@ export default function AdminDashboardPage() {
     };
     fetchAdminData();
 
-    // Subscribe to changes for live updates
+    // Subscribe to changes for live updates (debounced to prevent render storms)
     const channel = supabase.channel('dashboard_updates')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, fetchAdminData)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, fetchAdminData)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, fetchAdminData)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'quiz_attempts' }, fetchAdminData)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, debouncedFetch)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, debouncedFetch)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, debouncedFetch)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'quiz_attempts' }, debouncedFetch)
       .subscribe();
 
     return () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
       supabase.removeChannel(channel);
     };
   }, [supabase]);

@@ -83,7 +83,7 @@ export function ForumComposer({
   };
 
   return (
-    <div className="overflow-hidden rounded-[1.6rem] border border-slate-200/60 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="overflow-hidden rounded-[1.6rem] border border-card-border bg-card shadow-card-shadow">
       <div className="space-y-3 p-4">
         <div className="flex items-start gap-3">
           <textarea
@@ -91,10 +91,10 @@ export function ForumComposer({
             onChange={(event) => setContent(event.target.value)}
             rows={3}
             placeholder="اكتب سؤالك هنا..."
-            className="min-h-[110px] flex-1 resize-none rounded-[1.2rem] border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium leading-7 text-slate-900 placeholder:text-slate-400 focus:outline-none dark:border-slate-700 dark:bg-slate-800/70 dark:text-white"
+            className="min-h-[110px] flex-1 resize-none rounded-[1.2rem] border border-card-border bg-background px-4 py-3 text-sm font-medium leading-7 text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
 
-          <div className="w-[112px] shrink-0 space-y-2 rounded-[1rem] border border-slate-200 bg-slate-50/70 p-2 dark:border-slate-800 dark:bg-slate-800/30">
+          <div className="w-[112px] shrink-0 space-y-2 rounded-[1rem] border border-card-border bg-background p-2">
             <div className="flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-slate-500">
               <ImageIcon className="h-3.5 w-3.5 text-emerald-500" />
               صورة

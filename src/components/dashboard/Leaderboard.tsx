@@ -62,15 +62,15 @@ export function Leaderboard({ students, nextUpdateAt }: LeaderboardProps) {
   if (!students || students.length === 0) return null;
 
   return (
-    <div className="w-full bg-white dark:bg-slate-900/60 backdrop-blur-md rounded-[2rem] border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xl shadow-slate-200/50 dark:shadow-none">
-      <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/30">
+    <div className="w-full bg-card rounded-[2rem] border border-card-border overflow-hidden shadow-card-shadow">
+      <div className="p-5 border-b border-card-border flex items-center justify-between bg-foreground/5 dark:bg-slate-800/30">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 bg-amber-500/10 rounded-xl flex items-center justify-center border border-amber-500/20 shadow-inner">
             <Trophy className="w-4.5 h-4.5 text-amber-500" />
           </div>
           <div>
-            <h3 className="text-sm font-black text-slate-900 dark:text-white leading-tight">لوحة المتفوقين</h3>
-            <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">أفضل 5 طلاب</p>
+            <h3 className="text-sm font-black text-[var(--foreground)] leading-tight">لوحة المتفوقين</h3>
+            <p className="text-[9px] font-bold text-[var(--foreground)]/40 uppercase tracking-widest mt-0.5">أفضل 5 طلاب</p>
           </div>
         </div>
         
@@ -93,10 +93,10 @@ export function Leaderboard({ students, nextUpdateAt }: LeaderboardProps) {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: index * 0.05 }}
             className={cn(
-              "flex items-center gap-3 p-2.5 rounded-2xl transition-all relative group",
+              "group relative flex items-center gap-3 p-3.5 rounded-2xl transition-all duration-300",
               student.rank === 1 
-                ? "bg-amber-500/5 border border-amber-500/10" 
-                : "hover:bg-slate-50 dark:hover:bg-slate-800/40 border border-transparent"
+                ? "bg-amber-500/5 border border-amber-500/10 shadow-sm" 
+                : "bg-card border border-card-border hover:shadow-md"
             )}
           >
             <div className="relative shrink-0">
@@ -105,18 +105,18 @@ export function Leaderboard({ students, nextUpdateAt }: LeaderboardProps) {
                 student.rank === 1 ? "border-amber-400 ring-2 ring-amber-500/10" :
                 student.rank === 2 ? "border-slate-300" :
                 student.rank === 3 ? "border-orange-300" :
-                "border-slate-100 dark:border-slate-800"
+                "border-card-border"
               )}>
                 {student.avatar ? (
                   <Image src={student.avatar} alt={student.name} fill className="object-cover" />
                 ) : (
-                  <div className="w-full h-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 font-black text-sm">
+                  <div className="w-full h-full bg-muted flex items-center justify-center text-muted-foreground font-black text-sm">
                     {student.name[0]}
                   </div>
                 )}
               </div>
               {student.rank === 1 && (
-                <div className="absolute -top-1 -right-1 w-5.5 h-5.5 bg-amber-400 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-white dark:border-slate-900">
+                <div className="absolute -top-1 -right-1 w-5.5 h-5.5 bg-amber-400 rounded-full flex items-center justify-center shadow-lg text-white border-2 border-background">
                   <Crown className="w-3 h-3" />
                 </div>
               )}
@@ -125,14 +125,14 @@ export function Leaderboard({ students, nextUpdateAt }: LeaderboardProps) {
             <div className="flex-1 min-w-0">
               <p className={cn(
                 "font-black text-[13px] line-clamp-1 leading-tight",
-                student.rank === 1 ? "text-amber-600 dark:text-amber-400" : "text-slate-900 dark:text-white"
+                student.rank === 1 ? "text-amber-600 dark:text-amber-400" : "text-[var(--foreground)]"
               )}>
                 {student.name}
               </p>
               <div className="flex items-center gap-1.5 mt-1">
-                <div className="flex items-center gap-0.5 px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded-md">
+                <div className="flex items-center gap-0.5 px-1.5 py-0.5 bg-muted rounded-md">
                    <Star className={cn("w-2.5 h-2.5", student.rank === 1 ? "text-amber-400 fill-amber-400" : "text-indigo-400")} />
-                   <span className="text-[10px] font-black text-slate-600 dark:text-slate-400 tabular-nums">%{student.points}</span>
+                   <span className="text-[10px] font-black text-muted-foreground tabular-nums">%{student.points}</span>
                 </div>
               </div>
             </div>
@@ -140,8 +140,7 @@ export function Leaderboard({ students, nextUpdateAt }: LeaderboardProps) {
             <div className={cn(
               "w-7 h-7 rounded-xl flex items-center justify-center text-[10px] font-black shadow-sm",
               student.rank === 1 ? "bg-amber-400 text-white" :
-              student.rank === 2 ? "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400" :
-              "bg-slate-100 dark:bg-slate-800/50 text-slate-400"
+              "bg-muted text-muted-foreground"
             )}>
               #{student.rank}
             </div>
@@ -149,9 +148,9 @@ export function Leaderboard({ students, nextUpdateAt }: LeaderboardProps) {
         ))}
       </div>
       
-      <div className="px-5 py-2.5 bg-slate-50 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-2">
+      <div className="px-5 py-2.5 bg-card-foreground/5 border-t border-card-border flex items-center justify-center gap-2">
         <Sparkles className="w-3 h-3 text-amber-500/50" />
-        <p className="text-[8px] font-bold text-slate-400 text-center leading-tight uppercase tracking-widest">
+        <p className="text-[8px] font-bold text-muted-foreground text-center leading-tight uppercase tracking-widest">
            تحديث يومي بناءً على نشاط آخر 7 أيام
         </p>
       </div>

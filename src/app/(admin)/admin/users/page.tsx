@@ -12,6 +12,8 @@ import {
   Mail, 
   Calendar, 
   User as UserIcon,
+  FileText,
+  Image as ImageIcon,
   ShieldAlert,
   ShieldCheck,
   AlertCircle,
@@ -29,9 +31,9 @@ import {
   Users as UsersIcon,
   Smartphone,
   Monitor,
-  ExternalLink,
-  FileText
+  ExternalLink
 } from "lucide-react";
+import Image from "next/image";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -125,16 +127,27 @@ export default function UsersManagementPage() {
   const [removingEnrollmentId, setRemovingEnrollmentId] = React.useState<string | null>(null);
   const [removingDeviceId, setRemovingDeviceId] = React.useState<string | null>(null);
 
+  const [page, setPage] = React.useState(0);
+  const pageSize = 20;
+
   const fetchUsers = React.useCallback(async () => {
-    let query = supabase.from('profiles').select('id, full_name, email, phone, parent_phone, grade_level, approval_status, created_at, wallet_balance, id_document_url, avatar_url, governorate, city').order('created_at', { ascending: false });
+    let query = supabase
+      .from('profiles')
+      .select('id, full_name, email, phone, parent_phone, grade_level, approval_status, created_at, wallet_balance, id_document_url, avatar_url, governorate, city')
+      .order('created_at', { ascending: false })
+      .range(page * pageSize, (page + 1) * pageSize - 1);
     
     if (statusFilter !== "all") {
       query = query.eq('approval_status', statusFilter);
     }
     
     const { data } = await query;
-    setUsers((data as UserProfileRow[] | null) || []);
-  }, [supabase, statusFilter]);
+    if (page === 0) {
+      setUsers((data as UserProfileRow[] | null) || []);
+    } else {
+      setUsers(prev => [...prev, ...((data as UserProfileRow[] | null) || [])]);
+    }
+  }, [supabase, statusFilter, page]);
 
   const fetchCourses = React.useCallback(async () => {
     const { data, error } = await supabase
@@ -180,6 +193,10 @@ export default function UsersManagementPage() {
     }
     setDevicesLoading(false);
   }, [supabase]);
+
+  React.useEffect(() => {
+    setPage(0);
+  }, [statusFilter]);
 
   React.useEffect(() => {
     fetchUsers();
@@ -409,7 +426,7 @@ export default function UsersManagementPage() {
                               <div className="relative">
                                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 flex items-center justify-center font-black text-slate-500 shadow-inner group-hover:scale-110 transition-transform duration-300 overflow-hidden">
                                     {user.avatar_url ? (
-                                      <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
+                                      <Image src={user.avatar_url} alt={user.full_name} width={48} height={48} className="w-full h-full object-cover" />
                                     ) : (
                                       user.full_name?.[0] || <UserIcon className="w-5 h-5" />
                                     )}
@@ -514,6 +531,17 @@ export default function UsersManagementPage() {
                 </motion.tbody>
              </table>
           </div>
+          {users.length >= pageSize && (
+             <div className="p-8 flex justify-center border-t border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/30">
+               <Button 
+                 variant="outline" 
+                 onClick={() => setPage(p => p + 1)}
+                 className="rounded-2xl px-12 h-14 font-black shadow-lg hover:bg-[var(--primary)] hover:text-white transition-all"
+               >
+                 عرض المزيد من الطلاب
+               </Button>
+             </div>
+           )}
        </div>
 
        {/* Identity & Courses Review Dialog */}
@@ -678,12 +706,14 @@ export default function UsersManagementPage() {
                                        </div>
                                      ) : (
                                        /* eslint-disable-next-line @next/next/no-img-element */
-                                       <img 
+                                       <Image 
                                          src={selectedUser.id_document_url} 
                                          alt="وثيقة الهوية" 
+                                         width={800}
+                                         height={600}
                                          className="max-w-full max-h-full object-contain group-hover:scale-110 transition-transform duration-500" 
                                          onError={(e) => {
-                                           (e.target as HTMLImageElement).src = 'https://via.placeholder.com/400x300?text=Error+Loading+Image';
+                                           // Fallback for next/image if needed, or handle via state
                                          }}
                                        />
                                      )
@@ -730,7 +760,7 @@ export default function UsersManagementPage() {
                                            <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0 border border-slate-50 dark:border-slate-800">
                                               {enr.courses?.thumbnail_url ? (
                                                  /* eslint-disable-next-line @next/next/no-img-element */
-                                                 <img src={enr.courses.thumbnail_url} alt="Course" className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
+                                                 <Image src={enr.courses.thumbnail_url} alt="Course" width={64} height={64} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
                                               ) : (
                                                  <div className="w-full h-full flex items-center justify-center text-slate-300"><BookOpen className="w-6 h-6" /></div>
                                               )}

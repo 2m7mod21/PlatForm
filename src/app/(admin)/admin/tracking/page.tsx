@@ -3,6 +3,7 @@
 import * as React from "react";
 import { createClient } from "@/lib/supabase/client";
 import { motion } from "framer-motion";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import {
   Users,
@@ -165,7 +166,10 @@ export default function AdminTrackingPage() {
   const fetchData = React.useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.from("admin_student_stats" as never).select("*");
+      const { data, error } = await supabase
+        .from("admin_student_stats" as never)
+        .select("student_id, name, phone, parent_phone, grade_level, approval_status, registered_at, total_minutes, completed_lessons, total_quizzes, avg_quiz_score, best_quiz_score, last_active, last_login_at, avatar_url")
+        .limit(100);
 
       if (error) {
         const { data: profiles } = await supabase
@@ -484,9 +488,9 @@ export default function AdminTrackingPage() {
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--primary)] to-blue-500 flex items-center justify-center text-white font-black text-sm flex-shrink-0 overflow-hidden">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--primary)] to-blue-500 flex items-center justify-center text-white font-black text-sm flex-shrink-0 overflow-hidden relative">
                           {student.avatar_url ? (
-                            <img src={student.avatar_url} alt={student.name} className="w-full h-full object-cover" />
+                            <Image src={student.avatar_url} alt={student.name} fill className="object-cover" />
                           ) : (
                             (student.name || "?")[0]
                           )}
@@ -601,9 +605,9 @@ export default function AdminTrackingPage() {
           >
             <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-blue-600 flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-[var(--primary-glow)]/20 overflow-hidden">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-blue-600 flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-[var(--primary-glow)]/20 overflow-hidden relative">
                   {selectedStudent.avatar_url ? (
-                    <img src={selectedStudent.avatar_url} alt={selectedStudent.name} className="w-full h-full object-cover" />
+                    <Image src={selectedStudent.avatar_url} alt={selectedStudent.name} fill className="object-cover" />
                   ) : (
                     (selectedStudent.name || "?")[0]
                   )}

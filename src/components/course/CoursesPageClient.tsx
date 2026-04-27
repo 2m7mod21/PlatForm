@@ -119,7 +119,8 @@ export default function CoursesPageClient({
   );
 
   useEffect(() => {
-    const cached = readClientCache<CoursesCachePayload>(cacheKey, COURSES_CACHE_TTL_MS);
+    // 1. Aggressive Cache Load (Instant UI)
+    const cached = readClientCache<CoursesCachePayload>(cacheKey, 1000 * 60 * 60 * 24); // 24h TTL for instant display
     if (cached.data) {
       applyPayload(cached.data);
       setLoading(false);
@@ -128,6 +129,8 @@ export default function CoursesPageClient({
       writeClientCache(cacheKey, initialData);
       setLoading(false);
     }
+    
+    // 2. Background Refresh
     void fetchData(!cached.data && !initialData);
   }, [applyPayload, cacheKey, fetchData, initialData]);
 
@@ -167,7 +170,7 @@ export default function CoursesPageClient({
       </div>
 
       <div className="w-full px-6 md:px-12 -mt-14 relative z-40">
-        <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/50 dark:border-slate-800 p-5 rounded-[2.5rem] shadow-[0_30px_100px_rgba(0,0,0,0.15)]">
+        <div className="bg-card border border-card-border p-5 rounded-[2.5rem] shadow-card-shadow">
           <div className="grid md:grid-cols-3 gap-4 items-center">
             <div className="md:col-span-2 relative group">
               <Search className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-300 group-focus-within:text-[var(--primary)] transition-colors" />
@@ -175,7 +178,7 @@ export default function CoursesPageClient({
                 placeholder="ابحث عن اسم كورس أو محاضرة..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className="h-14 bg-slate-50 dark:bg-slate-950 border-none pr-14 pl-6 rounded-2xl font-black text-slate-900 dark:text-white focus:ring-4 focus:ring-[var(--primary)]/5 transition-all text-sm shadow-inner"
+                className="h-14 bg-foreground/5 dark:bg-slate-950 border-none pr-14 pl-6 rounded-2xl font-black text-foreground focus:ring-4 focus:ring-[var(--primary)]/5 transition-all text-sm shadow-inner"
               />
             </div>
             <div className="md:col-span-1 relative">
@@ -184,7 +187,7 @@ export default function CoursesPageClient({
                 value={requiredGrade || selectedGrade}
                 onChange={(event) => setSelectedGrade(event.target.value)}
                 disabled={Boolean(requiredGrade)}
-                className="w-full h-14 bg-slate-50 dark:bg-slate-950 border-none pr-14 pl-6 rounded-2xl font-black text-slate-900 dark:text-white focus:ring-4 focus:ring-[var(--primary)]/5 transition-all text-sm appearance-none cursor-pointer"
+                className="w-full h-14 bg-foreground/5 dark:bg-slate-950 border-none pr-14 pl-6 rounded-2xl font-black text-foreground focus:ring-4 focus:ring-[var(--primary)]/5 transition-all text-sm appearance-none cursor-pointer"
               >
                 {GRADES.map((grade) => (
                   <option key={grade} value={grade}>{grade}</option>
@@ -224,15 +227,14 @@ export default function CoursesPageClient({
                     />
                   </div>
 
-                  <div className="mx-3 -mt-12 mb-4 p-5 flex flex-col flex-1 text-right bg-white dark:bg-slate-900 rounded-[1.8rem] shadow-[0_20px_50px_rgba(0,0,0,0.12)] border border-slate-100 dark:border-slate-800 relative z-20 transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-[0_20px_60px_rgba(99,102,241,0.15)] group-hover:border-indigo-500/20">
-                    <h3 className="font-black text-[16px] text-slate-900 dark:text-white leading-tight mb-3 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                  <div className="mx-3 -mt-12 mb-4 p-5 flex flex-col flex-1 text-right bg-card rounded-[1.8rem] shadow-card-shadow border border-card-border relative z-20 transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-xl group-hover:border-[var(--primary)]/20">
+                    <h3 className="font-black text-[16px] text-foreground leading-tight mb-3 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                       {course.title}
                     </h3>
 
-                    <div className="w-full h-px bg-slate-100 dark:bg-slate-800 mb-4" />
 
                     <div className="flex-1 overflow-hidden">
-                      <div className="text-slate-500 dark:text-slate-400 font-bold text-[12px] leading-relaxed line-clamp-6">
+                      <div className="text-muted-foreground font-bold text-[12px] leading-relaxed line-clamp-6">
                         {course.description || "لا يوجد وصف متاح حالياً لهذا الكورس."}
                       </div>
                     </div>
@@ -252,7 +254,7 @@ export default function CoursesPageClient({
                       </div>
                     </div>
 
-                    <div className="flex items-end justify-between pt-4 border-t border-slate-50 dark:border-slate-800/50">
+                    <div className="flex items-end justify-between pt-4">
                       <div className="space-y-2 text-[9px] font-black text-slate-400">
                         <div className="flex items-center gap-2">
                           <Trophy size={12} className="text-slate-300" />

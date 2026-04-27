@@ -98,7 +98,7 @@ export function StudentSidebar() {
       )}
 
       <aside className={cn(
-        "fixed top-0 z-[110] h-screen bg-slate-950/80 backdrop-blur-xl border-l border-white/5 flex flex-col transition-all duration-500 shadow-2xl overflow-y-auto no-scrollbar group/sidebar",
+        "fixed top-0 z-[110] h-screen bg-[var(--card)] dark:bg-slate-950/80 backdrop-blur-xl border-l border-[var(--border)] flex flex-col transition-all duration-500 shadow-2xl overflow-y-auto no-scrollbar group/sidebar",
         isRTL ? "right-0" : "left-0",
         isPlatformSidebarCollapsed ? "w-20" : "w-[280px]",
         isOpen ? "translate-x-0" : (isRTL ? "translate-x-full lg:translate-x-0" : "-translate-x-full lg:translate-x-0")
@@ -106,16 +106,16 @@ export function StudentSidebar() {
         {/* Logo Section */}
         <div className={cn("p-8 pb-4 flex flex-col items-center overflow-hidden transition-all duration-500", isPlatformSidebarCollapsed && "p-4")}>
           <div className="flex flex-col items-center gap-2 group cursor-default">
-            <div className="relative text-white flex flex-col items-center select-none overflow-hidden transition-all duration-300">
+            <div className="relative text-[var(--foreground)] dark:text-white flex flex-col items-center select-none overflow-hidden transition-all duration-300">
               <span className={cn("text-[34px] font-black leading-tight drop-shadow-xl tracking-normal transition-all duration-500", isPlatformSidebarCollapsed && "text-[18px]")}>مستر</span>
               <span className={cn("text-[28px] font-black leading-none -mt-2 drop-shadow-lg transition-all duration-500", isPlatformSidebarCollapsed && "text-[14px] -mt-1")}>أحمد سامي</span>
             </div>
             {!isPlatformSidebarCollapsed && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center">
-                <div className="mt-2 h-[2px] w-20 bg-gradient-to-r from-transparent via-white/40 to-transparent rounded-full overflow-hidden">
-                  <motion.div initial={{ x: "-100%" }} animate={{ x: "100%" }} transition={{ duration: 3, repeat: Infinity, ease: "linear" }} className="w-full h-full bg-white/60" />
+                <div className="mt-2 h-[2px] w-20 bg-gradient-to-r from-transparent via-[var(--foreground)]/20 dark:via-white/40 to-transparent rounded-full overflow-hidden">
+                  <motion.div initial={{ x: "-100%" }} animate={{ x: "100%" }} transition={{ duration: 3, repeat: Infinity, ease: "linear" }} className="w-full h-full bg-[var(--primary)]" />
                 </div>
-                <div className="text-[9px] text-white/50 tracking-[0.25em] font-mono select-none uppercase mt-1">English Academy</div>
+                <div className="text-[9px] text-[var(--foreground)]/50 dark:text-white/50 tracking-[0.25em] font-mono select-none uppercase mt-1">English Academy</div>
               </motion.div>
             )}
           </div>
@@ -138,12 +138,12 @@ export function StudentSidebar() {
                   onClick={() => setIsOpen(false)}
                   className={cn(
                     "flex items-center gap-4 px-4 py-3 rounded-2xl text-[14px] font-black transition-all duration-300 group relative",
-                    isActive ? "text-white shadow-xl border border-white/10" : "text-white/60 hover:bg-white/5 hover:text-white border border-transparent",
+                    isActive ? "text-white shadow-xl border border-white/10" : "text-[var(--foreground)]/60 dark:text-white/60 hover:bg-[var(--foreground)]/5 dark:hover:bg-white/5 hover:text-[var(--foreground)] dark:hover:text-white border border-transparent",
                     isPlatformSidebarCollapsed && "justify-center px-0 px-2"
                   )}
                   style={isActive ? { backgroundColor: primaryColor, boxShadow: `0 8px 24px -8px rgba(${primaryRgb === 'var(--primary-rgb)' ? 'var(--primary-rgb)' : primaryRgb}, 0.4)` } : {}}
                 >
-                  <div className={cn("flex items-center justify-center transition-all duration-300 shrink-0", isActive ? "text-white scale-110" : "text-white/30 group-hover:text-white group-hover:scale-105")}>
+                  <div className={cn("flex items-center justify-center transition-all duration-300 shrink-0", isActive ? "text-white scale-110" : "text-[var(--foreground)]/30 dark:text-white/30 group-hover:text-[var(--foreground)] dark:group-hover:text-white group-hover:scale-105")}>
                     <item.icon size={20} strokeWidth={2.5} />
                   </div>
                   {!isPlatformSidebarCollapsed && (
@@ -167,7 +167,7 @@ export function StudentSidebar() {
         </div>
 
         {/* ── Bottom: User Card + Action Buttons ── */}
-        <div className={cn("p-3 bg-black/10 border-t border-white/5 transition-all duration-500", isPlatformSidebarCollapsed && "p-2")}>
+        <div className={cn("p-3 bg-black/5 dark:bg-black/10 border-t border-[var(--border)] transition-all duration-500", isPlatformSidebarCollapsed && "p-2")}>
           {profile && (
             <div>
               {/* ── Expanded sidebar: user card row ── */}
@@ -175,11 +175,11 @@ export function StudentSidebar() {
                 <>
                   {/* Card — click to toggle actions */}
                   <div
-                    className="flex items-center gap-2 p-2.5 rounded-2xl bg-white/5 border border-white/5 cursor-pointer transition-all hover:bg-white/10 select-none"
+                    className="flex items-center gap-2 p-2.5 rounded-2xl bg-[var(--foreground)]/5 dark:bg-white/5 border border-[var(--border)] cursor-pointer transition-all hover:bg-[var(--foreground)]/10 dark:hover:bg-white/10 select-none"
                     onClick={() => setShowUserActions(v => !v)}
                   >
                     {/* Avatar */}
-                    <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white font-black border border-white/10 shrink-0 shadow-inner overflow-hidden">
+                    <div className="w-9 h-9 rounded-xl bg-[var(--foreground)]/10 dark:bg-white/10 flex items-center justify-center text-[var(--foreground)] dark:text-white font-black border border-[var(--border)] shrink-0 shadow-inner overflow-hidden">
                       {profile.avatar_url ? (
                         <Image
                           src={profile.avatar_url}
@@ -194,11 +194,11 @@ export function StudentSidebar() {
                     </div>
                     {/* Name + grade */}
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-black text-white truncate leading-none">{profile.full_name}</p>
-                      <p className="text-[10px] text-white/40 uppercase tracking-widest leading-none mt-1">{profile.grade_level}</p>
+                      <p className="text-xs font-black text-[var(--foreground)] dark:text-white truncate leading-none">{profile.full_name}</p>
+                      <p className="text-[10px] text-[var(--foreground)]/40 dark:text-white/40 uppercase tracking-widest leading-none mt-1">{profile.grade_level}</p>
                     </div>
                     {/* Dot indicator */}
-                    <div className={cn("w-2 h-2 rounded-full transition-all duration-300 shrink-0", showUserActions ? "bg-blue-400 animate-pulse" : "bg-white/15")} />
+                    <div className={cn("w-2 h-2 rounded-full transition-all duration-300 shrink-0", showUserActions ? "bg-blue-400 animate-pulse" : "bg-[var(--foreground)]/15 dark:bg-white/15")} />
                   </div>
 
                   {/* Action buttons — slide down on toggle */}
@@ -223,7 +223,7 @@ export function StudentSidebar() {
                           {/* Logout */}
                           <button
                             onClick={(e) => { e.stopPropagation(); handleLogout(); }}
-                            className="flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-white/50 hover:text-rose-400 hover:bg-rose-500/15 transition-all border border-white/5 hover:border-rose-500/20 text-[11px] font-black"
+                            className="flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-[var(--foreground)]/50 dark:text-white/50 hover:text-rose-400 dark:hover:text-rose-400 hover:bg-rose-500/15 transition-all border border-[var(--border)] hover:border-rose-500/20 text-[11px] font-black"
                             title={isRTL ? "تسجيل الخروج" : "Logout"}
                           >
                             <LogOut size={13} />
@@ -240,7 +240,7 @@ export function StudentSidebar() {
               {isPlatformSidebarCollapsed && (
                 <div className="flex flex-col items-center gap-2">
                   {/* Avatar */}
-                  <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white font-black border border-white/10 shadow-inner overflow-hidden">
+                  <div className="w-9 h-9 rounded-xl bg-[var(--foreground)]/10 dark:bg-white/10 flex items-center justify-center text-[var(--foreground)] dark:text-white font-black border border-[var(--border)] shadow-inner overflow-hidden">
                     {profile.avatar_url ? (
                       <Image
                         src={profile.avatar_url}
@@ -257,7 +257,7 @@ export function StudentSidebar() {
                   <LanguageToggle />
                   <button
                     onClick={handleLogout}
-                    className="w-9 h-9 flex items-center justify-center rounded-xl text-white/40 hover:text-rose-400 hover:bg-rose-500/15 transition-all"
+                    className="w-9 h-9 flex items-center justify-center rounded-xl text-[var(--foreground)]/40 dark:text-white/40 hover:text-rose-400 hover:bg-rose-500/15 transition-all"
                     title={isRTL ? "تسجيل الخروج" : "Logout"}
                   >
                     <LogOut size={16} />

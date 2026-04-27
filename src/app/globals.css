@@ -33,9 +33,9 @@
   --color-status-error: var(--status-error);
 }
 
-:root, .dark, [data-theme='dark'] {
-  --background: #07090F;
-  --foreground: #ffffff;
+:root {
+  --background: #ffffff;
+  --foreground: #020617;
   --radius: 1rem;
   
   --primary: #18AEDD;
@@ -43,6 +43,54 @@
   --primary-dark: #0E8DB3;
   --primary-light: #4DC6EB;
   --primary-muted: rgba(24, 174, 221, 0.1);
+  --primary-soft: rgba(24, 174, 221, 0.08);
+  --primary-glow: rgba(24, 174, 221, 0.15);
+  --primary-foreground: #ffffff;
+
+  --secondary: #6366F1;
+  --secondary-rgb: 99, 102, 241;
+  --secondary-dark: #4F46E5;
+  --secondary-light: #818CF8;
+
+  --brand-gradient: linear-gradient(135deg, #18AEDD 0%, #6366F1 100%);
+  
+  --banner-from: #f8fafc;
+  --banner-to: #ffffff;
+  
+  --nav-active-bg: rgba(24, 174, 221, 0.1);
+  --nav-active-text: #18AEDD;
+
+  --card: #ffffff;
+  --card-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.2), 0 8px 15px -6px rgba(0, 0, 0, 0.1);
+  --border: rgba(0, 0, 0, 0.06);
+  --muted-foreground: #64748b;
+
+  --status-active: #18AEDD;
+  --status-success: #00A8A8;
+  --status-warning: #f59e0b;
+  --status-error: #ef4444;
+
+  --muted: #f1f5f9;
+  --accent: #f8fafc;
+  --accent-foreground: #020617;
+
+  --popover: #ffffff;
+  --popover-foreground: #020617;
+
+  color-scheme: light;
+}
+
+.dark, [data-theme='dark'] {
+  --background: #07090F;
+  --foreground: #ffffff;
+  
+  --primary: #18AEDD;
+  --primary-rgb: 24, 174, 221;
+  --primary-dark: #0E8DB3;
+  --primary-light: #4DC6EB;
+  --primary-muted: rgba(24, 174, 221, 0.15);
+  --primary-soft: rgba(24, 174, 221, 0.12);
+  --primary-glow: rgba(24, 174, 221, 0.2);
   --primary-foreground: #ffffff;
 
   --secondary: #6366F1;
@@ -59,6 +107,7 @@
   --nav-active-text: #18AEDD;
 
   --card: #0C121E;
+  --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
   --border: rgba(255, 255, 255, 0.05);
   --muted-foreground: #8896b3;
 
@@ -71,8 +120,13 @@
   --accent: #131825;
   --accent-foreground: #ffffff;
 
-  color-scheme: dark !important;
+  --popover: #0C121E;
+  --popover-foreground: #ffffff;
+
+  color-scheme: dark;
 }
+
+
 
 
 .ArabicFont {
@@ -94,10 +148,34 @@ html {
   overflow-x: hidden;
 }
 
-.theme-transition * {
-  transition: all 0.3s ease !important;
+/* ─── Theme transition: only animate color/bg — NOT layout or transform ─── */
+/* Using 'all' would cause layout recalculation on every property change      */
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition:
+    background-color 0.3s ease,
+    color            0.3s ease,
+    border-color     0.3s ease,
+    fill             0.3s ease,
+    stroke           0.3s ease !important;
+  /* Explicitly exclude transform, width, height, etc. */
 }
 
+
+/* ─── Touch performance: removes 300ms tap delay on iOS/Android ─────── */
+button,
+a,
+[role="button"],
+[role="link"],
+label,
+select,
+input[type="submit"],
+input[type="button"],
+input[type="checkbox"],
+input[type="radio"] {
+  touch-action: manipulation;
+}
 
 /* Hide scrollbar for Chrome, Safari and Opera */
 .no-scrollbar::-webkit-scrollbar {
@@ -256,10 +334,35 @@ html {
     animation: none !important;
   }
 
-  .theme-transition * {
+  .theme-transition *,
+  .theme-transition *::before,
+  .theme-transition *::after {
     transition: none !important;
   }
+
+  /* Disable heavy glass blur for users who prefer reduced motion */
+  .glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
+
+/* ─── iOS smooth scrolling ──────────────────────────────────────────────── */
+.no-scrollbar,
+.custom-scrollbar,
+[class*="overflow-y-auto"],
+[class*="overflow-x-auto"] {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ─── CSS Containment: limits repaint scope on course/stat cards ─────────── */
+/* Apply to repeated card patterns to reduce browser paint area */
+.glass,
+[class*="rounded-2xl"][class*="border"],
+[class*="rounded-3xl"][class*="border"] {
+  contain: layout style;
+}
+
 
 
 /* ─────────────────────────────────────────────── */

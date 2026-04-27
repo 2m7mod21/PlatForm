@@ -123,8 +123,8 @@ export function ForumReplyBox({
   };
 
   return (
-    <div className="space-y-3 rounded-2xl border border-white/10 bg-[#121A2D] p-5">
-      <h4 className="text-sm font-black text-white">إضافة رد جديد</h4>
+    <div className="space-y-3 rounded-2xl border border-card-border bg-card p-5 shadow-card-shadow">
+      <h4 className="text-sm font-black text-foreground">إضافة رد جديد</h4>
 
       {audioBlob ? (
         <audio controls src={URL.createObjectURL(audioBlob)} className="h-10 w-full" />
@@ -144,7 +144,7 @@ export function ForumReplyBox({
         onChange={(event) => setContent(event.target.value)}
         rows={4}
         placeholder={placeholder}
-        className="w-full resize-none rounded-2xl border border-white/10 bg-[#0B1220] px-4 py-3 text-sm font-medium text-white placeholder:text-[#66738F] focus:outline-none"
+        className="w-full resize-none rounded-2xl border border-card-border bg-background px-4 py-3 text-sm font-medium text-foreground placeholder:text-muted-foreground focus:outline-none shadow-inner"
       />
 
       <div className="flex items-center justify-between gap-3">

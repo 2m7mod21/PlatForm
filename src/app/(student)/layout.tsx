@@ -12,10 +12,7 @@ import { useSidebar } from "@/components/providers/SidebarContext";
 import { usePathname } from "next/navigation";
 import { MobileNav } from "@/components/layout/MobileNav";
 
-const BetaPopup = dynamic(
-  () => import("@/components/layout/BetaPopup").then((module) => module.BetaPopup),
-  { ssr: false }
-);
+
 
 const FloatingSupportButton = dynamic(
   () =>
@@ -62,7 +59,7 @@ export default function StudentLayout({
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] flex flex-col pt-0 transition-colors duration-300" dir={isRTL ? "rtl" : "ltr"}>
-      <BetaPopup />
+
       {!isDeviceLimitPage && <ForumReplyPopup userId={user?.id} />}
       <div className="flex flex-col lg:flex-row flex-1 relative">
         {showSidebar && <StudentSidebar />}

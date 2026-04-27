@@ -110,8 +110,8 @@ export default function BookDetailsPage() {
     <div className="min-h-[80vh] pb-24 rtl animate-in fade-in duration-500" dir="rtl">
       {/* Header Navigation */}
       <div className="mb-6 flex items-center justify-between">
-         <button onClick={() => router.back()} className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-center hover:bg-slate-100 transition-all group">
-            <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white" />
+         <button onClick={() => router.back()} className="w-10 h-10 rounded-xl bg-card border border-card-border flex items-center justify-center hover:bg-slate-100 transition-all group shadow-card-shadow">
+            <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
          </button>
          
          <Link href="/bookstore/checkout" className="relative group">
@@ -152,15 +152,15 @@ export default function BookDetailsPage() {
           </motion.div>
           
           <div className="grid grid-cols-2 gap-3">
-             <div className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2">
+             <div className="bg-card border border-card-border shadow-card-shadow rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2">
                 <div className="w-10 h-10 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center"><Truck className="w-5 h-5" /></div>
-                <h4 className="text-[10px] uppercase font-black tracking-widest text-slate-400">توصيل سريع</h4>
-                <p className="text-xs font-black text-slate-800 dark:text-white leading-tight">لجميع المحافظات</p>
+                <h4 className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">توصيل سريع</h4>
+                <p className="text-xs font-black text-foreground leading-tight">لجميع المحافظات</p>
              </div>
-             <div className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2">
+             <div className="bg-card border border-card-border shadow-card-shadow rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2">
                 <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center"><ShieldCheck className="w-5 h-5" /></div>
-                <h4 className="text-[10px] uppercase font-black tracking-widest text-slate-400">جودة الطباعة</h4>
-                <p className="text-xs font-black text-slate-800 dark:text-white leading-tight">نسخة أصلية 100%</p>
+                <h4 className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">جودة الطباعة</h4>
+                <p className="text-xs font-black text-foreground leading-tight">نسخة أصلية 100%</p>
              </div>
           </div>
         </div>
@@ -218,31 +218,31 @@ export default function BookDetailsPage() {
               <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">
                 تفاصيل المذكرة
               </h3>
-              <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed font-medium whitespace-pre-wrap bg-slate-50 dark:bg-slate-900 p-5 rounded-2xl border border-slate-100 dark:border-slate-800">
+              <p className="text-foreground dark:text-slate-100 text-sm leading-relaxed font-bold whitespace-pre-wrap bg-background p-5 rounded-2xl border border-card-border shadow-inner">
                 {book.description || "لا يوجد وصف إضافي لهذه المذكرة حالياً."}
               </p>
             </div>
 
             {/* Purchase Action Box */}
-            <div className="bg-white dark:bg-slate-900 border border-[var(--primary-glow)] rounded-[2rem] p-6 shadow-xl space-y-6 relative overflow-hidden">
+            <div className="bg-card border border-card-border rounded-[2rem] p-6 shadow-card-shadow space-y-6 relative overflow-hidden">
                <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--primary-soft)] rounded-full blur-2xl -mr-10 -mt-10" />
                <div className="relative z-10 flex flex-col sm:flex-row items-end sm:items-center gap-6">
                   
                   {/* Quantity */}
                   <div className="space-y-2 w-full sm:w-auto">
-                     <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest">الكمية المطلوبة</label>
-                     <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-950 p-2 border border-slate-200 dark:border-slate-800 rounded-xl">
+                     <label className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">الكمية المطلوبة</label>
+                     <div className="flex items-center gap-4 bg-background p-2 border border-card-border rounded-xl">
                         <button 
                            onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                           className="w-10 h-10 rounded-lg flex items-center justify-center bg-white dark:bg-slate-800 text-slate-500 hover:text-slate-900 border border-slate-100 shadow-sm"
+                           className="w-10 h-10 rounded-lg flex items-center justify-center bg-card text-muted-foreground hover:text-foreground border border-card-border shadow-sm"
                         >
                            <Minus className="w-4 h-4" />
                         </button>
-                        <span className="w-8 text-center font-black tabular-nums text-lg">{quantity}</span>
+                        <span className="w-8 text-center font-black tabular-nums text-lg text-foreground">{quantity}</span>
                         <button 
                            onClick={() => setQuantity(Math.min(book.stock_quantity, quantity + 1))}
                            disabled={quantity >= book.stock_quantity}
-                           className="w-10 h-10 rounded-lg flex items-center justify-center bg-white dark:bg-slate-800 text-slate-500 hover:text-slate-900 border border-slate-100 shadow-sm disabled:opacity-50"
+                           className="w-10 h-10 rounded-lg flex items-center justify-center bg-card text-muted-foreground hover:text-foreground border border-card-border shadow-sm disabled:opacity-50"
                         >
                            <Plus className="w-4 h-4" />
                         </button>

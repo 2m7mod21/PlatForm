@@ -52,6 +52,14 @@ export default function ExamResultsListPage() {
   useEffect(() => {
     async function fetch() {
       if (!profile) return;
+      
+      // 1. Load from Cache
+      const cached = localStorage.getItem(`exam_results_${profile.id}`);
+      if (cached) {
+        setAttempts(JSON.parse(cached));
+        setLoading(false);
+      }
+
       try {
         const { data, error } = await supabase
           .from("quiz_attempts")
@@ -62,7 +70,11 @@ export default function ExamResultsListPage() {
           .eq("student_id", profile.id)
           .order("submitted_at", { ascending: false });
 
-        if (!error && data) setAttempts(data as any);
+        if (!error && data) {
+          setAttempts(data as any);
+          // 2. Save to Cache
+          localStorage.setItem(`exam_results_${profile.id}`, JSON.stringify(data));
+        }
       } catch (err) {
         console.error(err);
       } finally {
@@ -117,10 +129,10 @@ export default function ExamResultsListPage() {
             <Trophy className="w-7 h-7 text-[var(--primary)]" />
           </div>
           <div>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-3xl font-black text-foreground tracking-tight">
               سجل الاختبارات
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 font-bold">
+            <p className="text-muted-foreground font-bold">
               سجل جميع اختباراتك ودرجاتك
             </p>
           </div>
@@ -129,17 +141,17 @@ export default function ExamResultsListPage() {
         {/* Stats pills */}
         {!loading && attempts.length > 0 && (
           <div className="flex items-center gap-3">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-center">
-              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">إجمالي</p>
+            <div className="bg-card border border-card-border rounded-2xl px-4 py-3 text-center shadow-card-shadow">
+              <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">إجمالي</p>
               <p className="text-xl font-black text-[var(--primary)]">{attempts.length}</p>
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-center">
-              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">ناجح</p>
+            <div className="bg-card border border-card-border rounded-2xl px-4 py-3 text-center shadow-card-shadow">
+              <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">ناجح</p>
               <p className="text-xl font-black text-emerald-600">{passCount}</p>
             </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-3 text-center">
-              <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">متوسط</p>
-              <p className="text-xl font-black text-slate-900 dark:text-white">{avgPct}%</p>
+            <div className="bg-card border border-card-border rounded-2xl px-4 py-3 text-center shadow-card-shadow">
+              <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">متوسط</p>
+              <p className="text-xl font-black text-foreground">{avgPct}%</p>
             </div>
           </div>
         )}
@@ -155,7 +167,7 @@ export default function ExamResultsListPage() {
               placeholder="ابحث عن اختبار..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-12 pr-12 pl-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 focus:border-[var(--primary)] outline-none font-bold text-slate-900 dark:text-white text-sm transition-all"
+              className="w-full h-12 pr-12 pl-4 rounded-2xl bg-background border-2 border-card-border focus:border-[var(--primary)] outline-none font-bold text-foreground text-sm transition-all shadow-sm"
             />
           </div>
           <div className="flex gap-2">
@@ -167,7 +179,7 @@ export default function ExamResultsListPage() {
                   "h-12 px-5 rounded-2xl font-black text-sm border-2 transition-all",
                   filter === f
                     ? "bg-[var(--primary)] border-[var(--primary)] text-[var(--primary-foreground)] shadow-lg shadow-[var(--primary)]/20"
-                    : "bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 text-slate-400 hover:border-slate-200",
+                    : "bg-card border-card-border text-muted-foreground hover:border-slate-200 shadow-card-shadow",
                 )}
               >
                 {f === "all" ? "الكل" : f === "passed" ? "✅ ناجح" : "❌ غير مجتاز"}
@@ -195,7 +207,7 @@ export default function ExamResultsListPage() {
             <FileText className="w-10 h-10 text-slate-300" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-2xl font-black text-slate-800 dark:text-white">
+            <h2 className="text-2xl font-black text-foreground">
               لا توجد اختبارات مجتازة بعد
             </h2>
             <p className="text-slate-500 font-bold max-w-sm mx-auto">
@@ -240,7 +252,7 @@ export default function ExamResultsListPage() {
                   key={attempt.id}
                   variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}
                   whileHover={{ x: -4 }}
-                  className="group relative bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-slate-200 dark:hover:border-slate-700 transition-all duration-200 overflow-hidden flex flex-col md:flex-row"
+                  className="group relative bg-card rounded-xl border border-card-border shadow-card-shadow hover:shadow-md hover:border-slate-200 dark:hover:border-slate-700 transition-all duration-200 overflow-hidden flex flex-col md:flex-row"
                 >
                   <div className={cn("shrink-0", isPassing ? "bg-emerald-500" : "bg-rose-500", "h-1 w-full md:h-auto md:w-1")} />
 
@@ -255,12 +267,12 @@ export default function ExamResultsListPage() {
                           {new Date(attempt.submitted_at).toLocaleDateString("ar-EG")}
                         </span>
                       </div>
-                      <h3 className="text-sm md:text-base font-black text-slate-900 dark:text-white leading-snug line-clamp-1">
+                      <h3 className="text-sm md:text-base font-black text-foreground leading-snug line-clamp-1">
                         {title}
-                      </h3>
+                     </h3>
                     </div>
 
-                    <div className="flex items-center gap-4 shrink-0 bg-slate-50 dark:bg-slate-800/50 py-2 px-4 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <div className="flex items-center gap-4 shrink-0 bg-background py-2 px-4 rounded-xl border border-card-border">
                       <div className="text-center">
                         <p className="text-[8px] font-black text-slate-400 uppercase">الدرجة</p>
                         <p className="text-base font-black mt-0.5">
@@ -275,13 +287,13 @@ export default function ExamResultsListPage() {
                       </div>
                       <div className="w-px h-6 bg-slate-200 dark:bg-slate-700 hidden sm:block" />
                       <div className="text-center hidden sm:block">
-                        <p className="text-[8px] font-black text-slate-400 uppercase">التقدير</p>
-                        <p className="text-xs font-black text-slate-900 dark:text-white mt-1">{grade}</p>
+                        <p className="text-[8px] font-black text-muted-foreground uppercase">التقدير</p>
+                        <p className="text-xs font-black text-foreground mt-1">{grade}</p>
                       </div>
                     </div>
 
                     <div className="shrink-0 flex items-center justify-end">
-                      <Button asChild className="w-full md:w-auto h-9 px-5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-[var(--primary)] text-slate-700 dark:text-slate-300 hover:text-[var(--primary-foreground)] font-black transition-all gap-1 text-xs group-hover:shadow-sm">
+                      <Button asChild className="w-full md:w-auto h-9 px-5 rounded-lg bg-background text-muted-foreground hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] font-black transition-all gap-1 text-xs group-hover:shadow-sm border border-card-border hover:border-[var(--primary)]">
                         <Link href={`/quizzes/${attempt.quiz_id}/results?attemptId=${attempt.id}`}>
                           التفاصيل
                           <ChevronLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
@@ -296,15 +308,15 @@ export default function ExamResultsListPage() {
 
           {totalPages > 1 && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center justify-center gap-2 mt-8">
-              <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)} className="w-10 h-10 p-0 rounded-xl bg-white dark:bg-slate-900 border-2">
+              <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)} className="w-10 h-10 p-0 rounded-xl bg-card border-2 border-card-border">
                 <ChevronRight className="w-4 h-4" />
               </Button>
               <div className="flex items-center gap-2 px-3">
-                <span className="text-sm font-black text-slate-900 dark:text-white">{page}</span>
-                <span className="text-[10px] font-bold text-slate-400">من</span>
-                <span className="text-sm font-black text-slate-500">{totalPages}</span>
+                <span className="text-sm font-black text-foreground">{page}</span>
+                <span className="text-[10px] font-bold text-muted-foreground">من</span>
+                <span className="text-sm font-black text-muted-foreground">{totalPages}</span>
               </div>
-              <Button variant="outline" disabled={page === totalPages} onClick={() => setPage(page + 1)} className="w-10 h-10 p-0 rounded-xl bg-white dark:bg-slate-900 border-2">
+              <Button variant="outline" disabled={page === totalPages} onClick={() => setPage(page + 1)} className="w-10 h-10 p-0 rounded-xl bg-card border-2 border-card-border">
                 <ChevronLeft className="w-4 h-4" />
               </Button>
             </motion.div>

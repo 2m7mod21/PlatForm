@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 import { 
   ChevronDown, 
   PlayCircle, 
@@ -63,7 +64,7 @@ export function CourseProgress({ courses }: CourseProgressProps) {
                <div className="p-8 md:p-10">
                   <div className="flex flex-col md:flex-row gap-8">
                      <div className="w-full md:w-48 h-32 rounded-3xl overflow-hidden bg-slate-800 shrink-0 relative">
-                        {course.thumbnail ? <img src={course.thumbnail} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="" /> : <BookOpen className="w-12 h-12 text-slate-700 m-10" />}
+                        {course.thumbnail ? <Image src={course.thumbnail} width={200} height={120} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="" /> : <BookOpen className="w-12 h-12 text-slate-700 m-10" />}
                         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent" />
                      </div>
                      

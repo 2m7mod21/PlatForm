@@ -48,7 +48,9 @@ import { toast } from "sonner";
 import Link from "next/link";
 import { useCartStore } from "@/store/useCartStore";
 import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { readClientCache, writeClientCache, buildScopedCacheKey } from "@/lib/client-cache";
 
 interface Book {
   id: string;
@@ -81,6 +83,8 @@ export default function BookstorePage() {
   const [gradeFilter, setGradeFilter] = useState("all");
   const [subjectFilter, setSubjectFilter] = useState("all");
   const [sortBy, setSortBy] = useState<"newest" | "price_asc" | "price_desc" | "popular">("newest");
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 8;
 
   // Cart
   const cartItems = useCartStore((state) => state.items);
@@ -94,20 +98,37 @@ export default function BookstorePage() {
 
   useEffect(() => {
     if (isInitialized) {
+      setCurrentPage(1);
+      // 1. Load from Cache
+      const booksCacheKey = "bookstore-books";
+      const cachedBooks = readClientCache<Book[]>(booksCacheKey, 1000 * 60 * 60 * 24);
+      if (cachedBooks.data) {
+        setBooks(cachedBooks.data);
+        setLoading(false);
+      }
+      
+      if (profile?.id) {
+        const ordersCacheKey = buildScopedCacheKey("bookstore-orders", profile.id);
+        const cachedOrders = readClientCache<any[]>(ordersCacheKey, 1000 * 60 * 60 * 24);
+        if (cachedOrders.data) setMyOrders(cachedOrders.data);
+      }
+
+      // 2. Fetch fresh data
       fetchBooks();
       fetchMyOrders();
     }
-  }, [isInitialized]);
+  }, [isInitialized, profile?.id]);
 
   const fetchBooks = async () => {
     setLoading(true);
     try {
       const { data, error } = await supabase
         .from("books")
-        .select("*")
+        .select("id, title, description, author, price, discount_price, grade_level, subject, cover_image_url, stock_quantity, is_available, status, total_sold, created_at")
         .eq("status", "published")
         .eq("is_available", true)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(50);
 
       if (error) throw error;
       setBooks(data || []);
@@ -117,6 +138,12 @@ export default function BookstorePage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (books.length > 0) {
+      writeClientCache("bookstore-books", books);
+    }
+  }, [books]);
 
   const fetchMyOrders = async () => {
     if (!profile?.id) return;
@@ -128,6 +155,10 @@ export default function BookstorePage() {
         .order("created_at", { ascending: false })
         .limit(10);
       setMyOrders(data || []);
+      if (data && profile?.id) {
+        const ordersCacheKey = buildScopedCacheKey("bookstore-orders", profile.id);
+        writeClientCache(ordersCacheKey, data);
+      }
     } catch (err) {
       console.error("Failed to fetch orders:", err);
     }
@@ -178,6 +209,9 @@ export default function BookstorePage() {
           return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       }
     });
+
+  const totalPages = Math.ceil(filteredBooks.length / ITEMS_PER_PAGE);
+  const pagedBooks = filteredBooks.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
 
   const statusLabels: Record<string, { label: string; color: string }> = {
     pending: { label: "قيد المراجعة", color: "bg-amber-500/10 text-amber-600 border-amber-500/20" },
@@ -250,7 +284,7 @@ export default function BookstorePage() {
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-4 space-y-3">
+            <div className="bg-card rounded-2xl border border-card-border p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="font-black text-sm text-slate-800 dark:text-white flex items-center gap-2">
                   <Package className="w-4 h-4 text-[var(--primary)]" />
@@ -295,7 +329,7 @@ export default function BookstorePage() {
 
       {/* Filters Bar */}
       <div className="sticky top-4 z-40">
-        <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-white/20 dark:border-slate-800 p-2 rounded-2xl shadow-xl flex flex-col md:flex-row gap-2 items-center">
+        <div className="bg-card border border-card-border p-2 rounded-2xl shadow-card-shadow flex flex-col md:flex-row gap-2 items-center">
           <div className="flex-1 relative group w-full">
             <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 group-focus-within:text-[var(--primary)] transition-colors" />
             <Input
@@ -303,30 +337,30 @@ export default function BookstorePage() {
               placeholder="ابحث عن مذكرة..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-11 bg-slate-50 dark:bg-slate-950 border-none pr-10 pl-4 rounded-xl font-bold text-slate-900 dark:text-white focus:ring-4 focus:ring-[var(--primary)]/5 transition-all text-xs"
+              className="h-11 bg-background border-card-border pr-10 pl-4 rounded-xl font-bold text-foreground focus:ring-4 focus:ring-[var(--primary)]/5 transition-all text-xs"
             />
           </div>
 
           <Select value={gradeFilter} onValueChange={setGradeFilter}>
-            <SelectTrigger className="w-full md:w-40 h-11 rounded-xl border-none bg-slate-50 dark:bg-slate-950 font-bold text-xs">
+            <SelectTrigger className="w-full md:w-40 h-11 rounded-xl border border-card-border bg-background font-bold text-xs text-foreground">
               <SelectValue placeholder="المرحلة" />
             </SelectTrigger>
-            <SelectContent className="rtl">
-              <SelectItem value="all">كل المراحل</SelectItem>
-              <SelectItem value="الأول الثانوي">الأول الثانوي</SelectItem>
-              <SelectItem value="الثاني الثانوي">الثاني الثانوي</SelectItem>
-              <SelectItem value="الثالث الثانوي">الثالث الثانوي</SelectItem>
+            <SelectContent className="rtl bg-card border-card-border shadow-2xl z-[100]">
+              <SelectItem value="all" className="text-right">كل المراحل</SelectItem>
+              <SelectItem value="الأول الثانوي" className="text-right">الأول الثانوي</SelectItem>
+              <SelectItem value="الثاني الثانوي" className="text-right">الثاني الثانوي</SelectItem>
+              <SelectItem value="الثالث الثانوي" className="text-right">الثالث الثانوي</SelectItem>
             </SelectContent>
           </Select>
 
           <Select value={subjectFilter} onValueChange={setSubjectFilter}>
-            <SelectTrigger className="w-full md:w-36 h-11 rounded-xl border-none bg-slate-50 dark:bg-slate-950 font-bold text-xs">
+            <SelectTrigger className="w-full md:w-36 h-11 rounded-xl border border-card-border bg-background font-bold text-xs text-foreground">
               <SelectValue placeholder="المادة" />
             </SelectTrigger>
-            <SelectContent className="rtl">
-              <SelectItem value="all">كل المواد</SelectItem>
+            <SelectContent className="rtl bg-slate-900 border-slate-800 shadow-2xl z-[100]">
+              <SelectItem value="all" className="text-right">كل المواد</SelectItem>
               {subjects.map((s) => (
-                <SelectItem key={s} value={s}>
+                <SelectItem key={s} value={s} className="text-right">
                   {s}
                 </SelectItem>
               ))}
@@ -334,23 +368,23 @@ export default function BookstorePage() {
           </Select>
 
           <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
-            <SelectTrigger className="w-full md:w-40 h-11 rounded-xl border-none bg-slate-50 dark:bg-slate-950 font-bold text-xs">
+            <SelectTrigger className="w-full md:w-40 h-11 rounded-xl border border-card-border bg-background font-bold text-xs text-foreground">
               <SelectValue placeholder="ترتيب" />
             </SelectTrigger>
-            <SelectContent className="rtl">
-              <SelectItem value="newest">الأحدث</SelectItem>
-              <SelectItem value="price_asc">السعر: الأقل</SelectItem>
-              <SelectItem value="price_desc">السعر: الأعلى</SelectItem>
-              <SelectItem value="popular">الأكثر مبيعاً</SelectItem>
+            <SelectContent className="rtl bg-slate-900 border-slate-800 shadow-2xl z-[100]">
+              <SelectItem value="newest" className="text-right">الأحدث</SelectItem>
+              <SelectItem value="price_asc" className="text-right">السعر: الأقل</SelectItem>
+              <SelectItem value="price_desc" className="text-right">السعر: الأعلى</SelectItem>
+              <SelectItem value="popular" className="text-right">الأكثر مبيعاً</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
 
       {/* Books Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
         <AnimatePresence mode="popLayout">
-          {filteredBooks.map((book, i) => (
+          {pagedBooks.map((book, i) => (
             <motion.div
               key={book.id}
               layout
@@ -358,20 +392,22 @@ export default function BookstorePage() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ delay: i * 0.02 }}
-              className="group relative flex flex-col bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-[var(--primary)]/20 transition-all duration-400"
+              className="group relative flex flex-col bg-card border border-card-border rounded-2xl overflow-hidden shadow-card-shadow hover:shadow-xl hover:border-[var(--primary)]/20 transition-all duration-400"
             >
               {/* Cover Image */}
-              <div className="relative aspect-[4/5] p-2 overflow-hidden bg-gradient-to-br from-[var(--primary)]/5 to-[var(--primary)]/10">
+              <div className="relative aspect-[3/2] p-0 overflow-hidden bg-gradient-to-br from-[var(--primary)]/5 to-[var(--primary)]/10">
                 {book.cover_image_url ? (
-                  <img
+                  <Image
                     src={book.cover_image_url}
-                    className="object-cover w-full h-full rounded-xl shadow-sm transition-transform duration-500 group-hover:scale-105"
+                    width={400}
+                    height={533}
+                    className="object-cover w-full h-full shadow-md transition-transform duration-500 group-hover:scale-105"
                     alt={book.title}
                   />
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center gap-2">
                     <BookText className="w-10 h-10 text-[var(--primary)]/30" />
-                    <span className="text-[9px] font-black text-[var(--primary)]/30 uppercase tracking-widest">
+                    <span className="text-[10px] font-black text-[var(--primary)]/30 uppercase tracking-widest">
                       مذكرة
                     </span>
                   </div>
@@ -379,13 +415,13 @@ export default function BookstorePage() {
 
                 {/* Discount badge */}
                 {book.discount_price && book.discount_price < book.price && (
-                  <div className="absolute top-2 left-2 bg-rose-500 text-white px-2 py-1 rounded-lg text-[10px] font-black shadow-lg">
-                    خصم {Math.round(((book.price - book.discount_price) / book.price) * 100)}%
+                  <div className="absolute top-1.5 left-1.5 bg-rose-500 text-white px-1.5 py-0.5 rounded-md text-[8px] font-black shadow-lg">
+                    -{Math.round(((book.price - book.discount_price) / book.price) * 100)}%
                   </div>
                 )}
 
                 {/* Grade badge */}
-                <div className="absolute top-2 right-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm px-2 py-1 rounded-lg text-[9px] font-black text-[var(--primary)]">
+                <div className="absolute top-1.5 right-1.5 bg-background/90 backdrop-blur-sm px-1.5 py-0.5 rounded-md text-[8px] font-black text-foreground border border-card-border">
                   {book.grade_level.replace("ال", "").replace(" الثانوي", " ث")}
                 </div>
 
@@ -399,36 +435,36 @@ export default function BookstorePage() {
               </div>
 
               {/* Content */}
-              <div className="p-3 flex flex-col flex-1 gap-2">
+              <div className="p-3 flex flex-col flex-1 gap-1.5">
                 <div className="flex items-center gap-1">
-                  <span className="text-[9px] font-bold text-[var(--primary)] bg-[var(--primary)]/5 px-1.5 py-0.5 rounded">
+                  <span className="text-[9px] font-bold text-[var(--primary)] bg-[var(--primary)]/5 px-2 py-0.5 rounded">
                     {book.subject}
                   </span>
                 </div>
 
-                <h3 className="font-black text-base md:text-xl text-slate-800 dark:text-white line-clamp-2 md:leading-snug min-h-[2.5rem] md:min-h-[3.25rem] transition-colors group-hover:text-[var(--primary)]">
+                <h3 className="font-black text-base md:text-xl text-foreground line-clamp-2 transition-colors group-hover:text-[var(--primary)]">
                   {book.title}
                 </h3>
 
                 {book.description && (
-                  <p className="text-[10px] md:text-xs text-slate-400 line-clamp-2 leading-tight">
+                  <p className="text-[10px] md:text-xs text-muted-foreground line-clamp-2 leading-tight">
                     {book.description}
                   </p>
                 )}
 
                 {/* Price */}
-                <div className="flex items-center justify-between mt-auto pt-3">
+                <div className="flex items-center justify-between mt-auto pt-2">
                   {book.discount_price && book.discount_price < book.price ? (
                     <div className="flex items-center gap-2">
-                      <span className="text-lg font-black text-rose-600 bg-rose-50 dark:bg-rose-500/10 px-2 py-0.5 rounded-lg border border-rose-100 dark:border-rose-500/20">
+                      <span className="text-base font-black text-rose-600 bg-rose-50 dark:bg-rose-500/10 px-2 py-0.5 rounded-lg">
                         {book.discount_price} ج.م
                       </span>
-                      <span className="text-xs font-bold text-slate-400 line-through">
+                      <span className="text-[10px] font-bold text-slate-400 line-through">
                         {book.price}
                       </span>
                     </div>
                   ) : (
-                    <span className="text-lg font-black text-[var(--primary)] bg-[var(--primary-soft)] px-2 py-0.5 rounded-lg border border-[var(--primary-glow)]">
+                    <span className="text-base font-black text-[var(--primary)] bg-[var(--primary-soft)] px-2 py-0.5 rounded-lg">
                       {book.price > 0 ? `${book.price} ج.م` : "مجاني"}
                     </span>
                   )}
@@ -438,7 +474,7 @@ export default function BookstorePage() {
                 <div className="flex items-center gap-2 mt-2">
                   <Link 
                     href={`/bookstore/${book.id}`}
-                    className="flex-1 h-10 rounded-xl font-bold text-xs bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-700 transition-all border border-slate-100 dark:border-slate-700"
+                    className="flex-1 h-9 rounded-lg font-bold text-xs bg-background text-muted-foreground flex items-center justify-center hover:bg-slate-100 transition-all border border-card-border"
                   >
                     التفاصيل
                   </Link>
@@ -446,19 +482,19 @@ export default function BookstorePage() {
                     onClick={(e) => handleAddToCart(e, book)}
                     disabled={book.stock_quantity <= 0}
                     className={cn(
-                       "flex-1 h-10 rounded-xl font-black text-[11px] transition-all flex items-center justify-center gap-1.5 shadow-md flex-shrink-0",
+                       "flex-1 h-9 rounded-lg font-black text-[10px] transition-all flex items-center justify-center gap-1.5 shadow-md flex-shrink-0",
                        book.stock_quantity > 0 ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-slate-400"
                     )}
                   >
                     {book.stock_quantity > 0 ? (
                       <>
                         <ShoppingCart className="w-3.5 h-3.5" />
-                        أضف للسلة
+                        أضف
                       </>
                     ) : (
                       <>
                         <AlertTriangle className="w-3.5 h-3.5" />
-                        نفذت الكمية
+                        نفذ
                       </>
                     )}
                   </Button>
@@ -469,15 +505,38 @@ export default function BookstorePage() {
         </AnimatePresence>
       </div>
 
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+            <button
+              key={pageNum}
+              onClick={() => {
+                setCurrentPage(pageNum);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={cn(
+                "h-10 min-w-[40px] px-3 rounded-xl font-black text-xs transition-all",
+                currentPage === pageNum
+                  ? "bg-[var(--primary)] text-white shadow-lg shadow-[var(--primary)]/20"
+                  : "bg-card text-muted-foreground border border-card-border hover:border-[var(--primary)]/20 shadow-card-shadow"
+              )}
+            >
+              {pageNum}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Empty State */}
       {filteredBooks.length === 0 && !loading && (
-        <div className="py-20 flex flex-col items-center justify-center text-center gap-5 bg-slate-50/50 dark:bg-slate-900/50 rounded-2xl border-2 border-dashed border-slate-100 dark:border-slate-800">
-          <BookText className="w-12 h-12 text-slate-200" />
+        <div className="py-20 flex flex-col items-center justify-center text-center gap-5 bg-card rounded-2xl border-2 border-dashed border-card-border shadow-card-shadow">
+          <BookText className="w-12 h-12 text-muted-foreground opacity-20" />
           <div className="space-y-1">
-            <h3 className="text-lg font-black text-slate-900 dark:text-white">
+            <h3 className="text-lg font-black text-foreground">
               لا توجد مذكرات حالياً
             </h3>
-            <p className="text-slate-400 text-sm font-bold">
+            <p className="text-muted-foreground text-sm font-bold">
               جرب تغيير الفلاتر أو البحث بكلمة مختلفة
             </p>
           </div>
