@@ -374,7 +374,7 @@ export default function StudentDashboardClient({
 
       <div className="grid lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 space-y-6">
-          <div className="relative overflow-hidden bg-white dark:bg-[#0C121E] rounded-[2.5rem] p-8 border-2 border-[var(--border)] shadow-[var(--card-shadow)] group">
+          <div className="relative overflow-hidden bg-card rounded-[2.5rem] p-8 border-2 border-[var(--border)] shadow-[var(--card-shadow)] group">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-2 text-right">
                 <div className="flex items-center gap-3 justify-end">
@@ -396,7 +396,7 @@ export default function StudentDashboardClient({
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {stats.map((stat) => (
-              <motion.div key={stat.label} whileHover={{ y: -4 }} className="bg-white dark:bg-[#0C121E] p-4 rounded-2xl border-2 border-[var(--border)] shadow-[var(--card-shadow)] group flex flex-col items-center gap-2">
+              <motion.div key={stat.label} whileHover={{ y: -4 }} className="bg-card p-4 rounded-2xl border-2 border-[var(--border)] shadow-[var(--card-shadow)] group flex flex-col items-center gap-2">
                 <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", stat.bg, stat.color)}><stat.icon className="w-5 h-5" /></div>
                 <div className="text-center">
                   <p className="text-xl font-black text-[var(--foreground)] tabular-nums">{stat.value}</p>
