@@ -6,6 +6,7 @@ import { LanguageProvider } from "@/components/providers/LanguageContext";
 import { SidebarProvider } from "@/components/providers/SidebarContext";
 import { ClientGuards } from "@/components/layout/ClientGuards";
 import { ThemeProvider as ColorThemeProvider } from "@/context/ThemeContext";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 // Only load the 4 weights actually used in the UI (drop 200, 300, 500)
@@ -94,6 +95,7 @@ export default function RootLayout({
                 <ClientGuards />
                 {children}
                 <Toaster position="top-center" richColors />
+                <Analytics />
                 <script
                   dangerouslySetInnerHTML={{
                     __html: `
