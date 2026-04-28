@@ -29,6 +29,54 @@ import { toast } from "sonner";
 
 const ITEMS_PER_PAGE = 8;
 
+// ── Locks body scroll and centers modal perfectly on all screen sizes ──────────
+function ModalPortal({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    const prevTouch = document.body.style.touchAction;
+    document.body.style.overflow = "hidden";
+    document.body.style.touchAction = "none";
+    return () => {
+      document.body.style.overflow = prev;
+      document.body.style.touchAction = prevTouch;
+    };
+  }, []);
+
+  return (
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" style={{ touchAction: "none" }}>
+      <motion.div
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.94, y: 10 }}
+        transition={{ type: "spring", damping: 30, stiffness: 340 }}
+        className="relative z-10 w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl flex flex-col"
+        style={{ maxHeight: "min(90dvh, 720px)", touchAction: "auto" }}
+        onClick={e => e.stopPropagation()}
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+function formatDate(dateStr: string) {
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return "—";
+  return d.toLocaleString("ar-EG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
 export default function WalletPage() {
   const { profile } = useAuth();
   const supabase = createClient();
@@ -303,8 +351,8 @@ export default function WalletPage() {
                       {/* Description */}
                       <div className="flex-1 min-w-0 text-right">
                         <p className="font-bold text-sm text-slate-900 dark:text-white truncate">{tr.description}</p>
-                        <p className="text-[10px] font-medium text-slate-400 mt-0.5 tabular-nums">
-                          {new Date(tr.created_at).toLocaleDateString('ar-EG', { month: 'short', day: 'numeric', year: 'numeric' })}
+                        <p className="text-[10px] font-medium text-slate-400 mt-0.5 tabular-nums leading-tight">
+                          {formatDate(tr.created_at)}
                         </p>
                       </div>
 
@@ -390,211 +438,206 @@ export default function WalletPage() {
         </div>
       </div>
 
-      {/* ── Recharge Modal ──────────────────────────────── */}
+      {/* ── Recharge Modal ──────────────────────────────────────────────────── */}
       <AnimatePresence>
         {isRecharging && (
-          <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 text-right">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              onClick={() => { setIsRecharging(false); setRechargeStep(1); setRechargeAmount(""); setForm({ senderName:"", senderPhone:"", screenshot:null }); }}
-              className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm"
-            />
-
-            <motion.div
-              initial={{ opacity: 0, y: 80 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 80 }}
-              transition={{ type: "spring", damping: 28, stiffness: 280 }}
-              className="relative z-10 bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-[2rem] sm:rounded-[2rem] shadow-2xl flex flex-col"
-              style={{ maxHeight: '92dvh' }}
-            >
-              {/* ── Drag handle (mobile only) */}
-              <div className="sm:hidden flex justify-center pt-3 pb-1 shrink-0">
-                <div className="w-10 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full" />
-              </div>
-
-              {/* ── Modal Header */}
-              <div className="flex items-center justify-between px-5 pt-3 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
+          <ModalPortal
+            onClose={() => { setIsRecharging(false); setRechargeStep(1); setRechargeAmount(""); setForm({ senderName:"", senderPhone:"", screenshot:null }); }}
+          >
+            {/* ── Fixed header (never scrolls) */}
+            <div className="shrink-0 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center justify-between px-5 py-4">
                 <button
                   onClick={() => { setIsRecharging(false); setRechargeStep(1); setRechargeAmount(""); setForm({ senderName:"", senderPhone:"", screenshot:null }); }}
-                  className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center hover:bg-rose-50 hover:text-rose-500 transition-all"
+                  className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center hover:bg-rose-50 hover:text-rose-500 transition-all active:scale-95"
                 >
                   <XCircle className="w-5 h-5" />
                 </button>
                 <div className="text-right">
                   <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">شحن المحفظة ⚡</h3>
-                  <div className="flex items-center justify-end gap-1.5 mt-1">
+                  <div className="flex items-center justify-end gap-1.5 mt-1.5">
                     {[1,2].map(s => (
                       <div key={s} className={cn(
                         "h-1.5 rounded-full transition-all duration-300",
-                        rechargeStep === s ? "w-6 bg-[var(--primary)]" : "w-3 bg-slate-200 dark:bg-slate-700"
+                        rechargeStep === s ? "w-8 bg-[var(--primary)]" : "w-3 bg-slate-200 dark:bg-slate-700"
                       )} />
                     ))}
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider mr-1">
-                      {rechargeStep === 1 ? 'تحديد المبلغ' : 'بيانات التحويل'}
+                    <span className="text-[10px] font-black text-slate-400 mr-1">
+                      {rechargeStep === 1 ? 'الخطوة ١ / ٢' : 'الخطوة ٢ / ٢'}
                     </span>
                   </div>
                 </div>
               </div>
+            </div>
 
-              {/* ── Scrollable body */}
-              <div className="overflow-y-auto flex-1 overscroll-contain">
+            {/* ── Scrollable content — only THIS div scrolls */}
+            <div
+              className="flex-1 overflow-y-auto overscroll-contain"
+              style={{ WebkitOverflowScrolling: 'touch' } as React.CSSProperties}
+              onTouchMove={e => e.stopPropagation()}
+            >
+              <div className="px-5 pt-5 space-y-4 pb-6">
 
-                {/* Wallet number card — always visible */}
-                <div className="px-5 pt-4">
-                  <div className="bg-[var(--primary)] text-white rounded-2xl p-4 flex items-center justify-between shadow-lg shadow-[var(--primary)]/25">
-                    <button
-                      onClick={() => { navigator.clipboard.writeText(walletNumber); toast.success('تم نسخ الرقم ✅'); }}
-                      className="w-9 h-9 bg-white/15 hover:bg-white/25 rounded-xl flex items-center justify-center transition-all active:scale-95 shrink-0"
-                    >
-                      <Copy className="w-4 h-4" />
-                    </button>
-                    <div className="text-right">
-                      <p className="text-[9px] font-black opacity-75 uppercase tracking-widest mb-0.5">رقم فودافون كاش للتحويل</p>
-                      <span className="text-2xl font-black tracking-[0.15em] tabular-nums">{walletNumber}</span>
+                {/* Wallet number */}
+                <div className="bg-[var(--primary)] text-white rounded-2xl p-4 flex items-center justify-between shadow-lg shadow-[var(--primary)]/25">
+                  <button
+                    onClick={() => { navigator.clipboard.writeText(walletNumber); toast.success('تم نسخ الرقم ✅'); }}
+                    className="w-10 h-10 bg-white/15 hover:bg-white/25 rounded-xl flex items-center justify-center transition-all active:scale-95 shrink-0"
+                  >
+                    <Copy className="w-4 h-4" />
+                  </button>
+                  <div className="text-right">
+                    <p className="text-[9px] font-black opacity-70 uppercase tracking-widest mb-1">رقم فودافون كاش للتحويل</p>
+                    <span className="text-[1.6rem] font-black tracking-[0.12em] tabular-nums leading-none">{walletNumber}</span>
+                  </div>
+                </div>
+
+                {/* Steps */}
+                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 space-y-3">
+                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-right mb-1">خطوات الشحن</p>
+                  {[
+                    { n:"١", t:"حوّل المبلغ المطلوب للرقم أعلاه عبر فودافون كاش." },
+                    { n:"٢", t:"احفظ رقم العملية من رسالة التأكيد." },
+                    { n:"٣", t:"خذ لقطة شاشة واضحة لرسالة التأكيد." },
+                    { n:"٤", t:"أدخل بياناتك وارفع الإيصال — سيُشحن رصيدك خلال ساعة. ⏱" },
+                  ].map(s => (
+                    <div key={s.n} className="flex items-start gap-3 flex-row-reverse">
+                      <span className="w-6 h-6 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center text-[11px] font-black shrink-0 mt-0.5">{s.n}</span>
+                      <p className="text-xs font-medium text-slate-600 dark:text-slate-300 leading-relaxed text-right flex-1">{s.t}</p>
                     </div>
-                  </div>
+                  ))}
                 </div>
 
-                {/* Transfer steps — always visible */}
-                <div className="px-5 pt-4">
-                  <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 space-y-3">
-                    <p className="text-[10px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest text-right">خطوات الشحن</p>
-                    {[
-                      { n: "١", t: "حوّل المبلغ للرقم المذكور بالأعلى عبر فودافون كاش." },
-                      { n: "٢", t: "احفظ رقم العملية من رسالة التأكيد." },
-                      { n: "٣", t: "خذ لقطة شاشة واضحة لرسالة التأكيد." },
-                      { n: "٤", t: "أدخل بياناتك وارفع الإيصال، سيُشحن رصيدك خلال ساعة. ⏱" },
-                    ].map((s) => (
-                      <div key={s.n} className="flex items-start gap-3 flex-row-reverse">
-                        <span className="w-6 h-6 rounded-lg bg-[var(--primary-soft)] text-[var(--primary)] flex items-center justify-center text-[11px] font-black shrink-0 mt-0.5">{s.n}</span>
-                        <p className="text-xs font-medium text-slate-600 dark:text-slate-300 leading-relaxed text-right flex-1">{s.t}</p>
+                {/* Divider */}
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 h-px bg-slate-100 dark:bg-slate-800" />
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    {rechargeStep === 1 ? 'اختر المبلغ' : 'أدخل بياناتك'}
+                  </span>
+                  <div className="flex-1 h-px bg-slate-100 dark:bg-slate-800" />
+                </div>
+
+                {/* Step forms */}
+                <AnimatePresence mode="wait">
+                  {rechargeStep === 1 ? (
+                    <motion.div key="s1" initial={{ opacity:0, x:16 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:-16 }} transition={{ duration:0.18 }} className="space-y-4">
+                      <div className="space-y-2">
+                        <label className="text-xs font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest block text-right">المبلغ المراد شحنه</label>
+                        <div className="relative">
+                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-600 font-black text-sm pointer-events-none select-none">EGP</span>
+                          <Input
+                            type="number"
+                            inputMode="numeric"
+                            value={rechargeAmount}
+                            onChange={e => setRechargeAmount(e.target.value)}
+                            className="h-14 pl-14 pr-4 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-[var(--primary)] font-black text-2xl text-right transition-all"
+                            placeholder="0"
+                          />
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {[50,100,250,500,1000,2000].map(amt => (
+                          <button
+                            key={amt}
+                            onClick={() => setRechargeAmount(amt.toString())}
+                            className={cn(
+                              "h-11 rounded-xl font-black text-sm border-2 transition-all active:scale-95",
+                              rechargeAmount === amt.toString()
+                                ? "bg-[var(--primary)] text-white border-[var(--primary)] shadow-md shadow-[var(--primary)]/20"
+                                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                            )}
+                          >{amt} ج.م</button>
+                        ))}
+                      </div>
+                      <Button
+                        onClick={() => setRechargeStep(2)}
+                        disabled={!rechargeAmount || parseInt(rechargeAmount) <= 0}
+                        className="w-full h-14 bg-[var(--primary)] hover:opacity-90 text-[var(--primary-foreground)] rounded-2xl font-black text-base shadow-xl shadow-[var(--primary)]/20 active:scale-95 transition-all disabled:opacity-40"
+                      >
+                        التالي ← إدخال بيانات التحويل
+                      </Button>
+                    </motion.div>
+                  ) : (
+                    <motion.div key="s2" initial={{ opacity:0, x:16 }} animate={{ opacity:1, x:0 }} exit={{ opacity:0, x:-16 }} transition={{ duration:0.18 }} className="space-y-4">
 
-                {/* ── Step forms */}
-                <div className="px-5 py-5">
-                  <AnimatePresence mode="wait">
-                    {rechargeStep === 1 ? (
-                      <motion.div key="s1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }} className="space-y-5">
-                        <div className="space-y-2 text-right">
-                          <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest block">المبلغ المراد شحنه (ج.م)</label>
-                          <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 dark:text-slate-600 font-black text-base pointer-events-none">EGP</span>
-                            <Input
-                              type="number"
-                              value={rechargeAmount}
-                              onChange={e => setRechargeAmount(e.target.value)}
-                              className="h-14 pl-16 pr-4 rounded-2xl bg-slate-100 dark:bg-slate-800 border-none font-black text-2xl text-right focus:ring-4 focus:ring-[var(--primary)]/10"
-                              placeholder="0.00"
-                            />
-                          </div>
+                      {/* Amount summary chip */}
+                      <div className="flex items-center justify-between bg-[var(--primary-soft)] border border-[var(--primary-glow)] rounded-2xl px-4 py-3">
+                        <button onClick={() => setRechargeStep(1)} className="text-[10px] font-black text-[var(--primary)] underline underline-offset-2 active:opacity-60">← تعديل</button>
+                        <div className="text-right">
+                          <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">المبلغ المختار</p>
+                          <p className="text-lg font-black text-[var(--primary)] tabular-nums leading-tight">{rechargeAmount} <span className="text-xs">ج.م</span></p>
                         </div>
-                        <div className="grid grid-cols-3 gap-2">
-                          {[50, 100, 250, 500, 1000, 2000].map(amt => (
-                            <button
-                              key={amt}
-                              onClick={() => setRechargeAmount(amt.toString())}
-                              className={cn(
-                                "h-11 rounded-xl font-black text-sm border-2 transition-all active:scale-95",
-                                rechargeAmount === amt.toString()
-                                  ? "bg-[var(--primary)] text-white border-[var(--primary)] shadow-md shadow-[var(--primary)]/20"
-                                  : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-[var(--primary-glow)]"
-                              )}
-                            >
-                              {amt} ج.م
-                            </button>
-                          ))}
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest block text-right">الاسم المسجل في المحفظة</label>
+                        <Input
+                          value={form.senderName}
+                          onChange={e => setForm({...form, senderName: e.target.value})}
+                          className="h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-[var(--primary)] font-bold text-right placeholder:text-slate-400 transition-all"
+                          placeholder="الاسم الثلاثي"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest block text-right">الرقم المحوَّل منه</label>
+                        <Input
+                          value={form.senderPhone}
+                          onChange={e => setForm({...form, senderPhone: e.target.value})}
+                          className="h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-[var(--primary)] font-bold tracking-widest text-right placeholder:text-slate-400 transition-all"
+                          placeholder="01XXXXXXXXX"
+                          inputMode="tel"
+                          dir="ltr"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-black text-slate-600 dark:text-slate-300 uppercase tracking-widest block text-right">صورة إيصال التحويل</label>
+                        <div className={cn(
+                          "relative border-2 border-dashed rounded-2xl p-5 transition-all text-center cursor-pointer",
+                          form.screenshot
+                            ? "border-[var(--primary)] bg-[var(--primary-soft)]"
+                            : "border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40"
+                        )}>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            capture="environment"
+                            className="absolute inset-0 opacity-0 cursor-pointer z-10 w-full h-full"
+                            onChange={e => setForm({...form, screenshot: e.target.files?.[0] || null})}
+                          />
+                          <ImageIcon className={cn("w-7 h-7 mx-auto mb-2", form.screenshot ? "text-[var(--primary)]" : "text-slate-400")} />
+                          <p className={cn("text-xs font-black tracking-wide", form.screenshot ? "text-[var(--primary)]" : "text-slate-500")}>
+                            {form.screenshot ? `✅ ${form.screenshot.name}` : "اضغط لاختيار أو التقاط صورة الإيصال"}
+                          </p>
                         </div>
+                      </div>
+
+                      <div className="flex gap-3 pt-2">
                         <Button
-                          onClick={() => setRechargeStep(2)}
-                          disabled={!rechargeAmount || parseInt(rechargeAmount) <= 0}
-                          className="w-full h-14 bg-[var(--primary)] hover:opacity-90 text-[var(--primary-foreground)] rounded-2xl font-black text-base shadow-xl shadow-[var(--primary)]/20 active:scale-95 transition-all disabled:opacity-40"
+                          onClick={() => setRechargeStep(1)}
+                          variant="ghost"
+                          className="h-12 px-5 font-black text-slate-500 hover:text-slate-700 shrink-0 rounded-xl"
                         >
-                          التالي: إدخال بيانات التحويل ←
+                          رجوع
                         </Button>
-                      </motion.div>
-                    ) : (
-                      <motion.div key="s2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.2 }} className="space-y-4 text-right">
-
-                        {/* Amount summary */}
-                        <div className="flex items-center justify-between bg-[var(--primary-soft)] border border-[var(--primary-glow)] rounded-2xl px-4 py-3">
-                          <button onClick={() => setRechargeStep(1)} className="text-[10px] font-black text-[var(--primary)] underline underline-offset-2">تعديل</button>
-                          <div className="text-right">
-                            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">المبلغ المختار</p>
-                            <p className="text-xl font-black text-[var(--primary)] tabular-nums">{rechargeAmount} <span className="text-xs">ج.م</span></p>
-                          </div>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest block">الاسم المسجل في المحفظة</label>
-                          <Input
-                            value={form.senderName}
-                            onChange={e => setForm({...form, senderName: e.target.value})}
-                            className="h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border-none font-bold text-right placeholder:text-slate-400"
-                            placeholder="الاسم الثلاثي"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest block">الرقم المحوَّل منه</label>
-                          <Input
-                            value={form.senderPhone}
-                            onChange={e => setForm({...form, senderPhone: e.target.value})}
-                            className="h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border-none font-bold tracking-widest text-right placeholder:text-slate-400"
-                            placeholder="01XXXXXXXXX"
-                            dir="ltr"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="text-xs font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest block">صورة إيصال التحويل</label>
-                          <div className={cn(
-                            "relative border-2 border-dashed rounded-2xl p-5 transition-all text-center cursor-pointer",
-                            form.screenshot
-                              ? "border-[var(--primary)] bg-[var(--primary-soft)]"
-                              : "border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 hover:border-[var(--primary)] hover:bg-slate-100 dark:hover:bg-slate-800"
-                          )}>
-                            <input
-                              type="file"
-                              accept="image/*"
-                              className="absolute inset-0 opacity-0 cursor-pointer z-10"
-                              onChange={e => setForm({...form, screenshot: e.target.files?.[0] || null})}
-                            />
-                            <ImageIcon className={cn("w-7 h-7 mx-auto mb-2", form.screenshot ? "text-[var(--primary)]" : "text-slate-400")} />
-                            <p className={cn("text-xs font-black uppercase tracking-widest leading-relaxed", form.screenshot ? "text-[var(--primary)]" : "text-slate-500")}>
-                              {form.screenshot ? `✅ ${form.screenshot.name}` : "اضغط لاختيار صورة الإيصال"}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex gap-3 pt-1 pb-2">
-                          <Button
-                            onClick={() => setRechargeStep(1)}
-                            variant="ghost"
-                            className="h-12 px-5 font-black text-slate-500 hover:text-slate-700 shrink-0"
-                          >
-                            → رجوع
-                          </Button>
-                          <Button
-                            onClick={handleRecharge}
-                            disabled={isSubmitting || !form.screenshot || !form.senderName || !form.senderPhone}
-                            className="flex-1 h-12 bg-[var(--primary)] hover:opacity-90 text-[var(--primary-foreground)] rounded-2xl font-black gap-2 shadow-xl shadow-[var(--primary)]/20 active:scale-95 transition-all disabled:opacity-40"
-                          >
-                            {isSubmitting
-                              ? <><Loader2 className="w-4 h-4 animate-spin" /> جاري الإرسال...</>
-                              : <><Send className="w-4 h-4" /> إرسال للمراجعة</>
-                            }
-                          </Button>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                        <Button
+                          onClick={handleRecharge}
+                          disabled={isSubmitting || !form.screenshot || !form.senderName || !form.senderPhone}
+                          className="flex-1 h-12 bg-[var(--primary)] hover:opacity-90 text-[var(--primary-foreground)] rounded-2xl font-black gap-2 shadow-xl shadow-[var(--primary)]/20 active:scale-95 transition-all disabled:opacity-40"
+                        >
+                          {isSubmitting
+                            ? <><Loader2 className="w-4 h-4 animate-spin" /> جاري الإرسال...</>
+                            : <><Send className="w-4 h-4" /> إرسال للمراجعة</>
+                          }
+                        </Button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-            </motion.div>
-          </div>
+            </div>
+          </ModalPortal>
         )}
       </AnimatePresence>
     </div>
