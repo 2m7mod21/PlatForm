@@ -9,7 +9,7 @@ import {
    TrendingUp, Zap, Star, ShieldCheck, Timer, History, Sparkles, GraduationCap,
    Download, HelpCircle, FileText, MousePointer2, Settings2
 } from "lucide-react";
-import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
+import { motion, useReducedMotion, AnimatePresence, Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import Image from "next/image";
@@ -86,12 +86,12 @@ export function ProgressPageClient({ initialData }: { initialData: ProgressPaylo
    const hours = Math.floor(globalStats.totalMins / 60);
    const mins = Math.round(globalStats.totalMins % 60);
 
-   const containerVariants = {
+   const containerVariants: Variants = {
       hidden: { opacity: 0 },
       show: { opacity: 1, transition: { staggerChildren: 0.05 } }
    };
 
-   const cardVariants = {
+   const cardVariants: Variants = {
       hidden: { opacity: 0, scale: 0.98, y: 10 },
       show: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } }
    };
