@@ -1,0 +1,281 @@
+{
+  "features": {
+
+    "auth": {
+      "label": "Authentication & Security",
+      "description": "Login, Registration, Password Reset, Device Tracking",
+      "required": true,
+      "pages": [
+        "src/app/(auth)/login",
+        "src/app/(auth)/register",
+        "src/app/(auth)/forgot-password",
+        "src/app/(auth)/reset-password",
+        "src/app/(auth)/pending-approval",
+        "src/app/maintenance",
+        "src/app/about",
+        "src/app/privacy",
+        "src/app/admin-login"
+      ],
+      "components": [
+        "src/components/auth",
+        "src/components/layout",
+        "src/components/providers",
+        "src/components/home",
+        "src/components/ui",
+        "src/components/shared"
+      ],
+      "extra_files": [
+        "src/hooks/useAuth.ts",
+        "src/hooks/useDeviceTracker.ts",
+        "src/hooks/useSessionTracker.ts",
+        "src/lib/supabase",
+        "src/lib/utils.ts",
+        "src/lib/themes.ts",
+        "src/lib/client-cache.ts",
+        "src/store/authStore.ts",
+        "src/types/database.ts",
+        "src/context/ThemeContext.tsx",
+        "src/i18n",
+        "src/app/actions/admin.ts",
+        "src/app/actions/settings.ts",
+        "src/app/layout.tsx",
+        "src/app/globals.css",
+        "src/app/page.tsx",
+        "src/app/error.tsx",
+        "src/app/global-error.tsx",
+        "src/app/loading.tsx",
+        "src/proxy.ts"
+      ],
+      "env_vars": [
+        "NEXT_PUBLIC_SUPABASE_URL",
+        "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "DATABASE_URL"
+      ]
+    },
+
+    "student_dashboard": {
+      "label": "Student Dashboard",
+      "description": "Main dashboard, Profile, Progress tracking",
+      "required": false,
+      "depends_on": ["auth"],
+      "pages": [
+        "src/app/(student)/dashboard",
+        "src/app/(student)/profile",
+        "src/app/(student)/progress",
+        "src/app/(student)/device-limit",
+        "src/app/(admin)/admin",
+        "src/app/(admin)/admin/analytics",
+        "src/app/(admin)/admin/announcements",
+        "src/app/(admin)/admin/tracking",
+        "src/app/(admin)/admin/settings",
+        "src/app/(admin)/admin/admins",
+        "src/app/(admin)/admin/support",
+        "src/app/(admin)/admin/users",
+        "src/app/(admin)/admin/users/[id]"
+      ],
+      "components": [
+        "src/components/dashboard",
+        "src/components/performance",
+        "src/components/admin",
+        "src/components/support"
+      ],
+      "extra_files": [
+        "src/lib/dashboard-types.ts",
+        "src/lib/leaderboard-logic.ts",
+        "src/app/(student)/layout.tsx",
+        "src/app/(admin)/layout.tsx",
+        "src/hooks/useSupport.ts",
+        "src/components/forum/ForumReplyPopup.tsx"
+      ],
+      "env_vars": [
+        "UPSTASH_REDIS_REST_URL"
+      ]
+    },
+
+    "courses": {
+      "label": "Courses & Learning",
+      "description": "Course library, Lesson player, Admin course management",
+      "required": false,
+      "depends_on": ["auth", "student_dashboard"],
+      "pages": [
+        "src/app/(student)/courses",
+        "src/app/(student)/courses/[id]",
+        "src/app/(student)/courses/[id]/learn",
+        "src/app/(student)/courses/[id]/checkout",
+        "src/app/(student)/courses/[id]/learn/results",
+        "src/app/(student)/my-courses",
+        "src/app/(admin)/admin/courses",
+        "src/app/(admin)/admin/courses/[id]/curriculum"
+      ],
+      "components": [
+        "src/components/course",
+        "src/components/learn",
+        "src/components/video"
+      ],
+      "extra_files": [
+        "src/lib/student-course-types.ts",
+        "src/app/actions/enrollment.ts",
+        "src/app/actions/progress.ts",
+        "src/types/youtube.ts"
+      ],
+      "env_vars": []
+    },
+
+    "quizzes": {
+      "label": "Quizzes & Exams",
+      "description": "Timed tests, results, manual grading by Admin",
+      "required": false,
+      "depends_on": ["auth", "courses"],
+      "pages": [
+        "src/app/(student)/quizzes",
+        "src/app/(student)/quizzes/[id]",
+        "src/app/(student)/quizzes/[id]/results",
+        "src/app/(student)/exam-results",
+        "src/app/quiz/[id]",
+        "src/app/public/quiz/[linkId]",
+        "src/app/(admin)/admin/quizzes",
+        "src/app/(admin)/admin/grading"
+      ],
+      "components": [
+        "src/components/quiz"
+      ],
+      "api_routes": [
+        "src/app/api/regrade"
+      ],
+      "extra_files": [
+        "src/app/actions/quiz.ts"
+      ],
+      "env_vars": []
+    },
+
+    "wallet": {
+      "label": "Wallet & Payments",
+      "description": "Balance recharge, Coupons, Financial logs",
+      "required": false,
+      "depends_on": ["auth"],
+      "pages": [
+        "src/app/(student)/wallet",
+        "src/app/(admin)/admin/payments",
+        "src/app/(admin)/admin/coupons"
+      ],
+      "components": [],
+      "api_routes": [
+        "src/app/api/payments/checkout",
+        "src/app/api/webhooks/paymob"
+      ],
+      "extra_files": [
+        "src/lib/paymob.ts",
+        "src/store/useCartStore.ts",
+        "src/app/actions/coupon.ts"
+      ],
+      "env_vars": [
+        "PAYMOB_API_KEY",
+        "PAYMOB_INTEGRATION_ID_CARD",
+        "PAYMOB_INTEGRATION_ID_WALLET",
+        "PAYMOB_INTEGRATION_ID_FAWRY"
+      ]
+    },
+
+    "certificates": {
+      "label": "Certificates",
+      "description": "Automatic PDF certificate generation",
+      "required": false,
+      "depends_on": ["auth", "courses"],
+      "pages": [
+        "src/app/(student)/certificates"
+      ],
+      "components": [],
+      "env_vars": []
+    },
+
+    "forum": {
+      "label": "Forum & Community",
+      "description": "Q&A, image uploads, categorized discussions",
+      "required": false,
+      "depends_on": ["auth"],
+      "pages": [
+        "src/app/(student)/forum",
+        "src/app/(student)/forum/[id]",
+        "src/app/(student)/forum/ask",
+        "src/app/(admin)/admin/forum",
+        "src/app/(admin)/admin/forum/categories",
+        "src/app/(admin)/admin/forum/questions",
+        "src/app/(admin)/admin/forum/settings"
+      ],
+      "components": [
+        "src/components/forum"
+      ],
+      "extra_files": [
+        "src/app/actions/forum.ts"
+      ],
+      "env_vars": []
+    },
+
+    "bookstore": {
+      "label": "Bookstore / Library",
+      "description": "Sell books, track orders, inventory management",
+      "required": false,
+      "depends_on": ["auth", "wallet"],
+      "pages": [
+        "src/app/(student)/bookstore",
+        "src/app/(student)/bookstore/[id]",
+        "src/app/(student)/bookstore/checkout",
+        "src/app/(admin)/admin/books"
+      ],
+      "components": [],
+      "env_vars": []
+    },
+
+    "parent_portal": {
+      "label": "Parent Portal",
+      "description": "Dedicated dashboard for parents to track students",
+      "required": false,
+      "depends_on": ["auth"],
+      "pages": [
+        "src/app/(auth)/parent/login",
+        "src/app/parent/dashboard"
+      ],
+      "components": [
+        "src/components/parent"
+      ],
+      "extra_files": [
+        "src/app/parent/layout.tsx"
+      ],
+      "env_vars": []
+    },
+
+    "pwa": {
+      "label": "PWA - Mobile App",
+      "description": "Installable app, Push notifications",
+      "required": false,
+      "depends_on": ["auth"],
+      "pages": [],
+      "components": [],
+      "extra_files": [
+        "public/manifest.json",
+        "public/sw.js"
+      ],
+      "env_vars": [
+        "VAPID_PUBLIC_KEY",
+        "VAPID_PRIVATE_KEY"
+      ]
+    },
+
+    "i18n": {
+      "label": "Multilingual Support",
+      "description": "Arabic, English, and Ammiya support",
+      "required": false,
+      "depends_on": ["auth"],
+      "pages": [],
+      "components": [],
+      "extra_files": [
+        "src/i18n/ar.json",
+        "src/i18n/en.json",
+        "src/i18n/ar-ammiya.json"
+      ],
+      "env_vars": []
+    }
+
+  }
+}

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أحمد حسن | Biology DNA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --secondary: #3498db;
+            --bg: #050810;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+        body {
+            height: 100vh;
+            background-color: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: white;
+        }
+
+        /* --- تصميم شريط الـ DNA الكامل --- */
+        .dna-wrapper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+            perspective: 1000px;
+            opacity: 0.5;
+        }
+
+        .dna {
+            position: relative;
+            width: 200px;
+            height: 100%;
+            transform-style: preserve-3d;
+            animation: rotateDNA 20s linear infinite;
+        }
+
+        @keyframes rotateDNA {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        .base {
+            position: absolute;
+            width: 150px;
+            height: 2px;
+            background: rgba(255,255,255,0.2);
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* إنشاء الروابط والكرات */
+        .base::before, .base::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            top: -4px;
+        }
+
+        .base::before {
+            left: 0;
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .base::after {
+            right: 0;
+            background: var(--secondary);
+            box-shadow: 0 0 15px var(--secondary);
+        }
+
+        /* توزيع درجات الـ DNA */
+        /* سنستخدم حلقة تكرار بسيطة في الـ CSS يدويًا */
+        .base:nth-child(1) { top: 5%; transform: translateX(-50%) rotateY(0deg); }
+        .base:nth-child(2) { top: 15%; transform: translateX(-50%) rotateY(30deg); }
+        .base:nth-child(3) { top: 25%; transform: translateX(-50%) rotateY(60deg); }
+        .base:nth-child(4) { top: 35%; transform: translateX(-50%) rotateY(90deg); }
+        .base:nth-child(5) { top: 45%; transform: translateX(-50%) rotateY(120deg); }
+        .base:nth-child(6) { top: 55%; transform: translateX(-50%) rotateY(150deg); }
+        .base:nth-child(7) { top: 65%; transform: translateX(-50%) rotateY(180deg); }
+        .base:nth-child(8) { top: 75%; transform: translateX(-50%) rotateY(210deg); }
+        .base:nth-child(9) { top: 85%; transform: translateX(-50%) rotateY(240deg); }
+        .base:nth-child(10) { top: 95%; transform: translateX(-50%) rotateY(270deg); }
+
+        /* --- محتوى الصفحة --- */
+        main {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            background: rgba(5, 8, 16, 0.7);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            background: linear-gradient(to bottom, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            font-size: 1rem;
+            margin-bottom: 30px;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .btn-login {
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .btn-login:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .btn-signup {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .btn-signup:hover {
+            box-shadow: 0 0 20px var(--primary);
+            transform: scale(1.05);
+        }
+
+        footer {
+            position: absolute;
+            bottom: 20px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- خلفية الـ DNA -->
+    <div class="dna-wrapper">
+        <div class="dna">
+            <div class="base"></div>
+            <div class="base"></div>
+            <div class="base"></div>
+            <div class="base"></div>
+            <div class="base"></div>
+            <div class="base"></div>
+            <div class="base"></div>
+            <div class="base"></div>
+            <div class="base"></div>
+            <div class="base"></div>
+        </div>
+    </div>
+
+    <main>
+        <h1>أحمد حسن</h1>
+        <p>Biology Online Exams</p>
+        
+        <div class="btn-group">
+            <a href="#" class="btn btn-login">تسجيل الدخول</a>
+            <a href="#" class="btn btn-signup">إنشاء حساب</a>
+        </div>
+    </main>
+
+    <footer>
+        &lt;/ Developed By Mahmoud &gt;
+    </footer>
+
+</body>
+</html>

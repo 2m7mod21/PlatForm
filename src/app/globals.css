@@ -1,0 +1,600 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-border: var(--border);
+  --color-foreground-secondary: var(--muted-foreground);
+
+  /* Primary Colors */
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-light: var(--primary-light);
+  --color-primary-muted: var(--primary-muted);
+  --color-primary-foreground: var(--primary-foreground);
+
+  /* Banner Colors */
+  --color-banner-from: var(--banner-from);
+  --color-banner-to: var(--banner-to);
+
+  /* Nav Colors */
+  --color-nav-active-bg: var(--nav-active-bg);
+  --color-nav-active-text: var(--nav-active-text);
+
+  --font-sans: var(--font-playpen), ui-sans-serif, system-ui;
+  --font-mono: var(--font-geist-mono);
+
+  /* Status Colors */
+  --color-status-active: var(--status-active);
+  --color-status-success: var(--status-success);
+  --color-status-warning: var(--status-warning);
+  --color-status-error: var(--status-error);
+}
+
+:root {
+  /* Core Colors - SaaS Inspired */
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --radius: 1rem;
+
+  /* Primary Colors - Purple Theme */
+  --primary: #a855f7;
+  --primary-rgb: 168, 85, 247;
+  --primary-dark: #7e22ce;
+  --primary-light: #d8b4fe;
+  --primary-muted: rgba(168, 85, 247, 0.08);
+  --primary-soft: rgba(168, 85, 247, 0.05);
+  --primary-glow: rgba(168, 85, 247, 0.12);
+  --primary-foreground: #ffffff;
+
+  /* Secondary Colors */
+  --secondary: #6366F1;
+  --secondary-rgb: 99, 102, 241;
+  --secondary-dark: #4F46E5;
+  --secondary-light: #818CF8;
+
+  --brand-gradient: linear-gradient(135deg, var(--primary) 0%, #6366F1 100%);
+
+  /* Layout Surfaces */
+  --banner-from: #F1F5F9;
+  --banner-to: #F8FAFC;
+
+  --nav-active-bg: rgba(var(--primary-rgb), 0.08);
+  --nav-active-text: var(--primary);
+
+  /* Cards & Surfaces */
+  --card: #ffffff;
+  --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.02);
+  --card-shadow-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 20px 25px -5px rgba(0, 0, 0, 0.03);
+  --border: #E2E8F0;
+  --muted-foreground: #64748B;
+
+  /* Status Colors */
+  --status-active: var(--primary);
+  --status-success: #10B981;
+  --status-warning: #F59E0B;
+  --status-error: #EF4444;
+
+  /* UI Tokens */
+  --muted: #F1F5F9;
+  --accent: #F1F5F9;
+  --accent-foreground: #0F172A;
+
+  --popover: #ffffff;
+  --popover-foreground: #0F172A;
+
+  --input: #E2E8F0;
+  --ring: var(--primary);
+
+  color-scheme: light;
+}
+
+.dark,
+[data-theme='dark'] {
+  --background: #07090F;
+  --foreground: #F8FAFC;
+
+  --primary: #a855f7;
+  --primary-rgb: 168, 85, 247;
+  --primary-dark: #7e22ce;
+  --primary-light: #d8b4fe;
+  --primary-muted: rgba(168, 85, 247, 0.15);
+  --primary-soft: rgba(168, 85, 247, 0.12);
+  --primary-glow: rgba(168, 85, 247, 0.2);
+  --primary-foreground: #ffffff;
+
+  --secondary: #6366F1;
+  --secondary-rgb: 99, 102, 241;
+  --secondary-dark: #4F46E5;
+  --secondary-light: #818CF8;
+
+  --brand-gradient: linear-gradient(135deg, var(--primary) 0%, #6366F1 100%);
+
+  --banner-from: #080B14;
+  --banner-to: #07090F;
+
+  --nav-active-bg: rgba(var(--primary-rgb), 0.15);
+  --nav-active-text: var(--primary);
+
+  --card: #0C121E;
+  --card-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  --border: rgba(255, 255, 255, 0.05);
+  --muted-foreground: #94A3B8;
+
+  --status-active: var(--primary);
+  --status-success: #10B981;
+  --status-warning: #F59E0B;
+  --status-error: #EF4444;
+
+  --muted: #0F172A;
+  --accent: #1E293B;
+  --accent-foreground: #F8FAFC;
+
+  --popover: #0C121E;
+  --popover-foreground: #F8FAFC;
+
+  --input: #1E293B;
+  --ring: var(--primary);
+
+  color-scheme: dark;
+}
+
+
+
+
+.ArabicFont {
+  font-family: var(--font-playpen), sans-serif;
+}
+
+body {
+  font-family: var(--font-playpen), sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+html {
+  scrollbar-gutter: stable;
+  overflow-x: hidden;
+}
+
+/* ─── Theme transition: only animate color/bg — NOT layout or transform ─── */
+/* Using 'all' would cause layout recalculation on every property change      */
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    fill 0.3s ease,
+    stroke 0.3s ease !important;
+  /* Explicitly exclude transform, width, height, etc. */
+}
+
+
+/* ─── Touch performance: removes 300ms tap delay on iOS/Android ─────── */
+button,
+a,
+[role="button"],
+[role="link"],
+label,
+select,
+input[type="submit"],
+input[type="button"],
+input[type="checkbox"],
+input[type="radio"] {
+  touch-action: manipulation;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom scrollbar for elements that should show it */
+.custom-scrollbar::-webkit-scrollbar,
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track,
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb,
+.dark ::-webkit-scrollbar-thumb,
+[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: #334155;
+  border: 1px solid var(--background);
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover,
+.dark ::-webkit-scrollbar-thumb:hover,
+[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Animated gradient text */
+@keyframes gradient-shift {
+
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 3s ease infinite;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 1024px) {
+  .glass {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+}
+
+.dark .glass {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 3s infinite;
+}
+
+/* ─── DYNAMIC BACKGROUND ─── */
+.bg-mesh-container {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  background-color: var(--background);
+  background-attachment: fixed;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-mesh-grid {
+  position: absolute;
+  inset: -100px;
+  background-image:
+    linear-gradient(rgba(var(--primary-rgb), 0.1) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, rgba(var(--primary-rgb), 0.1) 1.5px, transparent 1.5px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 80%);
+}
+
+.bg-mesh-glow {
+  position: absolute;
+  width: 1000px;
+  height: 1000px;
+  background-image: radial-gradient(circle at 50% 50%, rgba(var(--primary-rgb), 0.08), transparent 70%);
+  filter: blur(100px);
+  border-radius: 50%;
+}
+
+@media (min-width: 1024px) {
+  .bg-mesh-grid {
+    transform: perspective(600px) rotateX(25deg);
+    animation: mesh-move 20s linear infinite;
+  }
+
+  .bg-mesh-glow {
+    animation: mesh-glow 15s ease-in-out infinite alternate;
+  }
+}
+
+.bg-noise {
+  position: fixed;
+  inset: 0;
+  z-index: -9;
+  opacity: 0.035;
+  pointer-events: none;
+  display: none;
+  /* Disabled on mobile for performance */
+}
+
+@media (min-width: 1024px) {
+  .bg-noise {
+    display: block;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@keyframes mesh-move {
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: 0 60px;
+  }
+}
+
+@keyframes mesh-glow {
+  0% {
+    transform: translate(-30%, -30%) scale(1);
+  }
+
+  100% {
+    transform: translate(30%, 30%) scale(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .bg-mesh-grid,
+  .bg-mesh-glow,
+  .animate-gradient,
+  .animate-shimmer {
+    animation: none !important;
+  }
+
+  .theme-transition *,
+  .theme-transition *::before,
+  .theme-transition *::after {
+    transition: none !important;
+  }
+
+  /* Disable heavy glass blur for users who prefer reduced motion */
+  .glass {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ─── iOS smooth scrolling ──────────────────────────────────────────────── */
+.no-scrollbar,
+.custom-scrollbar,
+[class*="overflow-y-auto"],
+[class*="overflow-x-auto"] {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ─── CSS Containment: limits repaint scope on course/stat cards ─────────── */
+/* Apply to repeated card patterns to reduce browser paint area */
+.glass,
+[class*="rounded-2xl"][class*="border"],
+[class*="rounded-3xl"][class*="border"] {
+  contain: layout style;
+}
+
+/* ─── Mobile Performance: skip rendering off-screen cards ───────────────── */
+/* content-visibility:auto tells the browser to skip layout/paint for cards  */
+/* that are outside the viewport — huge win on long quiz/course lists         */
+@media (max-width: 1023px) {
+
+  [class*="rounded-2xl"][class*="border"],
+  [class*="rounded-3xl"][class*="border"] {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 300px;
+    /* estimated card height to avoid scroll jumping */
+  }
+}
+
+/* ─── GPU hint for hover-animated elements ──────────────────────────────── */
+/* Prepares a GPU layer so hover transitions don't trigger a compositor cost */
+[class*="hover:-translate-y"],
+[class*="hover:scale-"],
+[class*="hover:rotate-"] {
+  will-change: transform;
+}
+
+
+
+
+
+/* ─────────────────────────────────────────────── */
+/* CUSTOM VIDEO PLAYER STYLES                      */
+/* ─────────────────────────────────────────────── */
+
+/* Volume slider */
+input[type='range'].accent-blue-500 {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.2);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].accent-blue-500::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #var(--primary);
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(var(--primary-rgb), 0.6);
+  transition: transform 0.15s ease;
+}
+
+input[type='range'].accent-blue-500::-webkit-slider-thumb:hover {
+  transform: scale(1.3);
+}
+
+input[type='range'].accent-blue-500::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #var(--primary);
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 0 6px rgba(var(--primary-rgb), 0.6);
+}
+
+/* Prevent text selection inside player */
+.yt-player-container {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Fullscreen styles */
+:fullscreen .yt-player-container,
+:-webkit-full-screen .yt-player-container {
+  width: 100vw !important;
+  height: 100vh !important;
+}
+
+
+/* ----------------------------------------------- */
+/* PROFESSIONAL VIDEO PLAYER & SECURITY GUARD      */
+/* ----------------------------------------------- */
+
+/* DevTools Guard Styles from h.html */
+.devtools-guard-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #07090F;
+  color: #ffffff;
+  text-align: center;
+  direction: rtl;
+  backdrop-filter: blur(20px);
+}
+
+.devtools-guard-overlay.is-visible {
+  display: flex;
+}
+
+.devtools-guard-box {
+  max-width: 520px;
+  border: 1px solid rgba(var(--primary-rgb), 0.4);
+  border-radius: 2rem;
+  padding: 40px;
+  background: #0C121E;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+}
+
+.devtools-guard-box h3 {
+  margin: 0 0 16px;
+  color: #var(--primary);
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.devtools-guard-box p {
+  margin: 0;
+  color: #8896B3;
+  line-height: 1.8;
+  font-weight: 600;
+}
+
+body.devtools-guard-locked {
+  overflow: hidden !important;
+}
+
+body.devtools-guard-locked [data-devtools-guard-root] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Vidstack Custom Theme */
+media-player {
+  --media-brand: #var(--primary);
+  --media-focus-ring-color: rgba(var(--primary-rgb), 0.5);
+  --media-control-bg: rgba(0, 0, 0, 0.6);
+  --media-button-icon-color: #ffffff;
+  --media-time-color: #ffffff;
+  --media-slider-track-bg: rgba(255, 255, 255, 0.3);
+  --media-slider-track-fill-color: var(--media-brand);
+  --media-slider-thumb-bg: #ffffff;
+  --media-menu-bg: #0C121E;
+  --media-menu-color: #ffffff;
+  --media-menu-button-hover-bg: rgba(255, 255, 255, 0.1);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.video-wrapper {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%;
+  /* 16:9 Aspect Ratio */
+  background-color: #000;
+  border-radius: 1rem;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.video-wrapper .vds-media {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The Professional Hide-Buttons Overlays */
+.video-wrapper .overlay-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  z-index: 10;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
+}
+
+.video-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 180px;
+  height: 60px;
+  z-index: 11;
+  pointer-events: auto;
+  /* Blocks clicks on YouTube branding */
+  background: transparent;
+}
