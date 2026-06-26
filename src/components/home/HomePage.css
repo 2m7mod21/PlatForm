@@ -625,6 +625,58 @@ section {
     transform: none !important;
     transition: none !important;
   }
+
+  /* ── تحسينات الأداء على الموبايل ── */
+
+  /* تقليل حجم الـ orbs وإلغاء الـ blur الثقيل */
+  .ahmed-alsharif-page .orb {
+    filter: blur(60px) !important;
+    opacity: 0.06 !important;
+  }
+  .ahmed-alsharif-page .orb-1 {
+    width: 300px !important;
+    height: 300px !important;
+  }
+  .ahmed-alsharif-page .orb-2 {
+    width: 250px !important;
+    height: 250px !important;
+  }
+
+  /* إيقاف الـ grid lines على الموبايل (عبء غير ضروري) */
+  .ahmed-alsharif-page .grid-lines {
+    display: none !important;
+  }
+
+  /* إيقاف كل animation على الموبايل */
+  .ahmed-alsharif-page .bg-glow-animated,
+  .ahmed-alsharif-page .arabic-particle,
+  .ahmed-alsharif-page .calligraphy-motif,
+  .ahmed-alsharif-page .math-sym {
+    display: none !important;
+    animation: none !important;
+  }
+
+  /* إلغاء backdrop-filter لأنه ثقيل على الموبايل */
+  .ahmed-alsharif-page nav {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--bg) !important;
+  }
+
+  /* تبسيط ظل صورة المدرس */
+  .ahmed-alsharif-page .teacher-img-glow {
+    display: none !important;
+  }
+
+  /* تقليل padding الأقسام */
+  section {
+    padding: 40px 4% !important;
+  }
+
+  /* إلغاء will-change على الموبايل */
+  .ahmed-alsharif-page .reveal {
+    will-change: auto !important;
+  }
 }
 
 .ahmed-alsharif-page .reveal.visible {
