@@ -28,9 +28,9 @@ export function HomeGrades() {
           </div>
           <div className="features-grid">
             {[
-              { id: 'sec1', name: 'الأول الثانوي', desc: 'تأسيس قوي في الرياضيات ومنهج متطور لمواكبة النظام الجديد' },
-              { id: 'sec2', name: 'الثاني الثانوي', desc: 'شرح مفصل لجميع فروع الرياضيات (بحتة وتطبيقية) للقسمين العلمي والأدبي' },
-              { id: 'sec3', name: 'الثالث الثانوي', desc: 'الطريق للدرجة النهائية والتميز في الثانوية العامة مع أقوى المراجعات' },
+              { id: 'sec1', name: 'الأول الثانوي', desc: '' },
+              { id: 'sec2', name: 'الثاني الثانوي', desc: '' },
+              { id: 'sec3', name: 'الثالث الثانوي', desc: '' },
             ].map((grade) => (
               <div key={grade.id} className="feature-card">
                 <div className="feature-icon-box"><BookOpen /></div>

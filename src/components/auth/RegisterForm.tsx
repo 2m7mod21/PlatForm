@@ -344,7 +344,7 @@ export function RegisterForm() {
             height={80} 
             className="mb-2 object-contain"
           />
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">انضم إلينا الآن 🚀</h1>
+          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">انضم إلينا الآن </h1>
           <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-medium">خطوات بسيطة تفصلك عن أقوى تجربة تعليمية مع مستر مسعود شوقي</p>
       </div>
 

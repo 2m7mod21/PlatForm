@@ -362,26 +362,26 @@ export default function StudentDashboardClient({
 
   return (
     <div className="space-y-6 pb-10 max-w-[1400px] mx-auto rtl" dir="rtl">
-      <div className="relative h-44 bg-primary rounded-3xl p-6 shadow-2xl flex flex-col justify-between text-primary-foreground">
+      {/* ── بطاقة الترحيب ── */}
+      <div className="relative bg-primary rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col justify-between text-primary-foreground gap-4">
         <div className="absolute inset-0 bg-black/10 pointer-events-none rounded-3xl" />
+        {/* الصف العلوي */}
         <div className="flex items-start justify-between w-full">
           <div className="text-right">
-            <h2 className="text-xl md:text-2xl font-black">أهلًا بيك، {profile?.full_name?.split(" ")[0] || "بطلنا"}</h2>
-            <p className="text-[13px] opacity-70 font-medium mt-1">جاهز لمغامرتنا النهارده؟</p>
+            <h2 className="text-lg sm:text-2xl font-black">أهلًا بيك، {profile?.full_name?.split(" ")[0] || "بطلنا"} 👋</h2>
+            <p className="text-[12px] opacity-70 font-medium mt-0.5">جاهز لمغامرتنا النهارده؟</p>
           </div>
-          <div className="relative">
-            <button onClick={() => setShowNotifs(!showNotifs)} className="relative w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all active:scale-95">
-              <Bell className="w-5 h-5 text-white" />
-              {notifCount > 0 && <span className="absolute -top-1 -right-1 w-5 h-5 bg-rose-500 text-white rounded-full flex items-center justify-center text-[10px] font-bold border-2 border-primary">{notifCount}</span>}
-            </button>
-          </div>
+          <button onClick={() => setShowNotifs(!showNotifs)} className="relative w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-all active:scale-95 shrink-0">
+            <Bell className="w-5 h-5 text-white" />
+            {notifCount > 0 && <span className="absolute -top-1 -right-1 w-5 h-5 bg-rose-500 text-white rounded-full flex items-center justify-center text-[10px] font-bold border-2 border-primary">{notifCount}</span>}
+          </button>
         </div>
-
-        <div className="flex items-end justify-between w-full">
+        {/* الصف السفلي: الرصيد + الأزرار */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col text-right">
             <span className="text-[10px] opacity-50 uppercase tracking-widest font-bold">رصيدك الحالي بالمحفظة</span>
-            <div className="flex items-center gap-2">
-              <span className="text-2xl font-black tabular-nums">{profile?.wallet_balance?.toLocaleString("en-US", { minimumFractionDigits: 2 }) || "0.00"}</span>
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-xl sm:text-2xl font-black tabular-nums">{profile?.wallet_balance?.toLocaleString("en-US", { minimumFractionDigits: 2 }) || "0.00"}</span>
               <span className="text-xs font-bold opacity-60">جنيه مصري</span>
             </div>
           </div>
@@ -398,13 +398,13 @@ export default function StudentDashboardClient({
                   await fetchDashboardData();
                 }
               }}
-              className="bg-white/10 text-white border-white/20 px-4 py-2.5 h-auto rounded-xl font-bold text-sm shadow-xl hover:bg-white/20 transition-all flex gap-2 items-center"
+              className="bg-white/10 text-white border-white/20 px-3 py-2 h-9 rounded-xl font-bold text-xs shadow-xl hover:bg-white/20 transition-all flex gap-1.5 items-center"
             >
-              <RefreshCw className={cn("w-4 h-4", loading && "animate-spin")} />
-              تحديث البيانات
+              <RefreshCw className={cn("w-3.5 h-3.5", loading && "animate-spin")} />
+              تحديث
             </Button>
             <Link href="/wallet">
-              <button className="bg-primary-foreground text-primary px-6 py-2.5 rounded-xl font-bold text-sm shadow-xl hover:scale-105 active:scale-95 transition-all">شحن المحفظة</button>
+              <button className="bg-primary-foreground text-primary px-4 py-2 h-9 rounded-xl font-bold text-xs shadow-xl hover:scale-105 active:scale-95 transition-all whitespace-nowrap">شحن المحفظة</button>
             </Link>
           </div>
         </div>
@@ -412,32 +412,32 @@ export default function StudentDashboardClient({
 
       <div className="grid lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 space-y-6">
-          <div className="relative overflow-hidden bg-card rounded-[2.5rem] p-8 border-2 border-[var(--border)] shadow-[var(--card-shadow)] group">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="space-y-2 text-right">
+          <div className="relative overflow-hidden bg-card rounded-[2rem] p-5 sm:p-8 border-2 border-[var(--border)] shadow-[var(--card-shadow)]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1 text-right">
                 <div className="flex items-center gap-3 justify-end">
-                  <h3 className="font-black text-xl text-[var(--foreground)] tracking-tight">إنجازك الدراسي الكلي</h3>
-                  <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground"><TrendingUp className="w-5 h-5" /></div>
+                  <h3 className="font-black text-base sm:text-xl text-[var(--foreground)] tracking-tight">إنجازك الدراسي الكلي</h3>
+                  <div className="w-9 h-9 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shrink-0"><TrendingUp className="w-5 h-5" /></div>
                 </div>
-                <p className="text-[11px] text-[var(--foreground)]/70 font-black">يتم تحديث هذا المؤشر تلقائيًا بناءً على الدروس والاختبارات التي تنهيها</p>
+                <p className="text-[11px] text-[var(--foreground)]/70 font-black">يتم تحديث هذا المؤشر تلقائيًا بناءً على الدروس والاختبارات</p>
               </div>
-              <div className="flex items-center gap-4 bg-[var(--muted)] px-6 py-3 rounded-2xl border border-[var(--border)]">
-                <span className="text-3xl font-black text-primary tabular-nums" dir="ltr">%{totalProgress}</span>
-                <div className="w-px h-8 bg-[var(--border)]" />
-                <span className="text-[9px] font-black text-[var(--muted-foreground)] uppercase tracking-widest leading-tight">المستوى الحالي</span>
+              <div className="flex items-center gap-3 bg-[var(--muted)] px-4 py-2.5 rounded-2xl border border-[var(--border)] self-start sm:self-auto shrink-0">
+                <span className="text-2xl sm:text-3xl font-black text-primary tabular-nums" dir="ltr">%{totalProgress}</span>
+                <div className="w-px h-7 bg-[var(--border)]" />
+                <span className="text-[9px] font-black text-[var(--muted-foreground)] uppercase tracking-widest leading-tight">المستوى<br/>الحالي</span>
               </div>
             </div>
-            <div className="mt-8 relative h-4 bg-[var(--muted)] rounded-full overflow-hidden p-[2px]">
+            <div className="mt-5 relative h-3.5 bg-[var(--muted)] rounded-full overflow-hidden">
               <motion.div initial={{ width: 0 }} animate={{ width: `${totalProgress}%` }} transition={{ duration: 1.5, ease: "circOut" }} className="absolute inset-y-0 right-0 bg-primary rounded-full shadow-[0_0_15px_rgba(var(--primary-rgb),0.4)]" />
             </div>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {stats.map((stat) => (
-              <motion.div key={stat.label} whileHover={{ y: -4 }} className="bg-card p-4 rounded-2xl border-2 border-[var(--border)] shadow-[var(--card-shadow)] group flex flex-col items-center gap-2">
-                <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", stat.bg, stat.color)}><stat.icon className="w-5 h-5" /></div>
+              <motion.div key={stat.label} whileHover={{ y: -3 }} className="bg-card p-3 sm:p-4 rounded-2xl border-2 border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col items-center gap-2">
+                <div className={cn("w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0", stat.bg, stat.color)}><stat.icon className="w-4 h-4 sm:w-5 sm:h-5" /></div>
                 <div className="text-center">
-                  <p className="text-xl font-black text-[var(--foreground)] tabular-nums">{stat.value}</p>
-                  <p className="text-[9px] font-bold text-[var(--foreground)]/60 uppercase tracking-widest">{stat.label}</p>
+                  <p className="text-lg sm:text-xl font-black text-[var(--foreground)] tabular-nums">{stat.value}</p>
+                  <p className="text-[8px] sm:text-[9px] font-bold text-[var(--foreground)]/60 uppercase tracking-wider leading-tight">{stat.label}</p>
                 </div>
               </motion.div>
             ))}
@@ -445,11 +445,11 @@ export default function StudentDashboardClient({
         </div>
 
         <div className="lg:col-span-4 space-y-6">
-          <div className="bg-primary p-6 rounded-3xl text-primary-foreground space-y-4 shadow-xl text-right relative overflow-hidden">
+          <div className="bg-primary p-5 sm:p-6 rounded-3xl text-primary-foreground space-y-3 shadow-xl text-right relative overflow-hidden">
             <div className="absolute inset-0 bg-black/20 pointer-events-none" />
-            <h3 className="font-bold text-md flex items-center gap-2 justify-end relative z-10">تحفيز اليوم <Award className="w-5 h-5 opacity-80" /></h3>
-            <p className="text-white/70 text-xs italic leading-relaxed">&quot;إن الطريق إلى القمة يتطلب صبرًا ومثابرة، وأنت الآن في منتصف هذا الطريق، لا تتوقف فالنهاية مذهلة.&quot;</p>
-            <div className="pt-2"><span className="text-[10px] font-bold">- Mr. Ahmed Hassan</span></div>
+            <h3 className="font-bold text-sm flex items-center gap-2 justify-end relative z-10">تحفيز اليوم <Award className="w-5 h-5 opacity-80" /></h3>
+            <p className="text-white/70 text-xs italic leading-relaxed relative z-10">&quot;إن الطريق إلى القمة يتطلب صبرًا ومثابرة، وأنت الآن في منتصف هذا الطريق، لا تتوقف فالنهاية مذهلة.&quot;</p>
+            <div className="relative z-10 pt-1"><span className="text-[10px] font-bold">- مستر مسعود شوقي</span></div>
           </div>
 
           {/* <Leaderboard students={leaderboard} nextUpdateAt={nextUpdateAt} /> */}

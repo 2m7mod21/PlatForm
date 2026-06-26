@@ -15,9 +15,9 @@ export function HomeFooter() {
     <footer id="contact">
       <div className="footer-grid-container" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '40px', maxWidth: '1280px', margin: '0 auto' }}>
         <div className="footer-col">
-          <Link href="/" className="nav-logo" style={{ marginBottom: '24px' }}>أ. <span>مسعود</span></Link>
+          <Link href="/" className="nav-logo" style={{ marginBottom: '24px' }}>منصة <span>عيون الصقر</span></Link>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: '1.8', fontWeight: 600, maxWidth: '280px' }}>
-            منصة تعليمية متخصصة في تدريس مادة الرياضيات للمرحلة الإعدادية والثانوية بأحدث الوسائل التعليمية.
+            منصة تعليمية متخصصة في تدريس اللغة العربية للمرحلة الثانوية بأحدث الوسائل التعليمية.
           </p>
         </div>
 
