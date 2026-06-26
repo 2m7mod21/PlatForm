@@ -72,7 +72,7 @@ export default function AdminForumCategories() {
   return (
     <div className="space-y-8 rtl pb-20" dir="rtl">
       {/* Header */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-sm relative overflow-hidden group">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-[var(--card)] p-8 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-sm relative overflow-hidden group">
          <div className="absolute top-0 right-0 w-40 h-40 bg-emerald-500/10 blur-3xl rounded-full" />
          
          <div className="text-right z-10 shrink-0">
@@ -80,10 +80,10 @@ export default function AdminForumCategories() {
                <ArrowRight className="w-3.5 h-3.5 rotate-180" />
                إدارة المنتدى
             </Link>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+            <h1 className="text-3xl font-black text-[var(--foreground)] flex items-center gap-3">
                أقسام ووسوم المنتدى
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mt-2">
+            <p className="text-[var(--muted-foreground)] text-sm font-medium mt-2">
                قم بتصنيف الأسئلة وتسهيل وصول الطلاب للمعلومات الصحيحة.
             </p>
          </div>
@@ -92,7 +92,7 @@ export default function AdminForumCategories() {
             <Folders className="w-10 h-10 text-emerald-600" />
             <div className="text-right">
                <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">إجمالي الأقسام</p>
-               <p className="text-xl font-black text-slate-900 dark:text-white tabular-nums">{categories.length}</p>
+               <p className="text-xl font-black text-[var(--foreground)] tabular-nums">{categories.length}</p>
             </div>
          </div>
       </div>
@@ -100,8 +100,8 @@ export default function AdminForumCategories() {
       <div className="grid lg:grid-cols-3 gap-8">
          {/* Add New Category Form */}
          <div className="lg:col-span-1">
-            <form onSubmit={handleAddCategory} className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-lg space-y-6 text-right">
-               <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 flex-row-reverse">
+            <form onSubmit={handleAddCategory} className="bg-[var(--card)] p-8 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-lg space-y-6 text-right">
+               <h3 className="text-lg font-black text-[var(--foreground)] flex items-center gap-2 flex-row-reverse">
                   <FolderPlus className="w-5.5 h-5.5 text-indigo-500" />
                   إضافة قسم جديد
                </h3>
@@ -113,7 +113,7 @@ export default function AdminForumCategories() {
                     value={newCatName}
                     onChange={(e) => setNewCatName(e.target.value)}
                     placeholder="مثال: أسئلة اللغة العربية"
-                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-2xl py-3.5 px-5 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-right"
+                    className="w-full bg-[var(--muted)] border border-[var(--border)] rounded-2xl py-3.5 px-5 text-sm font-bold text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-right"
                   />
                </div>
 
@@ -124,7 +124,7 @@ export default function AdminForumCategories() {
                     value={newCatSlug}
                     onChange={(e) => setNewCatSlug(e.target.value)}
                     placeholder="مثال: physics-q"
-                    className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-2xl py-3.5 px-5 text-sm font-bold text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-right"
+                    className="w-full bg-[var(--muted)] border border-[var(--border)] rounded-2xl py-3.5 px-5 text-sm font-bold text-[var(--foreground)] font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-right"
                   />
                </div>
 
@@ -144,33 +144,33 @@ export default function AdminForumCategories() {
 
          {/* Categories List */}
          <div className="lg:col-span-2">
-            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-xl overflow-hidden">
+            <div className="bg-[var(--card)] rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-xl overflow-hidden">
                <div className="p-6 border-b border-slate-50 dark:border-slate-800 flex items-center justify-between flex-row-reverse">
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest flex items-center gap-2 flex-row-reverse">
+                  <h3 className="text-sm font-black text-[var(--foreground)] uppercase tracking-widest flex items-center gap-2 flex-row-reverse">
                      <Folders className="w-4 h-4 text-emerald-500" />
                      الأقسام المتاحة حالياً
                   </h3>
                   <div className="relative group">
                      <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
-                     <input type="text" placeholder="ابحث..." className="bg-slate-50 dark:bg-slate-800 py-1.5 pr-8 pl-4 rounded-xl text-[10px] font-bold text-right" />
+                     <input type="text" placeholder="ابحث..." className="bg-[var(--muted)] py-1.5 pr-8 pl-4 rounded-xl text-[10px] font-bold text-right" />
                   </div>
                </div>
 
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-slate-50 dark:bg-slate-800">
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[var(--muted)]">
                   {categories.map((cat) => (
-                    <div key={cat.id} className="bg-white dark:bg-slate-900 p-6 flex items-center justify-between group hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                    <div key={cat.id} className="bg-[var(--card)] p-6 flex items-center justify-between group hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
                        <div className="flex items-center gap-4 flex-row-reverse">
-                          <div className="w-12 h-12 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-center text-xl shadow-sm border border-slate-100 dark:border-slate-800 transition-transform group-hover:scale-110">
+                          <div className="w-12 h-12 bg-[var(--muted)] rounded-2xl flex items-center justify-center text-xl shadow-sm border border-[var(--border)] transition-transform group-hover:scale-110">
                              {cat.icon || "📂"}
                           </div>
                           <div className="text-right">
-                             <h4 className="font-black text-slate-900 dark:text-white text-base mb-0.5 group-hover:text-indigo-600 transition-colors">{cat.name}</h4>
+                             <h4 className="font-black text-[var(--foreground)] text-base mb-0.5 group-hover:text-indigo-600 transition-colors">{cat.name}</h4>
                              <p className="text-[10px] font-bold text-slate-400 font-mono">/forum?category={cat.slug}</p>
                           </div>
                        </div>
                        
                        <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <button className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-indigo-600 transition-all border border-slate-100 dark:border-slate-700">
+                          <button className="p-2 rounded-xl bg-[var(--muted)] text-slate-400 hover:text-indigo-600 transition-all border border-[var(--border)]">
                              <FileEdit className="w-4 h-4" />
                           </button>
                           <button className="p-2 rounded-xl bg-rose-50 dark:bg-rose-900/20 text-rose-500 hover:bg-rose-500 hover:text-white transition-all border border-transparent">

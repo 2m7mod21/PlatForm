@@ -18,7 +18,7 @@ const staticContent = {
       </section>
       
       <section>
-        <h3 class="text-2xl font-bold text-slate-800 dark:text-white mb-3">لماذا تختارنا؟</h3>
+        <h3 class="text-2xl font-bold text-[var(--foreground)] mb-3">لماذا تختارنا؟</h3>
         <ul class="list-disc pr-6 space-y-2">
           <li>شروحات فيديو حديثة بدقة 4K تضمن وصول المعلومة بأفضل جودة.</li>
           <li>متابعة دورية وتقارير مستمرة تصل لولي الأمر لمواكبة مستوى الطالب.</li>
@@ -36,7 +36,7 @@ const staticContent = {
       </section>
       
       <section>
-        <h3 class="text-2xl font-bold text-slate-800 dark:text-white mb-3">Why Choose Us?</h3>
+        <h3 class="text-2xl font-bold text-[var(--foreground)] mb-3">Why Choose Us?</h3>
         <ul class="list-disc pl-6 space-y-2">
           <li>Modern 4K video explanations for best learning quality.</li>
           <li>Regular follow-ups and student reports for parents.</li>
@@ -64,7 +64,7 @@ export default function AboutPage() {
            </div>
            
            <div className="space-y-4">
-              <h1 className="text-5xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tighter">
+              <h1 className="text-5xl md:text-7xl font-black text-[var(--foreground)] tracking-tighter">
                 {isRTL ? staticContent.title_ar : staticContent.title_en}
               </h1>
               <div className="h-1.5 w-32 bg-primary rounded-full mx-auto"></div>
@@ -74,7 +74,7 @@ export default function AboutPage() {
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="bg-slate-50 dark:bg-slate-900 rounded-[4rem] p-12 md:p-20 shadow-2xl border border-slate-100 dark:border-slate-800 relative z-10"
+          className="bg-[var(--muted)] rounded-[4rem] p-12 md:p-20 shadow-2xl border border-[var(--border)] relative z-10"
         >
           <div className="prose prose-slate dark:prose-invert max-w-none">
             <div 
@@ -85,7 +85,7 @@ export default function AboutPage() {
             />
           </div>
           
-          <div className="mt-16 flex flex-col md:flex-row items-center justify-between gap-8 pt-10 border-t border-slate-200 dark:border-slate-800">
+          <div className="mt-16 flex flex-col md:flex-row items-center justify-between gap-8 pt-10 border-t border-[var(--border)]">
              <div className="flex items-center gap-6">
                 <div className="flex -space-x-4 rtl:space-x-reverse">
                    {[1,2,3,4].map(i => (

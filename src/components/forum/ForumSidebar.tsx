@@ -31,7 +31,7 @@ export function ForumSidebar({
       {showComposeLink ? (
         <Link
           href="/forum/ask"
-          className="flex items-center justify-center gap-2 rounded-3xl bg-primary px-5 py-4 text-sm font-black text-primary shadow-xl shadow-primary/20 transition hover:opacity-90"
+          className="flex items-center justify-center gap-2 rounded-3xl bg-primary px-5 py-4 text-sm font-black text-primary-foreground shadow-xl shadow-primary/20 transition hover:opacity-90 active:scale-95"
         >
           <PlusCircle className="h-5 w-5" />
           اطرح سؤالًا جديدًا
@@ -68,7 +68,7 @@ export function ForumSidebar({
               "flex w-full items-center justify-between rounded-2xl border p-3 transition-all group flex-row-reverse",
               isActive
                 ? "border-indigo-500 bg-indigo-50 shadow-sm dark:border-indigo-500 dark:bg-indigo-500/10"
-                : "border-card-border hover:border-indigo-300 hover:bg-slate-50 dark:hover:bg-indigo-500/5",
+                : "border-[var(--border)] hover:border-indigo-300 hover:bg-[var(--muted)]",
             );
 
             const cardContent = (

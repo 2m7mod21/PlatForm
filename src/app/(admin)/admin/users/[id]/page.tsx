@@ -151,7 +151,7 @@ export default function StudentProfilePage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-20 rtl" dir="rtl">
       {/* Header */}
-      <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
+      <div className="bg-[var(--card)] border-b border-[var(--border)] sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button 
@@ -165,7 +165,7 @@ export default function StudentProfilePage() {
                 {(profile.full_name_ar || profile.full_name || "?")[0]}
               </div>
               <div>
-                <h1 className="text-xl font-black text-slate-900 dark:text-white leading-none mb-1">
+                <h1 className="text-xl font-black text-[var(--foreground)] leading-none mb-1">
                   {profile.full_name_ar || profile.full_name}
                 </h1>
                 <div className="flex items-center gap-2">
@@ -201,12 +201,12 @@ export default function StudentProfilePage() {
             { label: "محاولات الاختبارات", value: summary?.totalQuizAttempts || 0, icon: Target, color: "text-amber-600", bg: "bg-amber-50 dark:bg-amber-900/20" },
             { label: "الشهادات المحصلة", value: summary?.totalCertificates || 0, icon: Award, color: "text-primary", bg: "bg-primary" },
           ].map((stat, i) => (
-            <motion.div key={i} variants={item} className={cn("p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm flex items-center gap-4")}>
+            <motion.div key={i} variants={item} className={cn("p-6 rounded-[2rem] border border-[var(--border)] bg-[var(--card)] shadow-sm flex items-center gap-4")}>
               <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0", stat.bg)}>
                 <stat.icon className={cn("w-6 h-6", stat.color)} />
               </div>
               <div className="text-right">
-                <p className="text-2xl font-black text-slate-900 dark:text-white">{stat.value}</p>
+                <p className="text-2xl font-black text-[var(--foreground)]">{stat.value}</p>
                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{stat.label}</p>
               </div>
             </motion.div>
@@ -230,22 +230,22 @@ export default function StudentProfilePage() {
                     placeholder="ابحث عن كورس..."
                     value={courseSearch}
                     onChange={(e) => setCourseSearch(e.target.value)}
-                    className="w-full pr-10 pl-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold"
+                    className="w-full pr-10 pl-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold"
                   />
                 </div>
               </div>
               
               <div className="grid sm:grid-cols-2 gap-4">
                 {filteredCourses.length === 0 ? (
-                  <div className="col-span-2 py-10 bg-white dark:bg-slate-900 rounded-[2rem] border border-dashed border-slate-200 dark:border-slate-800 text-center">
+                  <div className="col-span-2 py-10 bg-[var(--card)] rounded-[2rem] border border-dashed border-[var(--border)] text-center">
                     <p className="text-slate-400 font-bold">لا يوجد نتائج بحث</p>
                   </div>
                 ) : (
                   filteredCourses.map((c) => (
-                    <div key={c.id} className="bg-white dark:bg-slate-900 p-5 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm group">
+                    <div key={c.id} className="bg-[var(--card)] p-5 rounded-[2rem] border border-[var(--border)] shadow-sm group">
                       <div className="flex items-start justify-between gap-4 mb-4">
                          <div className="text-right">
-                            <h3 className="font-black text-sm text-slate-900 dark:text-white group-hover:text-primary transition-colors leading-tight">
+                            <h3 className="font-black text-sm text-[var(--foreground)] group-hover:text-primary transition-colors leading-tight">
                               {c.course?.title}
                             </h3>
                             <p className="text-[10px] font-bold text-slate-400 mt-1">{c.course?.subject} • {c.course?.grade_level}</p>
@@ -281,15 +281,15 @@ export default function StudentProfilePage() {
                     placeholder="ابحث عن اختبار..."
                     value={quizSearch}
                     onChange={(e) => setQuizSearch(e.target.value)}
-                    className="w-full pr-10 pl-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold"
+                    className="w-full pr-10 pl-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold"
                   />
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
+              <div className="bg-[var(--card)] rounded-[2rem] border border-[var(--border)] shadow-sm overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-right">
-                    <thead className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+                    <thead className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-[var(--border)]">
                       <tr>
                         <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">الاختبار</th>
                         <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">النتيجة</th>
@@ -297,14 +297,14 @@ export default function StudentProfilePage() {
                         <th className="px-6 py-4 text-[10px] font-black uppercase tracking-widest text-slate-400">التاريخ</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50">
+                    <tbody className="divide-y divide-slate-50 dark:divide-[var(--border)]/50">
                       {filteredQuizzes.length === 0 ? (
                         <tr><td colSpan={4} className="px-6 py-10 text-center text-slate-400 font-bold">لا يوجد بيانات</td></tr>
                       ) : (
                         filteredQuizzes.map((q) => (
                           <tr key={q.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
                             <td className="px-6 py-4">
-                              <p className="font-bold text-sm text-slate-900 dark:text-white">{q.title}</p>
+                              <p className="font-bold text-sm text-[var(--foreground)]">{q.title}</p>
                               <p className="text-[10px] text-slate-400">{q.total_score} نقطة محققة</p>
                             </td>
                             <td className="px-6 py-4 min-w-[150px]">
@@ -333,7 +333,7 @@ export default function StudentProfilePage() {
           {/* Sidebar (Right Column in LTR, Left in RTL) */}
           <div className="space-y-8">
             {/* Contact Details */}
-            <section className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm space-y-6">
+            <section className="bg-[var(--card)] p-6 rounded-[2rem] border border-[var(--border)] shadow-sm space-y-6">
               <h3 className="font-black text-lg flex items-center gap-2">
                 <User className="w-5 h-5 text-primary" />
                 معلومات التواصل
@@ -345,7 +345,7 @@ export default function StudentProfilePage() {
                   </div>
                   <div>
                     <p className="text-[10px] font-black text-slate-400 uppercase">هاتف الطالب</p>
-                    <p className="font-bold text-slate-900 dark:text-white" dir="ltr">{profile.phone}</p>
+                    <p className="font-bold text-[var(--foreground)]" dir="ltr">{profile.phone}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -354,7 +354,7 @@ export default function StudentProfilePage() {
                   </div>
                   <div>
                     <p className="text-[10px] font-black text-slate-400 uppercase">هاتف ولي الأمر</p>
-                    <p className="font-bold text-slate-900 dark:text-white" dir="ltr">{profile.parent_phone || "غير مسجل"}</p>
+                    <p className="font-bold text-[var(--foreground)]" dir="ltr">{profile.parent_phone || "غير مسجل"}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -363,7 +363,7 @@ export default function StudentProfilePage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[10px] font-black text-slate-400 uppercase">البريد الإلكتروني</p>
-                    <p className="font-bold text-slate-900 dark:text-white truncate">{profile.email || "بدون إيميل"}</p>
+                    <p className="font-bold text-[var(--foreground)] truncate">{profile.email || "بدون إيميل"}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -372,7 +372,7 @@ export default function StudentProfilePage() {
                   </div>
                   <div>
                     <p className="text-[10px] font-black text-slate-400 uppercase">تاريخ الانضمام</p>
-                    <p className="font-bold text-slate-900 dark:text-white">
+                    <p className="font-bold text-[var(--foreground)]">
                       {new Date(profile.created_at).toLocaleDateString("ar-EG")}
                     </p>
                   </div>
@@ -393,21 +393,21 @@ export default function StudentProfilePage() {
                     placeholder="التاريخ..."
                     value={sessionSearch}
                     onChange={(e) => setSessionSearch(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[10px] font-bold"
+                    className="w-full px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[10px] font-bold"
                   />
                 </div>
               </div>
               <div className="space-y-3 max-h-[600px] overflow-y-auto no-scrollbar pr-2">
                 {filteredSessions.length === 0 ? (
-                  <p className="text-center py-6 text-slate-400 text-xs font-bold bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800">لا يوجد جلسات مسجلة</p>
+                  <p className="text-center py-6 text-slate-400 text-xs font-bold bg-[var(--card)] rounded-2xl border border-[var(--border)]">لا يوجد جلسات مسجلة</p>
                 ) : (
                   filteredSessions.map((s, idx) => (
-                    <div key={idx} className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                    <div key={idx} className="bg-[var(--card)] p-4 rounded-2xl border border-[var(--border)] shadow-sm flex items-center justify-between">
                        <span className="text-xs font-black text-blue-600 bg-blue-50 dark:bg-blue-900/20 px-2 py-1 rounded-lg">
                          {formatMinutes(s.duration_minutes)}
                        </span>
                        <div className="text-right">
-                         <p className="text-[10px] font-black text-slate-900 dark:text-white">جلسة تعلم منصة</p>
+                         <p className="text-[10px] font-black text-[var(--foreground)]">جلسة تعلم منصة</p>
                          <p className="text-[9px] text-slate-400 font-bold">{new Date(s.created_at || s.started_at).toLocaleString("ar-EG")}</p>
                        </div>
                     </div>

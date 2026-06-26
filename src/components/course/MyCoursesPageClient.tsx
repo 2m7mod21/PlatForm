@@ -174,7 +174,7 @@ export default function MyCoursesPageClient({
   if (loading || authLoading || !isInitialized) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[70vh] gap-8">
-        <div className="w-16 h-16 border-4 border-slate-100 border-t-primary rounded-full animate-spin" />
+        <div className="w-16 h-16 border-4 border-[var(--border)] border-t-primary rounded-full animate-spin" />
       </div>
     );
   }
@@ -194,7 +194,7 @@ export default function MyCoursesPageClient({
       </div>
 
       <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-card p-5 rounded-[2.5rem] border border-card-border shadow-card-shadow">
-        <div className="flex flex-wrap items-center gap-3 p-1.5 bg-slate-50 dark:bg-slate-950 rounded-[1.8rem] border border-slate-100 dark:border-slate-800 w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-3 p-1.5 bg-[var(--muted)] rounded-[1.8rem] border border-[var(--border)] w-full md:w-auto">
           {[
             { id: "all" as CourseFilter, label: "كافة الدورات", icon: Layout },
             { id: "active" as CourseFilter, label: "قيد المذاكرة", icon: PlayCircle },
@@ -222,7 +222,7 @@ export default function MyCoursesPageClient({
             placeholder="ابحث في دوراتك..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-10 pl-10 pr-5 bg-foreground/5 dark:bg-slate-950 rounded-xl border-none font-black text-[10px] text-right outline-none"
+            className="w-full h-10 pl-10 pr-5 bg-[var(--muted)] rounded-xl border border-[var(--border)] font-black text-[10px] text-[var(--foreground)] text-right outline-none focus:border-primary transition-colors placeholder:text-[var(--muted-foreground)]"
           />
         </div>
       </div>
@@ -278,7 +278,7 @@ export default function MyCoursesPageClient({
                       <span className="text-slate-400">إنجازك في الدورة</span>
                       <span className={cn("tabular-nums", progress === 100 ? "text-indigo-500" : "text-primary")}>%{progress}</span>
                     </div>
-                    <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-[var(--muted)] rounded-full overflow-hidden">
                       <motion.div
                         initial={isMobile ? { width: `${progress}%` } : { width: 0 }}
                         animate={{ width: `${progress}%` }}

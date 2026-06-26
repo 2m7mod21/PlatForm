@@ -86,7 +86,7 @@ export function AdminLoginForm() {
                placeholder="admin@example.com"
                type="email"
                dir="ltr"
-               className="h-14 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 pl-4 pr-12 text-lg font-bold text-slate-900 dark:text-white placeholder:text-slate-400 rounded-2xl transition-all duration-300 shadow-sm focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+               className="h-14 bg-[var(--muted)] border-[var(--border)] focus:bg-[var(--card)] pl-4 pr-12 text-lg font-bold text-[var(--foreground)] placeholder:text-slate-400 rounded-2xl transition-all duration-300 shadow-sm focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
              />
           </div>
           {errors.email && (
@@ -106,7 +106,7 @@ export function AdminLoginForm() {
                type="password"
                placeholder="••••••••"
                dir="ltr"
-               className="h-14 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 pl-4 pr-12 text-lg font-bold text-slate-900 dark:text-white placeholder:text-slate-400 rounded-2xl transition-all duration-300 shadow-sm focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
+               className="h-14 bg-[var(--muted)] border-[var(--border)] focus:bg-[var(--card)] pl-4 pr-12 text-lg font-bold text-[var(--foreground)] placeholder:text-slate-400 rounded-2xl transition-all duration-300 shadow-sm focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
              />
           </div>
           {errors.password && (

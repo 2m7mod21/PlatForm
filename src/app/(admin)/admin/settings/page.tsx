@@ -120,13 +120,13 @@ export default function AdminSettingsPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+          <h1 className="text-3xl font-black text-[var(--foreground)] flex items-center gap-3">
             <div className="p-2 bg-primary text-primary rounded-2xl shadow-lg shadow-primary/20">
               <Settings className="w-8 h-8" />
             </div>
             إعدادات المنصة
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 font-medium">
+          <p className="text-[var(--muted-foreground)] font-medium">
             تحكم بكل تفاصيل موقعك التعليمي من مكان واحد
           </p>
         </div>
@@ -152,7 +152,7 @@ export default function AdminSettingsPage() {
                 "w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold text-sm transition-all duration-300 text-right",
                 activeTab === tab.id 
                   ? "bg-primary text-primary shadow-lg shadow-primary/20 translate-x-1" 
-                  : "bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-100 dark:border-slate-800"
+                  : "bg-[var(--card)] text-[var(--muted-foreground)] hover:bg-slate-50 dark:hover:bg-slate-800 border border-[var(--border)]"
               )}
             >
               <tab.icon className="w-5 h-5" />
@@ -167,11 +167,11 @@ export default function AdminSettingsPage() {
             key={activeTab}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden"
+            className="bg-[var(--card)] rounded-[2.5rem] border border-[var(--border)] shadow-sm overflow-hidden"
           >
             {/* Tab Header Decoration */}
             <div className="p-8 pb-0">
-               <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl text-slate-400 font-black text-[10px] uppercase tracking-widest border border-slate-100 dark:border-slate-700">
+               <div className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--muted)] rounded-xl text-slate-400 font-black text-[10px] uppercase tracking-widest border border-[var(--border)]">
                   <Info className="w-3.5 h-3.5" />
                   تحرير البيانات
                </div>
@@ -189,7 +189,7 @@ export default function AdminSettingsPage() {
                         type="text" 
                         value={settings.platform_name}
                         onChange={(e) => updateSetting("platform_name", e.target.value)}
-                        className="w-full h-14 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-6 text-slate-900 dark:text-white font-bold focus:outline-none focus:ring-4 focus:ring-indigo-600/10 focus:border-indigo-600 transition-all font-cairo"
+                        className="w-full h-14 bg-[var(--muted)] border border-[var(--border)] rounded-2xl px-6 text-[var(--foreground)] font-bold focus:outline-none focus:ring-4 focus:ring-indigo-600/10 focus:border-indigo-600 transition-all font-cairo"
                         placeholder="أدخل اسم الموقع..."
                       />
                     </div>
@@ -199,7 +199,7 @@ export default function AdminSettingsPage() {
                         rows={4}
                         value={settings.platform_description}
                         onChange={(e) => updateSetting("platform_description", e.target.value)}
-                        className="w-full bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 text-slate-900 dark:text-white font-bold focus:outline-none focus:ring-4 focus:ring-indigo-600/10 focus:border-indigo-600 transition-all no-scrollbar font-cairo"
+                        className="w-full bg-[var(--muted)] border border-[var(--border)] rounded-2xl p-6 text-[var(--foreground)] font-bold focus:outline-none focus:ring-4 focus:ring-indigo-600/10 focus:border-indigo-600 transition-all no-scrollbar font-cairo"
                         placeholder="وصف مختصر للمنصة يظهر في نتائج البحث..."
                       />
                     </div>
@@ -225,8 +225,8 @@ export default function AdminSettingsPage() {
                               <Shield className="w-8 h-8" />
                            </div>
                            <div>
-                              <h3 className="text-xl font-black text-slate-900 dark:text-white">وضع الصيانة (Maintenance Mode)</h3>
-                              <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mt-1">
+                              <h3 className="text-xl font-black text-[var(--foreground)]">وضع الصيانة (Maintenance Mode)</h3>
+                              <p className="text-[var(--muted-foreground)] text-sm font-medium mt-1">
                                 {settings.maintenance_mode 
                                   ? "الموقع مغلق حالياً أمام جميع الطلاب. المسؤلون فقط يمكنهم الدخول." 
                                   : "الموقع متاح للجميع حالياً والطلاب يمكنهم تصفح الكورسات."}
@@ -272,7 +272,7 @@ export default function AdminSettingsPage() {
                         type="text" 
                         value={settings.support_whatsapp}
                         onChange={(e) => updateSetting("support_whatsapp", e.target.value)}
-                        className="w-full h-14 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-6 text-slate-900 dark:text-white font-bold"
+                        className="w-full h-14 bg-[var(--muted)] border border-[var(--border)] rounded-2xl px-6 text-[var(--foreground)] font-bold"
                         placeholder="مثال: 201111111111"
                       />
                    </div>
@@ -285,7 +285,7 @@ export default function AdminSettingsPage() {
                         type="text" 
                         value={settings.support_phone}
                         onChange={(e) => updateSetting("support_phone", e.target.value)}
-                        className="w-full h-14 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-6 text-slate-900 dark:text-white font-bold"
+                        className="w-full h-14 bg-[var(--muted)] border border-[var(--border)] rounded-2xl px-6 text-[var(--foreground)] font-bold"
                         placeholder="رقم الموبايل..."
                       />
                    </div>
@@ -298,20 +298,20 @@ export default function AdminSettingsPage() {
                         type="text" 
                         value={settings.support_facebook}
                         onChange={(e) => updateSetting("support_facebook", e.target.value)}
-                        className="w-full h-14 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-2xl px-6 text-slate-900 dark:text-white font-bold"
+                        className="w-full h-14 bg-[var(--muted)] border border-[var(--border)] rounded-2xl px-6 text-[var(--foreground)] font-bold"
                         placeholder="https://facebook.com/..."
                       />
                    </div>
 
-                   <div className="bg-slate-50 dark:bg-slate-800/40 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 md:col-span-2">
+                   <div className="bg-[var(--muted)] p-6 rounded-3xl border border-[var(--border)] md:col-span-2">
                       <div className="flex items-center justify-between gap-6">
                         <div className="flex items-center gap-5">
                            <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-900 text-emerald-600 flex items-center justify-center rounded-2xl shadow-inner">
                               <MessageCircle className="w-7 h-7" />
                            </div>
                            <div>
-                              <h3 className="text-lg font-black text-slate-900 dark:text-white tabular-nums">تفعيل نظام الدعم الفني</h3>
-                              <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mt-1">عند إغلاق هذا الخيار، ستختفي أيقونة الدعم الفني من الموقع لدى جميع الطلاب.</p>
+                              <h3 className="text-lg font-black text-[var(--foreground)] tabular-nums">تفعيل نظام الدعم الفني</h3>
+                              <p className="text-[var(--muted-foreground)] text-sm font-medium mt-1">عند إغلاق هذا الخيار، ستختفي أيقونة الدعم الفني من الموقع لدى جميع الطلاب.</p>
                            </div>
                         </div>
 
@@ -335,15 +335,15 @@ export default function AdminSettingsPage() {
               {/* Students Tab */}
               {activeTab === "students" && (
                 <div className="space-y-8">
-                   <div className="bg-slate-50 dark:bg-slate-800/40 p-8 rounded-3xl border border-slate-100 dark:border-slate-800">
+                   <div className="bg-[var(--muted)] p-8 rounded-3xl border border-[var(--border)]">
                       <div className="flex items-center justify-between gap-6">
                         <div className="flex items-center gap-5">
                            <div className="w-14 h-14 bg-indigo-100 dark:bg-indigo-900 text-indigo-600 flex items-center justify-center rounded-2xl shadow-inner">
                               <UserCheck className="w-7 h-7" />
                            </div>
                            <div>
-                              <h3 className="text-lg font-black text-slate-900 dark:text-white tabular-nums">القبول التلقائي للطلاب</h3>
-                              <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mt-1">تفعيل هذا الخيار سيجعل كل طالب يسجل حساباً مفعلاً فوراً دون الحاجة لموافقتك اليدوية.</p>
+                              <h3 className="text-lg font-black text-[var(--foreground)] tabular-nums">القبول التلقائي للطلاب</h3>
+                              <p className="text-[var(--muted-foreground)] text-sm font-medium mt-1">تفعيل هذا الخيار سيجعل كل طالب يسجل حساباً مفعلاً فوراً دون الحاجة لموافقتك اليدوية.</p>
                            </div>
                         </div>
 
@@ -362,13 +362,13 @@ export default function AdminSettingsPage() {
                       </div>
                    </div>
 
-                   <div className="p-8 bg-white dark:bg-slate-900 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-3xl text-center space-y-4">
-                      <div className="w-12 h-12 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto text-slate-300">
+                   <div className="p-8 bg-[var(--card)] border-2 border-dashed border-[var(--border)] rounded-3xl text-center space-y-4">
+                      <div className="w-12 h-12 bg-[var(--muted)] rounded-full flex items-center justify-center mx-auto text-slate-300">
                          <Info className="w-6 h-6" />
                       </div>
                       <div className="space-y-2">
-                        <h4 className="font-black text-slate-800 dark:text-white">تعديل الصفحات العامة</h4>
-                        <p className="text-[13px] text-slate-500 dark:text-slate-400 font-bold max-w-sm mx-auto leading-relaxed">
+                        <h4 className="font-black text-[var(--foreground)]">تعديل الصفحات العامة</h4>
+                        <p className="text-[13px] text-[var(--muted-foreground)] font-bold max-w-sm mx-auto leading-relaxed">
                           صفحات "عن الأكاديمية" و "سياسة الخصوصية" الآن ثابتة الأداء وسريعة التحميل. لتعديل محتواها، يرجى التواصل مع فريق البرمجة أو تعديل الملفات البرمجية مباشرة لضمان أعلى مستوى من الأداء.
                         </p>
                       </div>

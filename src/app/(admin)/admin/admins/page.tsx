@@ -210,7 +210,7 @@ export default function AdminsManagementPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
         <ShieldAlert className="w-16 h-16 text-rose-500 mb-4" />
-        <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-2">غير مصرح لك بالوصول</h1>
+        <h1 className="text-2xl font-black text-[var(--foreground)] mb-2">غير مصرح لك بالوصول</h1>
         <p className="text-slate-500">هذه الصفحة مخصصة للمدير العام (Super Admin) فقط.</p>
       </div>
     );
@@ -222,9 +222,9 @@ export default function AdminsManagementPage() {
         <div className="space-y-1">
           <div className="flex items-center gap-2 mb-2">
             <span className="bg-rose-500 w-2 h-8 rounded-full" />
-            <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">إدارة المسؤولين</h1>
+            <h1 className="text-4xl font-black text-[var(--foreground)] tracking-tight">إدارة المسؤولين</h1>
           </div>
-          <p className="text-slate-500 dark:text-slate-400 font-medium text-lg">تحكم في صلاحيات فريق العمل وإضافة مسؤولين جدد.</p>
+          <p className="text-[var(--muted-foreground)] font-medium text-lg">تحكم في صلاحيات فريق العمل وإضافة مسؤولين جدد.</p>
         </div>
         
         <Button
@@ -236,10 +236,10 @@ export default function AdminsManagementPage() {
         </Button>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden relative">
+      <div className="bg-[var(--card)] rounded-[2.5rem] border border-[var(--border)] shadow-2xl overflow-hidden relative">
         <div className="overflow-x-auto no-scrollbar">
           <table className="w-full text-sm text-right">
-            <thead className="bg-slate-50/50 dark:bg-slate-800/50 text-slate-400 border-b border-slate-100 dark:border-slate-800">
+            <thead className="bg-slate-50/50 dark:bg-slate-800/50 text-slate-400 border-b border-[var(--border)]">
               <tr>
                 <th className="px-8 py-6 font-black uppercase text-[10px]">المسؤول</th>
                 <th className="px-6 py-6 font-black uppercase text-[10px]">الرتبة</th>
@@ -247,7 +247,7 @@ export default function AdminsManagementPage() {
                 <th className="px-8 py-6 font-black uppercase text-[10px] text-left">أدوات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/50">
+            <tbody className="divide-y divide-[var(--border)]/50">
               {admins.map((admin) => (
                 <tr key={admin.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                   <td className="px-8 py-5">
@@ -256,7 +256,7 @@ export default function AdminsManagementPage() {
                         <ShieldCheck className="w-5 h-5" />
                       </div>
                       <div>
-                        <div className="font-black text-slate-900 dark:text-white mb-1">
+                        <div className="font-black text-[var(--foreground)] mb-1">
                           {admin.full_name}
                         </div>
                         <div className="text-xs text-slate-500 flex flex-col gap-1">
@@ -314,7 +314,7 @@ export default function AdminsManagementPage() {
         <DialogContent className="max-w-2xl p-0 overflow-hidden border-none shadow-2xl rounded-[2.5rem] bg-white dark:bg-slate-950 rtl">
           <div className="relative h-2 bg-rose-500" />
           <div className="p-8">
-            <DialogTitle className="text-2xl font-black text-slate-900 dark:text-white mb-6">
+            <DialogTitle className="text-2xl font-black text-[var(--foreground)] mb-6">
               {isEditing ? "تعديل بيانات المسؤول" : "إضافة مسؤول جديد"}
             </DialogTitle>
             
@@ -363,8 +363,8 @@ export default function AdminsManagementPage() {
                 </div>
               </div>
 
-              <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                <Label className="text-lg font-black text-slate-900 dark:text-white">قوالب الصلاحيات</Label>
+              <div className="space-y-3 pt-4 border-t border-[var(--border)]">
+                <Label className="text-lg font-black text-[var(--foreground)]">قوالب الصلاحيات</Label>
                 <div className="flex flex-wrap gap-2">
                   {PREDEFINED_ROLES.map(role => (
                     <Button 
@@ -391,7 +391,7 @@ export default function AdminsManagementPage() {
               </div>
 
               <div className="space-y-3">
-                <Label className="text-lg font-black text-slate-900 dark:text-white">الصلاحيات المخصصة</Label>
+                <Label className="text-lg font-black text-[var(--foreground)]">الصلاحيات المخصصة</Label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {PERMISSIONS.map(perm => (
                     <div key={perm.id} className="flex items-center space-x-2 space-x-reverse">
@@ -414,7 +414,7 @@ export default function AdminsManagementPage() {
                 </div>
               </div>
 
-              <div className="flex gap-4 pt-4 mt-6 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex gap-4 pt-4 mt-6 border-t border-[var(--border)]">
                 <Button variant="outline" onClick={() => setIsDialogOpen(false)} className="w-1/3 h-12 rounded-xl">إلغاء</Button>
                 <Button onClick={handleSaveAdmin} disabled={isSubmitting} className="flex-1 h-12 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black">
                   {isSubmitting ? "جاري الحفظ..." : (isEditing ? "حفظ التعديلات" : "حفظ وإنشاء المسؤول")}

@@ -8,11 +8,12 @@ export function ThemeProvider({
   ...props
 }: React.ComponentProps<typeof NextThemesProvider>) {
   return (
-    <NextThemesProvider 
-      attribute="class" 
-      defaultTheme="dark" 
-      enableSystem={false} 
-      disableTransitionOnChange={false}
+    <NextThemesProvider
+      attribute="class"
+      defaultTheme="dark"
+      enableSystem={false}
+      disableTransitionOnChange
+      storageKey="platform-theme"
       {...props}
     >
       {children}

@@ -432,9 +432,9 @@ export default function UsersManagementPage() {
         <div className="space-y-1">
           <div className="flex items-center gap-2 mb-2">
              <span className="bg-primary w-2 h-8 rounded-full" />
-             <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">إدارة المستخدمين</h1>
+             <h1 className="text-4xl font-black text-[var(--foreground)] tracking-tight">إدارة المستخدمين</h1>
            </div>
-           <p className="text-slate-500 dark:text-slate-400 font-medium text-lg">تحكم كامل في وصول الطلاب، مراجعة الهويات وإدارة الصلاحيات.</p>
+           <p className="text-[var(--muted-foreground)] font-medium text-lg">تحكم كامل في وصول الطلاب، مراجعة الهويات وإدارة الصلاحيات.</p>
          </div>
          
          <div className="flex items-center gap-3">
@@ -448,10 +448,10 @@ export default function UsersManagementPage() {
               <Library className="w-4 h-4" />
               إضافة كورسات جماعية
             </Button>
-            <div className="bg-white dark:bg-slate-900 px-6 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+            <div className="bg-[var(--card)] px-6 py-3 rounded-2xl border border-[var(--border)] shadow-sm flex items-center gap-4">
                <div className="text-left">
                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">إجمالي الحسابات</p>
-                 <p className="text-xl font-black text-slate-900 dark:text-white">{users.length}</p>
+                 <p className="text-xl font-black text-[var(--foreground)]">{users.length}</p>
                </div>
                <div className="w-px h-8 bg-slate-200 dark:bg-slate-800" />
                <div className="text-left">
@@ -463,14 +463,14 @@ export default function UsersManagementPage() {
        </div>
  
        {/* Filters Bar */}
-       <div className="bg-white dark:bg-slate-900 p-3 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none flex flex-col lg:flex-row gap-3">
+       <div className="bg-[var(--card)] p-3 rounded-[2.5rem] border border-[var(--border)] shadow-xl shadow-slate-200/40 dark:shadow-none flex flex-col lg:flex-row gap-3">
          <div className="relative flex-1 group">
            <Search className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-primary transition-colors" />
            <Input 
              placeholder="ابحث بالاسم، رقم الطالب، رقم ولي الأمر، أو الإيميل..." 
              value={searchQuery}
              onChange={(e) => setSearchQuery(e.target.value)}
-             className="h-14 pl-6 pr-14 rounded-2xl border-transparent bg-slate-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 focus:border-primary shadow-none transition-all text-right font-medium"
+             className="h-14 pl-6 pr-14 rounded-2xl border-transparent bg-[var(--muted)] focus:bg-[var(--card)] focus:border-primary shadow-none transition-all text-right font-medium"
            />
          </div>
          
@@ -495,10 +495,10 @@ export default function UsersManagementPage() {
        </div>
 
        {/* Users Table */}
-       <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-2xl shadow-slate-200/50 dark:shadow-none overflow-hidden relative">
+       <div className="bg-[var(--card)] rounded-[2.5rem] border border-[var(--border)] shadow-2xl shadow-slate-200/50 dark:shadow-none overflow-hidden relative">
           <div className="hidden md:block overflow-x-auto no-scrollbar">
              <table className="w-full text-sm text-right">
-                <thead className="bg-slate-50/50 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800">
+                <thead className="bg-slate-50/50 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 border-b border-[var(--border)]">
                    <tr>
                       <th className="px-8 py-6 font-black uppercase tracking-[0.15em] text-[10px]">بيانات الطالب</th>
                       <th className="px-6 py-6 font-black uppercase tracking-[0.15em] text-[10px]">معلومات الاتصال</th>
@@ -511,7 +511,7 @@ export default function UsersManagementPage() {
                    variants={container}
                    initial="hidden"
                    animate="show"
-                   className="divide-y divide-slate-100 dark:divide-slate-800/50"
+                   className="divide-y divide-[var(--border)]/50"
                 >
                    {filteredUsers.map((user) => (
                       <motion.tr 
@@ -532,7 +532,7 @@ export default function UsersManagementPage() {
                                  {(user.approval_status === 'approved' || user.approval_status === 'approved') && <div className="absolute -bottom-1 -left-1 w-4 h-4 bg-emerald-500 rounded-full border-4 border-white dark:border-slate-900" />}
                               </div>
                               <div>
-                                 <div className="font-black text-slate-900 dark:text-white text-base leading-tight mb-1 group-hover:text-primary transition-colors">
+                                 <div className="font-black text-[var(--foreground)] text-base leading-tight mb-1 group-hover:text-primary transition-colors">
                                     {user.full_name}
                                  </div>
                                 <div className="flex items-center gap-2 font-bold text-slate-400 text-[11px] uppercase tracking-wider">
@@ -549,7 +549,7 @@ export default function UsersManagementPage() {
                                    <span dir="ltr">{user.phone}</span>
                                    <span className="text-[10px] bg-primary px-1.5 py-0.5 rounded text-primary uppercase">الطالب</span>
                                 </div>
-                                <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 font-bold">
+                                <div className="flex items-center gap-2 text-[var(--muted-foreground)] font-bold">
                                    <UsersIcon className="w-3.5 h-3.5 text-amber-500" />
                                    <span dir="ltr">{user.parent_phone || 'غير مسجل'}</span>
                                    <span className="text-[10px] bg-amber-50 dark:bg-amber-900/30 px-1.5 py-0.5 rounded text-amber-600 uppercase">ولي الأمر</span>
@@ -558,7 +558,7 @@ export default function UsersManagementPage() {
                          </td>
                          <td className="px-6 py-5">
                             <div className="flex flex-col gap-1">
-                               <span className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-4 py-1.5 rounded-xl font-black text-xs border border-slate-200 dark:border-slate-700 tracking-wider w-fit">
+                               <span className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-4 py-1.5 rounded-xl font-black text-xs border border-[var(--border)] tracking-wider w-fit">
                                   {user.grade_level || 'غير محدد'}
                                </span>
                                <div className="flex items-center gap-2 text-slate-400 text-[10px] font-bold">
@@ -591,7 +591,7 @@ export default function UsersManagementPage() {
                                      <MoreHorizontal className="h-5 w-5 text-slate-500" />
                                   </Button>
                                </DropdownMenuTrigger>
-                               <DropdownMenuContent align="start" className="w-56 p-2 rounded-2xl shadow-xl rtl border-slate-200 dark:border-slate-800">
+                               <DropdownMenuContent align="start" className="w-56 p-2 rounded-2xl shadow-xl rtl border-[var(--border)]">
                                   <DropdownMenuLabel className="font-black text-xs uppercase tracking-widest text-slate-400">إجراءات الطالب</DropdownMenuLabel>
                                   <DropdownMenuSeparator />
                                    <DropdownMenuItem onClick={() => setSelectedUser(user)} className="px-4 py-3 rounded-xl gap-3 font-bold cursor-pointer transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -656,7 +656,7 @@ export default function UsersManagementPage() {
           </div>
 
           {/* Mobile View */}
-          <div className="md:hidden flex flex-col divide-y divide-slate-100 dark:divide-slate-800/50">
+          <div className="md:hidden flex flex-col divide-y divide-[var(--border)]/50">
              {filteredUsers.map((user) => (
                <div key={user.id} className="p-5 space-y-4 hover:bg-primary/20 dark:hover:bg-primary/5 transition-colors">
                  <div className="flex justify-between items-start">
@@ -672,7 +672,7 @@ export default function UsersManagementPage() {
                         {(user.approval_status === 'approved' || user.approval_status === 'approved') && <div className="absolute -bottom-1 -left-1 w-4 h-4 bg-emerald-500 rounded-full border-4 border-white dark:border-slate-900" />}
                       </div>
                       <div>
-                        <div className="font-black text-slate-900 dark:text-white text-base leading-tight mb-1">{user.full_name}</div>
+                        <div className="font-black text-[var(--foreground)] text-base leading-tight mb-1">{user.full_name}</div>
                         <div className="flex items-center gap-2 font-bold text-slate-400 text-[11px]">
                           <Mail className="w-3 h-3" />
                           <span className="truncate max-w-[120px]">{user.email || 'بدون إيميل'}</span>
@@ -686,7 +686,7 @@ export default function UsersManagementPage() {
                               <MoreHorizontal className="h-5 w-5" />
                            </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56 p-2 rounded-2xl shadow-xl rtl border-slate-200 dark:border-slate-800">
+                        <DropdownMenuContent align="end" className="w-56 p-2 rounded-2xl shadow-xl rtl border-[var(--border)]">
                            <DropdownMenuLabel className="font-black text-xs uppercase tracking-widest text-slate-400">إجراءات الطالب</DropdownMenuLabel>
                            <DropdownMenuSeparator />
                             <DropdownMenuItem onClick={() => setSelectedUser(user)} className="px-4 py-3 rounded-xl gap-3 font-bold cursor-pointer transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -751,7 +751,7 @@ export default function UsersManagementPage() {
                       <Phone className="w-3.5 h-3.5 text-primary" />
                       <span dir="ltr">{user.phone}</span>
                    </div>
-                   <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 font-bold">
+                   <div className="flex items-center gap-2 text-[var(--muted-foreground)] font-bold">
                       <UsersIcon className="w-3.5 h-3.5 text-amber-500" />
                       <span dir="ltr">{user.parent_phone || 'غير مسجل'}</span>
                    </div>
@@ -782,7 +782,7 @@ export default function UsersManagementPage() {
              ))}
           </div>
           {users.length >= pageSize && (
-             <div className="p-8 flex justify-center border-t border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/30">
+             <div className="p-8 flex justify-center border-t border-[var(--border)] bg-slate-50/30 dark:bg-slate-900/30">
                <Button 
                  variant="outline" 
                  onClick={() => setPage(p => p + 1)}
@@ -803,7 +803,7 @@ export default function UsersManagementPage() {
                     
                     <div className="px-4 sm:px-8 pt-6 sm:pt-8 pb-4 flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
                        <div className="space-y-1">
-                          <DialogTitle className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">{selectedUser.full_name}</DialogTitle>
+                          <DialogTitle className="text-2xl sm:text-3xl font-black text-[var(--foreground)] tracking-tight">{selectedUser.full_name}</DialogTitle>
                           <div className="flex items-center gap-3">
                              <span className="bg-primary text-primary px-3 py-1 rounded-lg text-xs font-black uppercase tracking-widest">{selectedUser.grade_level}</span>
                              <span className="text-slate-400 font-bold text-xs flex items-center gap-1"><IdCard className="w-3.5 h-3.5" /> مراجعة شاملة</span>
@@ -867,45 +867,45 @@ export default function UsersManagementPage() {
                        <div className="grid lg:grid-cols-3 gap-6 sm:gap-8">
                           {/* Info Sidebar */}
                           <div className="space-y-6">
-                             <div className="bg-slate-50 dark:bg-slate-900/50 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 space-y-5">
+                             <div className="bg-[var(--muted)]/50 p-6 rounded-[2rem] border border-[var(--border)] space-y-5">
                                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
                                   <Info className="w-3.5 h-3.5" /> بيانات التواصل
                                </h4>
                                <div className="space-y-4">
                                    <div className="flex items-center gap-3">
-                                      <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-primary border border-slate-100 dark:border-slate-800 shadow-sm">
+                                      <div className="w-10 h-10 rounded-xl bg-[var(--card)] flex items-center justify-center text-primary border border-[var(--border)] shadow-sm">
                                          <Phone className="w-5 h-5" />
                                       </div>
                                       <div className="text-right">
                                          <p className="text-[10px] font-black text-slate-400 uppercase leading-none mb-1">هاتف الطالب</p>
-                                         <p className="font-black text-slate-900 dark:text-white" dir="ltr">{selectedUser.phone}</p>
+                                         <p className="font-black text-[var(--foreground)]" dir="ltr">{selectedUser.phone}</p>
                                       </div>
                                    </div>
                                    <div className="flex items-center gap-3">
-                                      <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-amber-500 border border-slate-100 dark:border-slate-800 shadow-sm">
+                                      <div className="w-10 h-10 rounded-xl bg-[var(--card)] flex items-center justify-center text-amber-500 border border-[var(--border)] shadow-sm">
                                          <UsersIcon className="w-5 h-5" />
                                       </div>
                                       <div className="text-right">
                                          <p className="text-[10px] font-black text-slate-400 uppercase leading-none mb-1">هاتف ولي الأمر</p>
-                                         <p className="font-black text-slate-900 dark:text-white" dir="ltr">{selectedUser.parent_phone || 'غير مسجل'}</p>
+                                         <p className="font-black text-[var(--foreground)]" dir="ltr">{selectedUser.parent_phone || 'غير مسجل'}</p>
                                       </div>
                                     </div>
                                     <div className="flex items-center gap-3">
-                                       <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-indigo-500 border border-slate-100 dark:border-slate-800 shadow-sm">
+                                       <div className="w-10 h-10 rounded-xl bg-[var(--card)] flex items-center justify-center text-indigo-500 border border-[var(--border)] shadow-sm">
                                           <Mail className="w-5 h-5" />
                                        </div>
                                        <div className="overflow-hidden text-right">
                                           <p className="text-[10px] font-black text-slate-400 uppercase leading-none mb-1">البريد الإلكتروني</p>
-                                          <p className="font-black text-slate-900 dark:text-white truncate">{selectedUser.email || 'بدون إيميل'}</p>
+                                          <p className="font-black text-[var(--foreground)] truncate">{selectedUser.email || 'بدون إيميل'}</p>
                                        </div>
                                     </div>
                                     <div className="flex items-center gap-3">
-                                       <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center text-rose-500 border border-slate-100 dark:border-slate-800 shadow-sm">
+                                       <div className="w-10 h-10 rounded-xl bg-[var(--card)] flex items-center justify-center text-rose-500 border border-[var(--border)] shadow-sm">
                                           <MapPin className="w-5 h-5" />
                                        </div>
                                        <div className="overflow-hidden text-right">
                                           <p className="text-[10px] font-black text-slate-400 uppercase leading-none mb-1">الموقع الجغرافي</p>
-                                          <p className="font-black text-slate-900 dark:text-white truncate">
+                                          <p className="font-black text-[var(--foreground)] truncate">
                                              {selectedUser.governorate || 'غير محدد'} - {selectedUser.city || 'غير محدد'}
                                           </p>
                                        </div>
@@ -913,11 +913,11 @@ export default function UsersManagementPage() {
                                  </div>
                               </div>
 
-                             <div className="bg-slate-50 dark:bg-slate-900/50 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 space-y-4 shadow-sm group mb-6">
+                             <div className="bg-[var(--muted)]/50 p-6 rounded-[2rem] border border-[var(--border)] space-y-4 shadow-sm group mb-6">
                                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
                                   <Wallet className="w-3.5 h-3.5" /> محفظة الطالب
                                </h4>
-                               <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 text-center">
+                               <div className="bg-[var(--card)] p-4 rounded-2xl border border-[var(--border)] text-center">
                                   <p className="text-[9px] font-black text-slate-400 uppercase mb-1">الرصيد الحالي</p>
                                   <div className="flex items-center justify-center gap-2">
                                      <span className="text-2xl font-black text-emerald-600 tabular-nums">{selectedUser.wallet_balance?.toFixed(2) || "0.00"}</span>
@@ -931,7 +931,7 @@ export default function UsersManagementPage() {
                                     placeholder="أدخل المبلغ (مثلاً 500)" 
                                     value={walletAmount}
                                     onChange={(e) => setWalletAmount(e.target.value)}
-                                    className="h-12 rounded-xl bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 text-center font-bold"
+                                    className="h-12 rounded-xl bg-[var(--card)] border-[var(--border)] text-center font-bold"
                                   />
                                   <div className="grid grid-cols-2 gap-2">
                                      <Button 
@@ -953,7 +953,7 @@ export default function UsersManagementPage() {
                                </div>
                             </div>
 
-                            <div className="bg-slate-50 dark:bg-slate-900/50 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 space-y-4">
+                            <div className="bg-[var(--muted)]/50 p-6 rounded-[2rem] border border-[var(--border)] space-y-4">
                                <div className="flex items-center justify-between">
                                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
                                     <Library className="w-3.5 h-3.5" /> وثيقة الهوية
@@ -969,7 +969,7 @@ export default function UsersManagementPage() {
                                    </a>
                                  )}
                                </div>
-                               <div className="relative group rounded-2xl overflow-hidden border-2 border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 aspect-[4/3] flex items-center justify-center shadow-inner">
+                               <div className="relative group rounded-2xl overflow-hidden border-2 border-[var(--border)] bg-[var(--card)] aspect-[4/3] flex items-center justify-center shadow-inner">
                                   {selectedUser.id_document_url ? (
                                      selectedUser.id_document_url.toLowerCase().endsWith('.pdf') ? (
                                        <div className="flex flex-col items-center gap-4 text-slate-400">
@@ -1006,7 +1006,7 @@ export default function UsersManagementPage() {
                          <div className="lg:col-span-2 space-y-8">
                             <div className="space-y-6">
                                <div className="flex items-center justify-between">
-                                  <h4 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+                                  <h4 className="text-xl font-black text-[var(--foreground)] flex items-center gap-3">
                                      <GraduationCap className="w-6 h-6 text-primary" />
                                      الكورسات المشترك بها
                                      <span className="bg-primary text-primary text-[10px] px-2 py-0.5 rounded-full font-black">{userEnrollments.length}</span>
@@ -1030,7 +1030,7 @@ export default function UsersManagementPage() {
                                            key={enr.id}
                                            initial={{ opacity: 0, scale: 0.95 }}
                                            animate={{ opacity: 1, scale: 1 }}
-                                           className="bg-white dark:bg-slate-900 p-4 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-center gap-4 group"
+                                           className="bg-[var(--card)] p-4 rounded-3xl border border-[var(--border)] shadow-sm flex items-center gap-4 group"
                                         >
                                            <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0 border border-slate-50 dark:border-slate-800">
                                               {enr.courses?.thumbnail_url ? (
@@ -1041,7 +1041,7 @@ export default function UsersManagementPage() {
                                               )}
                                            </div>
                                            <div className="flex-1 min-w-0 text-right">
-                                              <h5 className="font-black text-slate-900 dark:text-white text-sm truncate uppercase tracking-tight leading-tight">
+                                              <h5 className="font-black text-[var(--foreground)] text-sm truncate uppercase tracking-tight leading-tight">
                                                  {enr.courses?.title || 'كورس غير معروف'}
                                               </h5>
                                               <div className="flex items-center gap-2 mt-1">
@@ -1062,7 +1062,7 @@ export default function UsersManagementPage() {
                                         </motion.div>
                                      ))
                                   ) : (
-                                     <div className="col-span-2 py-12 flex flex-col items-center justify-center gap-4 bg-slate-50 dark:bg-slate-900/30 rounded-[2.5rem] border-2 border-dashed border-slate-200 dark:border-slate-800">
+                                     <div className="col-span-2 py-12 flex flex-col items-center justify-center gap-4 bg-[var(--muted)]/30 rounded-[2.5rem] border-2 border-dashed border-[var(--border)]">
                                         <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-300">
                                            <Library className="w-6 h-6" />
                                         </div>
@@ -1076,9 +1076,9 @@ export default function UsersManagementPage() {
                             </div>
 
                             {/* Devices Section */}
-                            <div className="pt-8 border-t border-slate-100 dark:border-slate-800 space-y-6">
+                            <div className="pt-8 border-t border-[var(--border)] space-y-6">
                                <div className="flex items-center justify-between">
-                                  <h4 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+                                  <h4 className="text-xl font-black text-[var(--foreground)] flex items-center gap-3">
                                      <Smartphone className="w-6 h-6 text-emerald-600" />
                                      الأجهزة المتصلة
                                      <span className="bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black">{userDevices.length}</span>
@@ -1100,9 +1100,9 @@ export default function UsersManagementPage() {
                                            key={device.id}
                                            initial={{ opacity: 0, scale: 0.95 }}
                                            animate={{ opacity: 1, scale: 1 }}
-                                           className="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm flex items-center gap-4 group"
+                                           className="bg-[var(--card)] p-5 rounded-3xl border border-[var(--border)] shadow-sm flex items-center gap-4 group"
                                         >
-                                           <div className="w-12 h-12 rounded-2xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-400 shrink-0 border border-slate-100 dark:border-slate-800">
+                                           <div className="w-12 h-12 rounded-2xl bg-[var(--muted)] flex items-center justify-center text-slate-400 shrink-0 border border-[var(--border)]">
                                               {device.device_name?.toLowerCase().includes('windows') || device.device_name?.toLowerCase().includes('mac') ? (
                                                  <Monitor className="w-6 h-6" />
                                               ) : (
@@ -1110,7 +1110,7 @@ export default function UsersManagementPage() {
                                               )}
                                            </div>
                                            <div className="flex-1 min-w-0 text-right">
-                                              <h5 className="font-black text-slate-900 dark:text-white text-sm truncate uppercase tracking-tight leading-tight">
+                                              <h5 className="font-black text-[var(--foreground)] text-sm truncate uppercase tracking-tight leading-tight">
                                                  {device.device_name}
                                               </h5>
                                               <div className="flex items-center gap-2 mt-1">
@@ -1130,7 +1130,7 @@ export default function UsersManagementPage() {
                                         </motion.div>
                                      ))
                                   ) : (
-                                     <div className="col-span-2 py-8 flex flex-col items-center justify-center gap-3 bg-slate-50 dark:bg-slate-900/30 rounded-[2.5rem] border-2 border-dashed border-slate-200 dark:border-slate-800">
+                                     <div className="col-span-2 py-8 flex flex-col items-center justify-center gap-3 bg-[var(--muted)]/30 rounded-[2.5rem] border-2 border-dashed border-[var(--border)]">
                                         <Smartphone className="w-6 h-6 text-slate-300" />
                                         <p className="font-black text-slate-400 uppercase tracking-widest text-[10px]">لا توجد أجهزة مسجلة</p>
                                      </div>
@@ -1167,7 +1167,7 @@ export default function UsersManagementPage() {
                     placeholder="••••••••" 
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="h-14 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 rounded-2xl text-center font-black text-lg"
+                    className="h-14 bg-[var(--muted)] border-[var(--border)] rounded-2xl text-center font-black text-lg"
                   />
                 </div>
                 <p className="text-[10px] text-slate-400 font-bold text-center italic">تنبيه: سيتم تسجيل خروج المستخدم من كافة الجلسات الحالية عند تغيير كلمة المرور.</p>
@@ -1214,7 +1214,7 @@ export default function UsersManagementPage() {
                   <Input 
                     value={editForm.fullName}
                     onChange={(e) => setEditForm(p => ({ ...p, fullName: e.target.value }))}
-                    className="h-12 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 font-bold"
+                    className="h-12 rounded-xl bg-[var(--muted)] border-[var(--border)] font-bold"
                   />
                 </div>
                 <div className="space-y-2">
@@ -1223,7 +1223,7 @@ export default function UsersManagementPage() {
                     value={editForm.email}
                     onChange={(e) => setEditForm(p => ({ ...p, email: e.target.value }))}
                     dir="ltr"
-                    className="h-12 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 font-bold text-right"
+                    className="h-12 rounded-xl bg-[var(--muted)] border-[var(--border)] font-bold text-right"
                   />
                 </div>
                 <div className="space-y-2">
@@ -1232,7 +1232,7 @@ export default function UsersManagementPage() {
                     value={editForm.phone}
                     onChange={(e) => setEditForm(p => ({ ...p, phone: e.target.value }))}
                     dir="ltr"
-                    className="h-12 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 font-bold text-right"
+                    className="h-12 rounded-xl bg-[var(--muted)] border-[var(--border)] font-bold text-right"
                   />
                 </div>
                 <div className="space-y-2">
@@ -1241,7 +1241,7 @@ export default function UsersManagementPage() {
                     value={editForm.parentPhone}
                     onChange={(e) => setEditForm(p => ({ ...p, parentPhone: e.target.value }))}
                     dir="ltr"
-                    className="h-12 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 font-bold text-right"
+                    className="h-12 rounded-xl bg-[var(--muted)] border-[var(--border)] font-bold text-right"
                   />
                 </div>
                 <div className="space-y-2 md:col-span-2">
@@ -1250,7 +1250,7 @@ export default function UsersManagementPage() {
                     value={editForm.gradeLevel} 
                     onValueChange={(v) => setEditForm(p => ({ ...p, gradeLevel: v }))}
                   >
-                    <SelectTrigger className="h-12 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 font-bold">
+                    <SelectTrigger className="h-12 rounded-xl bg-[var(--muted)] border-[var(--border)] font-bold">
                       <SelectValue placeholder="اختر الصف" />
                     </SelectTrigger>
                     <SelectContent className="rtl">

@@ -162,10 +162,10 @@ export function LoginForm() {
         {/* Accent line — the form's visual anchor */}
         <div className="w-10 h-1 bg-primary rounded-full mb-5" />
 
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
+        <h1 className="text-2xl sm:text-3xl font-bold text-[var(--foreground)] tracking-tight leading-snug">
           مرحباً بعودتك
         </h1>
-        <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+        <p className="mt-1.5 text-sm text-[var(--muted-foreground)] leading-relaxed">
           سجّل دخولك لمتابعة رحلتك التعليمية مع مستر مسعود شوقي
         </p>
       </div>
@@ -190,14 +190,14 @@ export function LoginForm() {
               dir="ltr"
               suppressHydrationWarning
               className={[
-                "peer h-12 rounded-xl border bg-slate-50 dark:bg-slate-800/60",
-                "pr-10 pl-4 text-base text-slate-900 dark:text-white",
+                "peer h-12 rounded-xl border bg-[var(--muted)]",
+                "pr-10 pl-4 text-base text-[var(--foreground)]",
                 "placeholder:text-slate-400 placeholder:text-sm",
                 "transition-colors duration-200",
                 "focus-visible:ring-0 focus-visible:outline-none",
                 errors.identifier
                   ? "border-rose-400 focus:border-rose-500 bg-rose-50/40 dark:bg-rose-900/10"
-                  : "border-slate-200 dark:border-slate-700 focus:border-primary focus:bg-white dark:focus:bg-slate-800",
+                  : "border-[var(--border)] focus:border-primary focus:bg-[var(--card)]",
               ].join(" ")}
             />
           </div>
@@ -235,14 +235,14 @@ export function LoginForm() {
               dir="ltr"
               suppressHydrationWarning
               className={[
-                "h-12 rounded-xl border bg-slate-50 dark:bg-slate-800/60",
-                "pr-10 pl-4 text-base text-slate-900 dark:text-white",
+                "h-12 rounded-xl border bg-[var(--muted)]",
+                "pr-10 pl-4 text-base text-[var(--foreground)]",
                 "placeholder:text-slate-400 placeholder:text-sm",
                 "transition-colors duration-200",
                 "focus-visible:ring-0 focus-visible:outline-none",
                 errors.password
                   ? "border-rose-400 focus:border-rose-500 bg-rose-50/40 dark:bg-rose-900/10"
-                  : "border-slate-200 dark:border-slate-700 focus:border-primary focus:bg-white dark:focus:bg-slate-800",
+                  : "border-[var(--border)] focus:border-primary focus:bg-[var(--card)]",
               ].join(" ")}
             />
           </div>
@@ -283,12 +283,12 @@ export function LoginForm() {
       </form>
 
       {/* ── Footer ─────────────────────────────────────────────────────── */}
-      <div className="mt-7 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+      <div className="mt-7 pt-6 border-t border-[var(--border)] text-center">
+        <p className="text-sm text-[var(--muted-foreground)]">
           ليس لديك حساب بعد؟{" "}
           <button
             onClick={() => router.push("/register")}
-            className="font-semibold text-slate-900 dark:text-white hover:text-primary dark:hover:text-primary transition-colors"
+            className="font-semibold text-[var(--foreground)] hover:text-primary dark:hover:text-primary transition-colors"
           >
             أنشئ حسابًا الآن
           </button>

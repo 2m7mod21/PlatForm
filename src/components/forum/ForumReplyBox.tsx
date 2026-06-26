@@ -154,7 +154,7 @@ export function ForumReplyBox({
               type="button"
               onClick={startRecording}
               disabled={isRecording || isSubmitting}
-              className="inline-flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-black text-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--muted)] px-4 py-3 text-sm font-black text-[var(--foreground)] hover:bg-[var(--accent)] transition-all active:scale-95 disabled:opacity-50"
             >
               <Mic className="h-4 w-4" />
               تسجيل
@@ -166,7 +166,7 @@ export function ForumReplyBox({
           type="button"
           onClick={handleSubmit}
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-black text-black transition hover:bg-emerald-400 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-3 text-sm font-black text-primary-foreground shadow-lg shadow-primary/20 transition hover:opacity-90 active:scale-95 disabled:opacity-60"
         >
           {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4 rtl:-scale-x-100" />}
           {isSubmitting ? "جارٍ إرسال الرد..." : "إرسال الرد"}

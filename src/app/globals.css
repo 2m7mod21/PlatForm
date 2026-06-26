@@ -160,6 +160,9 @@ body {
 html {
   scrollbar-gutter: stable;
   overflow-x: hidden;
+  /* Ensures background/text color is correct on the root element immediately */
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 /* ─── Theme transition: only animate color/bg — NOT layout or transform ─── */

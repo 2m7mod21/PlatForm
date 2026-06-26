@@ -101,7 +101,7 @@ export default function AdminCouponsPage() {
     <div className="space-y-6 pb-20 text-right rtl min-h-screen" dir="rtl">
       
       {/* 🚀 Sleek Minimalistic Control Bar */}
-      <div className="flex flex-col lg:flex-row items-center gap-4 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl p-4 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm transition-all duration-500">
+      <div className="flex flex-col lg:flex-row items-center gap-4 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl p-4 rounded-3xl border border-[var(--border)] shadow-sm transition-all duration-500">
           <div className="relative flex-1 group w-full">
             <Search className="absolute right-6 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-300 group-focus-within:text-primary transition-colors z-10" />
             <input 
@@ -109,7 +109,7 @@ export default function AdminCouponsPage() {
               placeholder="ابحث عن كود مائع أو دورة معينة..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="relative w-full h-14 bg-white dark:bg-slate-950 pr-14 pl-8 rounded-2xl font-bold text-slate-700 dark:text-white border border-slate-100 dark:border-slate-800 focus:border-primary/50 focus:ring-4 focus:ring-primary/5 transition-all text-sm outline-none z-10"
+              className="relative w-full h-14 bg-white dark:bg-slate-950 pr-14 pl-8 rounded-2xl font-bold text-slate-700 dark:text-white border border-[var(--border)] focus:border-primary/50 focus:ring-4 focus:ring-primary/5 transition-all text-sm outline-none z-10"
             />
           </div>
           <div className="flex items-center gap-3 w-full lg:w-auto">
@@ -127,7 +127,7 @@ export default function AdminCouponsPage() {
       </div>
 
       {/* Grid Header (Desktop) */}
-      <div className="hidden lg:grid grid-cols-12 gap-4 px-10 py-5 bg-slate-50 dark:bg-slate-900/30 rounded-3xl border border-slate-100 dark:border-slate-800/50">
+      <div className="hidden lg:grid grid-cols-12 gap-4 px-10 py-5 bg-[var(--muted)]/30 rounded-3xl border border-[var(--border)]/50">
          <div className="col-span-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">كود الاشتراك</div>
          <div className="col-span-3 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">قيمة وتخصيص العرض</div>
          <div className="col-span-2 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">الإحصائيات</div>
@@ -138,7 +138,7 @@ export default function AdminCouponsPage() {
       {/* Strip List */}
       <div className="space-y-3">
         {loading ? (
-             <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-20 flex flex-col items-center justify-center space-y-4 border border-slate-100 dark:border-slate-800">
+             <div className="bg-[var(--card)] rounded-[2rem] p-20 flex flex-col items-center justify-center space-y-4 border border-[var(--border)]">
                 <Loader2 className="w-10 h-10 text-primary animate-spin" />
                 <p className="text-[10px] font-black text-slate-400 tracking-[0.34em] uppercase">تجهيز البيانات...</p>
              </div>
@@ -148,15 +148,15 @@ export default function AdminCouponsPage() {
               <motion.div 
                  layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }}
                  key={coupon.id} 
-                 className="group bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all p-4 lg:p-5"
+                 className="group bg-[var(--card)] rounded-3xl border border-[var(--border)] shadow-sm hover:shadow-xl transition-all p-4 lg:p-5"
               >
                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                     <div className="col-span-3 flex items-center gap-5">
-                       <div className="w-14 h-14 bg-slate-50 dark:bg-slate-950 rounded-2xl flex items-center justify-center border-2 border-dashed border-slate-100 dark:border-slate-800 group-hover:border-primary transition-all font-black text-slate-300 group-hover:text-primary">
+                       <div className="w-14 h-14 bg-slate-50 dark:bg-slate-950 rounded-2xl flex items-center justify-center border-2 border-dashed border-[var(--border)] group-hover:border-primary transition-all font-black text-slate-300 group-hover:text-primary">
                           <Ticket className="w-6 h-6" />
                        </div>
                        <div className="space-y-1">
-                          <h4 className="text-xl font-black text-slate-900 dark:text-white tracking-widest">{coupon.code}</h4>
+                          <h4 className="text-xl font-black text-[var(--foreground)] tracking-widest">{coupon.code}</h4>
                           <button onClick={() => {navigator.clipboard.writeText(coupon.code); toast.success("نسخ الكود");}} className="text-[9px] font-black text-primary uppercase flex items-center gap-1.5"><Copy className="w-3 h-3" /> نسخ سريع</button>
                        </div>
                     </div>
@@ -169,14 +169,14 @@ export default function AdminCouponsPage() {
                     </div>
 
                     <div className="col-span-2 flex flex-col items-center gap-2 px-4">
-                       <div className="w-full bg-slate-100 dark:bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-100 dark:border-slate-800">
+                       <div className="w-full bg-slate-100 dark:bg-slate-950 h-2 rounded-full overflow-hidden border border-[var(--border)]">
                           <div className="h-full bg-primary group-hover:bg-primary transition-all" style={{ width: `${Math.min(((coupon.used_count || 0) / (coupon.max_uses || 1)) * 100, 100)}%` }} />
                        </div>
                        <span className="text-[10px] font-black text-slate-400 tabular-nums">{coupon.used_count} / {coupon.max_uses || '∞'} مستخدم</span>
                     </div>
 
                     <div className="col-span-2 text-center">
-                       <div className="inline-flex items-center gap-2 text-xs font-black text-slate-500 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                       <div className="inline-flex items-center gap-2 text-xs font-black text-slate-500 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 rounded-xl border border-[var(--border)]">
                           <Clock className="w-3.5 h-3.5" />
                           {coupon.expires_at ? new Date(coupon.expires_at).toLocaleDateString() : 'دائم'}
                        </div>
@@ -197,10 +197,10 @@ export default function AdminCouponsPage() {
       <AnimatePresence>
         {showModal && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/80 backdrop-blur-md">
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="w-full max-w-xl bg-white dark:bg-slate-900 rounded-[3rem] shadow-2xl border border-white/10 p-10 space-y-8">
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="w-full max-w-xl bg-[var(--card)] rounded-[3rem] shadow-2xl border border-white/10 p-10 space-y-8">
                <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-2xl font-black text-slate-900 dark:text-white">كوبون مبيعات جديد 🎫</h2>
+                    <h2 className="text-2xl font-black text-[var(--foreground)]">كوبون مبيعات جديد 🎫</h2>
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1 uppercase">إصدار وترخيص كود اشتراك</p>
                   </div>
                   <button onClick={() => setShowModal(false)} className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:text-rose-500 transition-all"><X className="w-5 h-5" /></button>
@@ -220,24 +220,24 @@ export default function AdminCouponsPage() {
                      <select 
                        value={formData.type} 
                        onChange={(e) => setFormData({...formData, type: e.target.value})} 
-                       className="w-full h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 px-6 font-black outline-none appearance-none text-right text-slate-900 dark:text-white cursor-pointer"
+                       className="w-full h-14 rounded-2xl bg-[var(--muted)] border border-[var(--border)] px-6 font-black outline-none appearance-none text-right text-[var(--foreground)] cursor-pointer"
                      >
-                        <option value="discount" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">نسبة خصم (%)</option>
-                        <option value="fixed_amount" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">مبلغ ثابت (ج.م)</option>
-                        <option value="full_access" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">تفعيل كامل</option>
+                        <option value="discount" className="bg-[var(--card)] text-[var(--foreground)]">نسبة خصم (%)</option>
+                        <option value="fixed_amount" className="bg-[var(--card)] text-[var(--foreground)]">مبلغ ثابت (ج.م)</option>
+                        <option value="full_access" className="bg-[var(--card)] text-[var(--foreground)]">تفعيل كامل</option>
                      </select>
                   </div>
 
                   {formData.type !== 'full_access' && (
                     <div className="space-y-2">
                        <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest mr-2">القيمة الرقمية</Label>
-                       <Input type="number" value={formData.value} onChange={(e) => setFormData({...formData, value: parseInt(e.target.value)})} className="h-14 font-black text-right rounded-2xl border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm" />
+                       <Input type="number" value={formData.value} onChange={(e) => setFormData({...formData, value: parseInt(e.target.value)})} className="h-14 font-black text-right rounded-2xl border-[var(--border)] bg-white dark:bg-slate-950 text-[var(--foreground)] shadow-sm" />
                     </div>
                   )}
 
                   <div className="space-y-2">
                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest mr-2">الكمية المتاحة</Label>
-                     <Input type="number" value={formData.maxUses} onChange={(e) => setFormData({...formData, maxUses: parseInt(e.target.value)})} className="h-14 font-black text-right rounded-2xl border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm" />
+                     <Input type="number" value={formData.maxUses} onChange={(e) => setFormData({...formData, maxUses: parseInt(e.target.value)})} className="h-14 font-black text-right rounded-2xl border-[var(--border)] bg-white dark:bg-slate-950 text-[var(--foreground)] shadow-sm" />
                   </div>
 
                   <div className="space-y-2 md:col-span-2">
@@ -245,11 +245,11 @@ export default function AdminCouponsPage() {
                      <select 
                        value={formData.courseId} 
                        onChange={(e) => setFormData({...formData, courseId: e.target.value})} 
-                       className="w-full h-14 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 px-6 font-black outline-none appearance-none text-right text-slate-900 dark:text-white cursor-pointer"
+                       className="w-full h-14 rounded-2xl bg-[var(--muted)] border border-[var(--border)] px-6 font-black outline-none appearance-none text-right text-[var(--foreground)] cursor-pointer"
                      >
-                        <option value="all" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">كافة محتوى المنصة</option>
+                        <option value="all" className="bg-[var(--card)] text-[var(--foreground)]">كافة محتوى المنصة</option>
                         {courses.map(c => (
-                           <option key={c.id} value={c.id} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+                           <option key={c.id} value={c.id} className="bg-[var(--card)] text-[var(--foreground)]">
                              {c.title}
                            </option>
                         ))}

@@ -118,7 +118,7 @@ export default function CourseAssignmentDialog({
       <DialogContent className="max-w-4xl p-0 overflow-hidden rounded-[2rem] rtl">
         <div className="p-8 space-y-6">
           <DialogHeader className="text-right">
-            <DialogTitle className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-3 justify-end">
+            <DialogTitle className="text-2xl font-black text-[var(--foreground)] flex items-center gap-3 justify-end">
               إضافة كورسات من لوحة الأدمن
               <Sparkles className="w-5 h-5 text-primary" />
             </DialogTitle>
@@ -137,7 +137,7 @@ export default function CourseAssignmentDialog({
                   "h-14 rounded-2xl border text-sm font-black flex items-center justify-center gap-2 transition-all",
                   targetMode === mode.id
                     ? "bg-primary text-primary border-primary"
-                    : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+                    : "bg-[var(--card)] border-[var(--border)] text-slate-600 dark:text-slate-300"
                 )}
               >
                 <mode.icon className="w-4 h-4" />
@@ -147,13 +147,13 @@ export default function CourseAssignmentDialog({
           </div>
 
           {targetMode === "selected_students" && (
-            <div className="bg-slate-50 dark:bg-slate-900/50 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 text-right">
+            <div className="bg-[var(--muted)]/50 rounded-2xl p-4 border border-[var(--border)] text-right">
               <p className="text-xs font-black text-slate-400 uppercase tracking-widest mb-2">الطلاب المستهدفون</p>
               <div className="flex flex-wrap gap-2">
                 {students
                   .filter((student) => selectedStudentIds.includes(student.id))
                   .map((student) => (
-                    <span key={student.id} className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-black">
+                    <span key={student.id} className="px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-black">
                       {student.full_name}
                     </span>
                   ))}
@@ -167,7 +167,7 @@ export default function CourseAssignmentDialog({
               <select
                 value={sourceCourseId}
                 onChange={(event) => setSourceCourseId(event.target.value)}
-                className="w-full h-12 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 font-bold"
+                className="w-full h-12 rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 font-bold"
               >
                 <option value="">اختر كورسًا...</option>
                 {courses.map((course) => (
@@ -201,7 +201,7 @@ export default function CourseAssignmentDialog({
                       "rounded-2xl border p-4 text-right transition-all",
                       selected
                         ? "border-primary bg-primary/30"
-                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
+                        : "border-[var(--border)] bg-[var(--card)]"
                     )}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -209,7 +209,7 @@ export default function CourseAssignmentDialog({
                         {selected ? <Check className="w-4 h-4" /> : <BookOpen className="w-4 h-4" />}
                       </div>
                       <div className="flex-1">
-                        <p className="font-black text-sm text-slate-900 dark:text-white leading-tight">{course.title}</p>
+                        <p className="font-black text-sm text-[var(--foreground)] leading-tight">{course.title}</p>
                         <p className="text-[11px] text-slate-400 font-bold mt-1">
                           {course.subject || "بدون مادة"} {course.grade_level ? `• ${course.grade_level}` : ""}
                         </p>

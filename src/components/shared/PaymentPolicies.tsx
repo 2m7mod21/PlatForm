@@ -119,24 +119,24 @@ export const PaymentPolicies = ({ isOpen, onClose, type = "course" }: PaymentPol
             initial={{ opacity: 0, scale: 0.9, y: 20 }} 
             animate={{ opacity: 1, scale: 1, y: 0 }} 
             exit={{ opacity: 0, scale: 0.9, y: 20 }} 
-            className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden relative z-10 flex flex-col max-h-[90vh] border border-slate-100 dark:border-slate-800"
+            className="bg-[var(--card)] w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden relative z-10 flex flex-col max-h-[90vh] border border-[var(--border)]"
           >
             {/* Header */}
-            <div className="p-6 md:p-8 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+            <div className="p-6 md:p-8 border-b border-[var(--border)] flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
                <div className="flex items-center gap-4">
                   <div className="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-indigo-500/20 rotate-3">
                      <ScrollText className="w-6 h-6" />
                   </div>
                   <div>
-                     <h3 className="text-xl font-black text-slate-900 dark:text-white leading-none">سياسات المنصة وقوانينها</h3>
+                     <h3 className="text-xl font-black text-[var(--foreground)] leading-none">سياسات المنصة وقوانينها</h3>
                      <p className="text-[10px] font-bold text-slate-400 mt-2 uppercase tracking-widest leading-none">يرجى القراءة بعناية لضمان حقوقك</p>
                   </div>
                </div>
-               <button onClick={onClose} className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-center hover:bg-rose-50 hover:text-rose-500 transition-all shadow-sm"><X className="w-5 h-5" /></button>
+               <button onClick={onClose} className="w-10 h-10 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center hover:bg-rose-50 hover:text-rose-500 transition-all shadow-sm"><X className="w-5 h-5" /></button>
             </div>
 
             {/* Tabs */}
-            <div className="flex p-2 gap-2 bg-slate-100 dark:bg-slate-950/50 mx-6 md:mx-8 mt-6 rounded-2xl border border-slate-100 dark:border-slate-800">
+            <div className="flex p-2 gap-2 bg-slate-100 dark:bg-slate-950/50 mx-6 md:mx-8 mt-6 rounded-2xl border border-[var(--border)]">
                {(["payment", "refund", "terms"] as const).map((tab) => (
                   <button
                     key={tab}
@@ -144,7 +144,7 @@ export const PaymentPolicies = ({ isOpen, onClose, type = "course" }: PaymentPol
                     className={cn(
                       "flex-1 py-3 px-2 rounded-xl text-[11px] md:text-xs font-black transition-all flex items-center justify-center gap-2",
                       activeTab === tab 
-                        ? "bg-white dark:bg-slate-800 text-indigo-600 shadow-sm border border-slate-100 dark:border-slate-700" 
+                        ? "bg-[var(--card)] text-indigo-600 shadow-sm border border-[var(--border)]" 
                         : "text-slate-400 hover:text-slate-600"
                     )}
                   >
@@ -188,7 +188,7 @@ export const PaymentPolicies = ({ isOpen, onClose, type = "course" }: PaymentPol
             </div>
 
             {/* Footer */}
-            <div className="p-6 md:p-8 border-t border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-800/20">
+            <div className="p-6 md:p-8 border-t border-[var(--border)] bg-slate-50/30 dark:bg-slate-800/20">
                <div className="flex items-center gap-3 p-4 bg-amber-50 dark:bg-amber-950/20 rounded-2xl border border-amber-100 dark:border-amber-900/30 mb-6">
                   <AlertCircle className="w-5 h-5 text-amber-600 shrink-0" />
                   <p className="text-[10px] font-bold text-amber-800 dark:text-amber-400 leading-relaxed">بموافقتك، فإنك تقر بالالتزام الكامل بجميع السياسات والقوانين المذكورة أعلاه لضمان تجربة تعليمية آمنة.</p>

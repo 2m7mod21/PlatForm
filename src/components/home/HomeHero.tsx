@@ -159,7 +159,7 @@ export function HomeHero() {
             {!isMobile && (
               <>
                 <motion.div 
-                  className="absolute -top-6 -left-6 bg-white dark:bg-slate-800 p-3 rounded-2xl shadow-2xl border border-accent/20 flex items-center justify-center z-20"
+                  className="absolute -top-6 -left-6 bg-[var(--card)] p-3 rounded-2xl shadow-2xl border border-accent/20 flex items-center justify-center z-20"
                   animate={{ y: [0, -10, 0] }}
                   transition={{ duration: 4, repeat: Infinity }}
                 >
@@ -167,7 +167,7 @@ export function HomeHero() {
                 </motion.div>
 
                 <motion.div 
-                  className="absolute -bottom-6 -right-6 bg-white dark:bg-slate-800 p-3 rounded-2xl shadow-2xl border border-accent/20 flex items-center justify-center z-20"
+                  className="absolute -bottom-6 -right-6 bg-[var(--card)] p-3 rounded-2xl shadow-2xl border border-accent/20 flex items-center justify-center z-20"
                   animate={{ y: [0, 10, 0] }}
                   transition={{ duration: 5, repeat: Infinity, delay: 1 }}
                 >

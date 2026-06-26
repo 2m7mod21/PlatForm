@@ -90,15 +90,15 @@ export function QuizzesPageClient({ initialData }: { initialData: QuizzesPayload
   return (
     <div className="space-y-8 pb-20 rtl" dir="rtl">
       {/* ── Header ── */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[var(--border)]">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
             <div className="w-2 h-10 bg-primary rounded-full" />
-            <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h1 className="text-4xl font-black text-[var(--foreground)] tracking-tight">
               الاختبارات
             </h1>
           </div>
-          <p className="text-slate-500 dark:text-slate-400 font-bold text-lg">
+          <p className="text-[var(--muted-foreground)] font-bold text-lg">
             اختبر معلوماتك وقس مستواك
           </p>
         </div>
@@ -114,13 +114,13 @@ export function QuizzesPageClient({ initialData }: { initialData: QuizzesPayload
                      await fetchQuizzes(false);
                   }
                }}
-               className="h-10 rounded-xl px-4 text-xs font-black gap-2 border-slate-200 dark:border-slate-800 hover:bg-primary hover:text-white transition-all shadow-sm"
+               className="h-10 rounded-xl px-4 text-xs font-black gap-2 border-[var(--border)] hover:bg-primary hover:text-primary-foreground transition-all shadow-sm"
             >
                <RefreshCw className={cn("w-4 h-4", loading && "animate-spin")} />
                تحديث البيانات
             </Button>
             {!loading && quizzes.length > 0 && (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-3 text-center shadow-sm">
+              <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-5 py-3 text-center shadow-sm">
                 <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">أكملت</p>
                 <p className="text-xl font-black text-primary">
                   {completedCount} / {quizzes.length}
@@ -138,7 +138,7 @@ export function QuizzesPageClient({ initialData }: { initialData: QuizzesPayload
           placeholder="ابحث عن اختبار..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full h-13 py-3.5 pr-12 pl-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-100 dark:border-slate-800 focus:border-primary outline-none font-bold text-slate-900 dark:text-white text-sm transition-all shadow-sm"
+          className="w-full h-13 py-3.5 pr-12 pl-4 rounded-2xl bg-[var(--card)] border-2 border-[var(--border)] focus:border-primary outline-none font-bold text-[var(--foreground)] text-sm transition-all shadow-sm"
         />
       </div>
 
@@ -151,13 +151,13 @@ export function QuizzesPageClient({ initialData }: { initialData: QuizzesPayload
           </p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center min-h-[40vh] gap-6 text-center bg-white dark:bg-slate-900 rounded-[3rem] border-2 border-dashed border-slate-200 dark:border-slate-800 p-12">
+        <div className="flex flex-col items-center justify-center min-h-[40vh] gap-6 text-center bg-[var(--card)] rounded-[3rem] border-2 border-dashed border-[var(--border)] p-12">
           <BrainCircuit className="w-16 h-16 text-slate-200 dark:text-slate-700" />
           <div className="space-y-2">
-            <h2 className="text-2xl font-black text-slate-800 dark:text-white">
+            <h2 className="text-2xl font-black text-[var(--foreground)]">
               {quizzes.length === 0 ? "لا توجد اختبارات متاحة" : "لا توجد نتائج مطابقة"}
             </h2>
-            <p className="text-slate-400 font-bold">
+            <p className="text-[var(--muted-foreground)] font-bold">
               {quizzes.length === 0
                 ? "سيتم إضافة اختبارات قريباً"
                 : "جرّب بحثاً مختلفاً"}
@@ -177,7 +177,7 @@ export function QuizzesPageClient({ initialData }: { initialData: QuizzesPayload
             return (
               <div
                 key={quiz.id}
-                className="group relative bg-white dark:bg-slate-900 rounded-[2.5rem] border-2 border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col overflow-hidden"
+                className="group relative bg-[var(--card)] rounded-[2.5rem] border-2 border-[var(--border)] shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 flex flex-col overflow-hidden"
               >
                 {/* Top bar */}
                 {isCompleted && (
@@ -211,27 +211,27 @@ export function QuizzesPageClient({ initialData }: { initialData: QuizzesPayload
                   </div>
 
                   {/* Title */}
-                  <h3 className="font-black text-xl text-slate-900 dark:text-white leading-tight line-clamp-2 min-h-[3.5rem] group-hover:text-primary transition-colors">
+                  <h3 className="font-black text-xl text-[var(--foreground)] leading-tight line-clamp-2 min-h-[3.5rem] group-hover:text-primary transition-colors">
                     {title}
                   </h3>
 
                   {/* Meta */}
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700">
+                    <div className="p-3 bg-[var(--muted)] rounded-2xl border border-[var(--border)]">
                       <div className="flex items-center gap-1.5 text-slate-400 mb-1">
                         <Clock className="w-3 h-3" />
                         <span className="text-[9px] font-black uppercase tracking-wider">الوقت</span>
                       </div>
-                      <p className="font-black text-slate-900 dark:text-white text-sm">
+                      <p className="font-black text-[var(--foreground)] text-sm">
                         {quiz.duration_minutes} دقيقة
                       </p>
                     </div>
-                    <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700">
+                    <div className="p-3 bg-[var(--muted)] rounded-2xl border border-[var(--border)]">
                       <div className="flex items-center gap-1.5 text-slate-400 mb-1">
                         <HelpCircle className="w-3 h-3" />
                         <span className="text-[9px] font-black uppercase tracking-wider">أسئلة</span>
                       </div>
-                      <p className="font-black text-slate-900 dark:text-white text-sm">
+                      <p className="font-black text-[var(--foreground)] text-sm">
                         {quiz.questionsCount} سؤال
                       </p>
                     </div>
@@ -254,7 +254,7 @@ export function QuizzesPageClient({ initialData }: { initialData: QuizzesPayload
                             isPassing ? "text-emerald-500" : "text-rose-500",
                           )}
                         />
-                        <span className="text-xs font-black text-slate-500 dark:text-slate-400">درجتك</span>
+                        <span className="text-xs font-black text-[var(--muted-foreground)]">درجتك</span>
                       </div>
                       <span
                         className={cn(
@@ -275,7 +275,7 @@ export function QuizzesPageClient({ initialData }: { initialData: QuizzesPayload
                   {!isCompleted ? (
                     <Button
                       asChild
-                      className="w-full h-14 rounded-[1.5rem] font-black text-base bg-slate-900 dark:bg-primary hover:opacity-90 text-white shadow-lg gap-2 active:scale-95 transition-all"
+                      className="w-full h-14 rounded-[1.5rem] font-black text-base bg-primary hover:opacity-90 text-primary-foreground shadow-lg gap-2 active:scale-95 transition-all"
                     >
                       <Link href={`/quizzes/${quiz.id}`}>
                         <PlayCircle className="w-5 h-5" />

@@ -98,8 +98,8 @@ export function ForumReplyPopup({ userId }: ForumReplyPopupProps) {
               <BellRing className="h-5 w-5" />
             </div>
             <div className="text-right">
-              <h4 className="text-sm font-black text-slate-900 dark:text-white">{popupNotification.title_ar || "رد جديد من الإدارة"}</h4>
-              <p className="mt-1 text-xs font-bold text-slate-500 dark:text-slate-400">
+              <h4 className="text-sm font-black text-[var(--foreground)]">{popupNotification.title_ar || "رد جديد من الإدارة"}</h4>
+              <p className="mt-1 text-xs font-bold text-[var(--muted-foreground)]">
                 {popupNotification.body_ar || "تم الرد على سؤالك داخل المنتدى"}
               </p>
             </div>

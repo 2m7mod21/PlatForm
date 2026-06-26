@@ -31,29 +31,29 @@ export default async function AdminForumDashboard() {
   ]);
 
   const stats = [
-     { label: "إجمالي الأسئلة", value: totalQuestions || 0, icon: MessageSquare, color: "text-primary", bg: "bg-primary" },
-     { label: "إجمالي الردود", value: totalAnswers || 0, icon: CheckCircle, color: "text-emerald-600", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
-     { label: "مستخدمي المنتدى", value: totalUsers || 0, icon: Users, color: "text-primary", bg: "bg-primary" },
-     { label: "أسئلة قيد المراجعة", value: pendingQuestions || 0, icon: AlertCircle, color: "text-amber-600", bg: "bg-amber-50 dark:bg-amber-900/20" },
+      { label: "إجمالي الأسئلة", value: totalQuestions || 0, icon: MessageSquare, color: "text-primary", bg: "bg-primary/10" },
+      { label: "إجمالي الردود", value: totalAnswers || 0, icon: CheckCircle, color: "text-emerald-600", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
+      { label: "مستخدمي المنتدى", value: totalUsers || 0, icon: Users, color: "text-primary", bg: "bg-primary/10" },
+      { label: "أسئلة قيد المراجعة", value: pendingQuestions || 0, icon: AlertCircle, color: "text-amber-600", bg: "bg-amber-50 dark:bg-amber-900/20" },
   ];
 
   return (
     <div className="space-y-8 rtl" dir="rtl">
       {/* Header */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-sm relative overflow-hidden group">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-[var(--card)] p-8 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-sm relative overflow-hidden group">
          <div className="absolute top-0 right-0 w-40 h-40 bg-primary/10 blur-3xl rounded-full" />
          
          <div className="text-right z-10 shrink-0">
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+            <h1 className="text-3xl font-black text-[var(--foreground)] flex items-center gap-3">
                إدارة ساحة النقاش
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mt-2">
+            <p className="text-[var(--muted-foreground)] text-sm font-medium mt-2">
                راقب نشاط الطلاب، تحكم في المحتوى، وقم بضبط إعدادات الذكاء الاصطناعي.
             </p>
          </div>
 
          <div className="flex items-center gap-3 z-10">
-            <Link href="/admin/forum/settings" className="flex items-center gap-2 px-5 py-3 bg-slate-900 dark:bg-primary text-white rounded-2xl text-xs font-black shadow-lg shadow-primary/20 hover:scale-105 transition-all">
+            <Link href="/admin/forum/settings" className="flex items-center gap-2 px-5 py-3 bg-[var(--foreground)] text-[var(--background)] rounded-2xl text-xs font-black shadow-lg shadow-primary/20 hover:scale-105 transition-all">
                <Settings className="w-4 h-4" />
                ضبط الذكاء الاصطناعي
             </Link>
@@ -63,10 +63,10 @@ export default async function AdminForumDashboard() {
       {/* Stats Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {stats.map((stat, i) => (
-          <div key={i} className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-sm flex items-center justify-between">
+          <div key={i} className="bg-[var(--card)] p-6 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-sm flex items-center justify-between">
             <div className="text-right">
                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{stat.label}</p>
-               <h3 className="text-2xl font-black tabular-nums text-slate-900 dark:text-white">{stat.value}</h3>
+               <h3 className="text-2xl font-black tabular-nums text-[var(--foreground)]">{stat.value}</h3>
             </div>
             <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-current/5", stat.bg, stat.color)}>
                <stat.icon className="w-6 h-6" />
@@ -77,8 +77,8 @@ export default async function AdminForumDashboard() {
 
       {/* Action Hub */}
       <div className="grid lg:grid-cols-2 gap-8">
-         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-sm p-8 space-y-6">
-            <h3 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+         <div className="bg-[var(--card)] rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-sm p-8 space-y-6">
+            <h3 className="text-xl font-black text-[var(--foreground)] flex items-center gap-3">
                <PlusCircle className="w-6 h-6 text-primary" />
                إدارة المحتوى
             </h3>
@@ -89,11 +89,11 @@ export default async function AdminForumDashboard() {
                  { label: "تقارير الإساءة", href: "/admin/forum/reports", icon: AlertCircle, color: "text-rose-500", desc: "حذف المحتوى المخالف" },
                  { label: "سجلات الأعضاء", href: "/admin/forum/users", icon: Users, color: "text-primary", desc: "منع وترقية الطلاب" },
                ].map((action, i) => (
-                 <Link key={i} href={action.href} className="group p-5 rounded-2xl border border-slate-100 dark:border-slate-800 hover:border-indigo-100 dark:hover:border-indigo-900/50 hover:bg-indigo-50/10 transition-all text-right">
-                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center mb-4 transition-transform group-hover:scale-110", action.color, "bg-slate-50 dark:bg-slate-800")}>
+                 <Link key={i} href={action.href} className="group p-5 rounded-2xl border border-[var(--border)] hover:border-indigo-100 dark:hover:border-indigo-900/50 hover:bg-indigo-50/10 transition-all text-right">
+                    <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center mb-4 transition-transform group-hover:scale-110", action.color, "bg-[var(--muted)]")}>
                        <action.icon className="w-5 h-5" />
                     </div>
-                    <h4 className="font-black text-slate-900 dark:text-white group-hover:text-indigo-600 mb-1">{action.label}</h4>
+                    <h4 className="font-black text-[var(--foreground)] group-hover:text-indigo-600 mb-1">{action.label}</h4>
                     <p className="text-[10px] font-medium text-slate-400 group-hover:text-slate-500">{action.desc}</p>
                  </Link>
                ))}

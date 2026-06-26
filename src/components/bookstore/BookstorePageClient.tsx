@@ -245,7 +245,7 @@ export default function BookstorePageClient({ initialData }: BookstorePageClient
             <BookText className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-primary" />
           </div>
           <div className="space-y-2">
-            <p className="text-2xl font-black text-slate-800 dark:text-white tracking-tighter">
+            <p className="text-2xl font-black text-[var(--foreground)] tracking-tighter">
               جاري تحميل المكتبة
             </p>
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] animate-pulse">
@@ -310,7 +310,7 @@ export default function BookstorePageClient({ initialData }: BookstorePageClient
           >
             <div className="bg-card rounded-2xl border border-card-border p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-black text-sm text-slate-800 dark:text-white flex items-center gap-2">
+                <h3 className="font-black text-sm text-[var(--foreground)] flex items-center gap-2">
                   <Package className="w-4 h-4 text-primary" />
                   طلباتي الأخيرة
                 </h3>
@@ -322,13 +322,13 @@ export default function BookstorePageClient({ initialData }: BookstorePageClient
                 {myOrders.map((order) => (
                   <div
                     key={order.id}
-                    className="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl"
+                    className="flex items-center gap-3 p-3 bg-[var(--muted)] rounded-xl"
                   >
                     <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
                       <BookOpen className="w-5 h-5 text-primary" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold text-slate-800 dark:text-white truncate">
+                      <p className="text-xs font-bold text-[var(--foreground)] truncate">
                         {order.books?.title || "كتاب"}
                       </p>
                       <p className="text-[10px] text-slate-400">

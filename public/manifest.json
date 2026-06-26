@@ -1,7 +1,7 @@
 {
-  "name": "أكاديمية مستر أحمد حسن",
-  "short_name": "الأكاديمية",
-  "description": "منصة تعليمية متكاملة للطلاب",
+  "name": "منصة عيون الصقر",
+  "short_name": "عيون الصقر",
+  "description": "منصة الأستاذ مسعود شوقي التعليمية المتكاملة للطلاب",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#07090F",

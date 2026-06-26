@@ -82,11 +82,11 @@ export function FloatingSupportButton() {
               ensureSupportReady();
               setIsOpen(true);
             }}
-            className="fixed bottom-32 lg:bottom-8 left-8 z-50 w-16 h-16 bg-primary hover:opacity-90 text-primary rounded-[1.5rem] shadow-2xl shadow-primary flex items-center justify-center transition-colors group"
+            className="fixed bottom-32 lg:bottom-8 left-8 z-50 w-16 h-16 bg-primary hover:opacity-90 text-primary-foreground rounded-[1.5rem] shadow-2xl shadow-primary flex items-center justify-center transition-colors group"
           >
             <span className="absolute inset-0 rounded-[1.5rem] animate-ping bg-primary duration-1000" />
             
-            <MessageCircle className="w-7 h-7 relative z-10 group-hover:scale-110 transition-transform" />
+            <MessageCircle className="w-7 h-7 relative z-10 group-hover:scale-110 transition-transform text-primary-foreground" />
             
             {unreadCount > 0 && (
               <motion.span

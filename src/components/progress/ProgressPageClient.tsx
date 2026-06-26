@@ -314,7 +314,7 @@ export function ProgressPageClient({ initialData }: { initialData: ProgressPaylo
                            </div>
                         </motion.div>
                      )) : (
-                        <div className="py-12 text-center bg-slate-50 dark:bg-slate-900/50 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800">
+                        <div className="py-12 text-center bg-[var(--muted)]/50 rounded-3xl border-2 border-dashed border-[var(--border)]">
                            <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-4" />
                            <p className="text-sm font-black text-slate-500">لا توجد اشتراكات نشطة حالياً</p>
                         </div>

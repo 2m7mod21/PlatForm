@@ -10,6 +10,7 @@ import {
   Pin,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Trash2,
   User,
 } from "lucide-react";
@@ -340,11 +341,27 @@ export default function AdminForumQuestions() {
             </Link>
             <h1 className="text-3xl font-black text-white">أسئلة الطلاب والردود</h1>
             <p className="mt-2 text-sm font-bold text-[#8B97B8]">
-              التحديثات الخلفية أصبحت صامتة حتى لا تقاطعك أثناء كتابة الرد.
+              تحصل التحديثات تلقائيًا كل 10 ثوانٍ، أو اضغط على زر التحديث يدويًا.
             </p>
           </div>
 
-          <div className="flex w-full flex-col gap-3 md:w-auto">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => void fetchQuestions()}
+              disabled={loading}
+              className="flex items-center gap-2 rounded-2xl bg-white/5 border border-white/10 px-5 py-3 text-xs font-black text-white hover:bg-white/10 transition-all active:scale-95 disabled:opacity-50"
+            >
+              <div className={cn(loading ? "animate-spin" : "")}>
+                <SlidersHorizontal className="h-4 w-4 rotate-90" />
+              </div>
+              تحديث البيانات
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between border-t border-white/5 pt-8">
+          <div className="flex w-full flex-col gap-4 md:w-auto">
             <div className="relative w-full md:w-72">
               <Search className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#73809F]" />
               <input
@@ -362,7 +379,7 @@ export default function AdminForumQuestions() {
                   type="button"
                   onClick={() => setGradeFilter(grade)}
                   className={`rounded-2xl px-4 py-2 text-xs font-black transition ${
-                    gradeFilter === grade ? "bg-primary text-primary" : "bg-white/5 text-[#B3BED8]"
+                    gradeFilter === grade ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" : "bg-white/5 text-[#B3BED8]"
                   }`}
                 >
                   {grade === "all" ? "كل الصفوف" : grade}
@@ -521,7 +538,7 @@ export default function AdminForumQuestions() {
                       <button
                         type="button"
                         onClick={() => setExpandedId(isExpanded ? null : question.id)}
-                        className="rounded-2xl bg-primary px-5 py-2 text-xs font-black text-primary transition hover:opacity-90"
+                        className="rounded-2xl bg-primary px-5 py-2 text-xs font-black text-primary-foreground shadow-lg shadow-primary/20 transition hover:opacity-90 active:scale-95"
                       >
                         {isExpanded ? "إخفاء الردود" : "عرض الردود والرد الآن"}
                       </button>

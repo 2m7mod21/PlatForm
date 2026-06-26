@@ -132,7 +132,7 @@ export function FinancialHistory({ balance, transactions, invoices, bookOrders }
            </div>
            <div className="max-h-[300px] overflow-y-auto no-scrollbar">
               <table className="w-full text-right">
-                 <tbody className="divide-y divide-slate-800 font-medium">
+                 <tbody className="divide-y divide-[var(--border)] font-medium">
                     {transactions.map((tr) => (
                        <tr key={tr.id} className="group hover:bg-slate-800/30 transition-colors">
                           <td className="px-8 py-4">

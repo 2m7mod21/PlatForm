@@ -3,6 +3,7 @@
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import { Filter, PlusCircle, ShieldCheck, SlidersHorizontal, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { ForumSidebar } from "@/components/forum/ForumSidebar";
 import { ForumQuestionCard } from "@/components/forum/ForumQuestionCard";
 import { ForumComposer } from "@/components/forum/ForumComposer";
@@ -136,9 +137,20 @@ export function ForumPageClient({ initialData }: { initialData: ForumFeedResult 
                 <ShieldCheck className="h-3.5 w-3.5" />
                 الردود من الإدارة فقط
               </div>
+              <button
+                type="button"
+                onClick={() => void fetchFeed(false)}
+                disabled={loading || backgroundSyncing}
+                className="flex items-center gap-2 rounded-xl bg-[var(--muted)] border border-[var(--border)] px-4 py-2 text-xs font-black text-[var(--foreground)] shadow-sm transition hover:bg-[var(--accent)] active:scale-95 disabled:opacity-50"
+              >
+                <div className={cn(loading || backgroundSyncing ? "animate-spin" : "")}>
+                  <SlidersHorizontal className="h-4 w-4 rotate-90" />
+                </div>
+                تحديث الأسئلة
+              </button>
               <Link
                 href="/forum/ask"
-                className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-black text-primary shadow-lg transition hover:opacity-90"
+                className="flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-black text-primary-foreground shadow-lg shadow-primary/20 transition hover:opacity-90 active:scale-95"
               >
                 <PlusCircle className="h-4 w-4" />
                 اطرح سؤالًا
@@ -152,8 +164,8 @@ export function ForumPageClient({ initialData }: { initialData: ForumFeedResult 
               onClick={() => setScope("grade")}
               className={`rounded-2xl px-4 py-2 text-sm font-black transition ${
                 scope === "grade"
-                  ? "bg-primary text-primary"
-                  : "bg-background text-muted-foreground border border-card-border"
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
+                  : "bg-[var(--muted)] text-[var(--muted-foreground)] border border-[var(--border)] hover:bg-[var(--accent)]"
               }`}
             >
               أسئلة {viewer?.grade_level || "الصف"}
@@ -163,8 +175,8 @@ export function ForumPageClient({ initialData }: { initialData: ForumFeedResult 
               onClick={() => setScope("mine")}
               className={`rounded-2xl px-4 py-2 text-sm font-black transition ${
                 scope === "mine"
-                  ? "bg-primary text-primary"
-                  : "bg-background text-muted-foreground border border-card-border"
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
+                  : "bg-[var(--muted)] text-[var(--muted-foreground)] border border-[var(--border)] hover:bg-[var(--accent)]"
               }`}
             >
               أسئلتي فقط
@@ -194,8 +206,8 @@ export function ForumPageClient({ initialData }: { initialData: ForumFeedResult 
                       onClick={() => setCurrentPage(pageNumber)}
                       className={`h-11 min-w-11 rounded-2xl px-4 text-sm font-black transition ${
                         safeCurrentPage === pageNumber
-                          ? "bg-primary text-primary"
-                          : "border border-card-border bg-card text-foreground"
+                          ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
+                          : "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)]"
                       }`}
                     >
                       {pageNumber}
@@ -207,7 +219,7 @@ export function ForumPageClient({ initialData }: { initialData: ForumFeedResult 
           ) : (
             <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-card-border bg-card p-20 text-center shadow-card-shadow">
               <div className="mb-6 rounded-full bg-primary p-5">
-                <Filter className="h-10 w-10 text-primary opacity-50" />
+                <Filter className="h-10 w-10 text-primary-foreground opacity-90" />
               </div>
               <h3 className="mb-2 text-xl font-black text-foreground">لا توجد أسئلة حاليًا</h3>
               <p className="max-w-sm text-sm font-bold text-slate-400">

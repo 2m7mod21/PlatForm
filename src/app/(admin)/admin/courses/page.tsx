@@ -257,9 +257,9 @@ export default function CourseManagementPage() {
          <div className="space-y-1">
            <div className="flex items-center gap-2 mb-2">
              <span className="bg-primary w-2 h-8 rounded-full" />
-             <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">إدارة الكورسات</h1>
+             <h1 className="text-4xl font-black text-[var(--foreground)] tracking-tight">إدارة الكورسات</h1>
            </div>
-           <p className="text-slate-500 dark:text-slate-400 font-medium text-lg">تحكم في محتوى المنصة، الدروس، والأسعار بكل كفاءة.</p>
+           <p className="text-[var(--muted-foreground)] font-medium text-lg">تحكم في محتوى المنصة، الدروس، والأسعار بكل كفاءة.</p>
          </div>
          
          <div className="flex flex-col sm:flex-row gap-3">
@@ -267,7 +267,7 @@ export default function CourseManagementPage() {
                 variant="outline"
                 onClick={handleGlobalRevalidate} 
                 disabled={isRevalidating}
-                className="h-14 px-6 rounded-2xl border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 gap-3 font-bold text-base transition-all"
+                className="h-14 px-6 rounded-2xl border-[var(--border)] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 gap-3 font-bold text-base transition-all"
              >
                 <RefreshCw className={cn("w-5 h-5", isRevalidating && "animate-spin")} />
                 {isRevalidating ? "جاري التحديث..." : "تحديث صفحة الطلاب"}
@@ -280,28 +280,28 @@ export default function CourseManagementPage() {
 
       {/* Stats Quick View */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+          <div className="bg-[var(--card)] p-6 rounded-[2rem] border border-[var(--border)] shadow-sm flex items-center gap-4">
              <div className="w-12 h-12 rounded-2xl bg-primary text-primary flex items-center justify-center"><BookOpen className="w-6 h-6" /></div>
              <div>
                 <p className="text-[10px] font-black uppercase text-slate-400">إجمالي الكورسات</p>
-                <p className="text-xl font-black text-slate-900 dark:text-white">{totalCount}</p>
+                <p className="text-xl font-black text-[var(--foreground)]">{totalCount}</p>
              </div>
           </div>
-         <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+         <div className="bg-[var(--card)] p-6 rounded-[2rem] border border-[var(--border)] shadow-sm flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center"><CheckCircle className="w-6 h-6" /></div>
             <div>
                <p className="text-[10px] font-black uppercase text-slate-400">منشور حالياً</p>
                <p className="text-xl font-black text-emerald-600">{courses.filter(c => c.status === 'published').length}</p>
             </div>
          </div>
-         <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+         <div className="bg-[var(--card)] p-6 rounded-[2rem] border border-[var(--border)] shadow-sm flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center"><FileText className="w-6 h-6" /></div>
             <div>
                <p className="text-[10px] font-black uppercase text-slate-400">قيد التحضير</p>
                <p className="text-xl font-black text-amber-600">{courses.filter(c => c.status === 'draft').length}</p>
             </div>
          </div>
-         <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-4">
+         <div className="bg-[var(--card)] p-6 rounded-[2rem] border border-[var(--border)] shadow-sm flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center"><Users className="w-6 h-6" /></div>
             <div>
                <p className="text-[10px] font-black uppercase text-slate-400">حالة الربط</p>
@@ -311,22 +311,22 @@ export default function CourseManagementPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white dark:bg-slate-900 p-3 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none flex flex-col lg:flex-row gap-3">
+      <div className="bg-[var(--card)] p-3 rounded-[2.5rem] border border-[var(--border)] shadow-xl shadow-slate-200/40 dark:shadow-none flex flex-col lg:flex-row gap-3">
         <div className="relative flex-1 group">
            <Search className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-primary transition-colors" />
            <Input 
              placeholder="ابحث عن كورس بعينه..." 
              value={searchQuery}
              onChange={(e) => setSearchQuery(e.target.value)}
-             className="h-14 pl-6 pr-14 rounded-2xl border-transparent bg-slate-50 dark:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 focus:border-primary shadow-none transition-all text-right font-medium"
+             className="h-14 pl-6 pr-14 rounded-2xl border-transparent bg-[var(--muted)] focus:bg-[var(--card)] focus:border-primary shadow-none transition-all text-right font-medium"
            />
         </div>
         
         <Select value={gradeFilter} onValueChange={setGradeFilter}>
-           <SelectTrigger className="lg:w-64 h-14 rounded-2xl border-transparent bg-slate-50 dark:bg-slate-800 font-bold focus:ring-0">
+           <SelectTrigger className="lg:w-64 h-14 rounded-2xl border-transparent bg-[var(--muted)] font-bold focus:ring-0">
               <SelectValue placeholder="تصفية بالمرحلة" />
            </SelectTrigger>
-           <SelectContent className="rounded-2xl border-slate-200 dark:border-slate-800 rtl">
+           <SelectContent className="rounded-2xl border-[var(--border)] rtl">
               <SelectItem value="all">كل المراحل</SelectItem>
               <SelectItem value="الأول الثانوي">الأول الثانوي</SelectItem>
               <SelectItem value="الثاني الثانوي">الثاني الثانوي</SelectItem>
@@ -345,19 +345,19 @@ export default function CourseManagementPage() {
       />
 
       {/* Courses List */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] p-4 shadow-xl shadow-slate-200/20 dark:shadow-none">
+      <div className="bg-[var(--card)] border border-[var(--border)] rounded-[2.5rem] p-4 shadow-xl shadow-slate-200/20 dark:shadow-none">
         {loading ? (
           <div className="space-y-4 py-8 px-4">
               {[1, 2, 3, 4].map(i => (
-                <div key={i} className="h-[120px] bg-slate-50 dark:bg-slate-800/50 rounded-3xl border border-slate-100 dark:border-slate-800 animate-pulse" />
+                <div key={i} className="h-[120px] bg-[var(--muted)] rounded-3xl border border-[var(--border)] animate-pulse" />
               ))}
           </div>
         ) : filteredCourses.length === 0 ? (
           <div className="py-24 text-center">
-             <div className="w-24 h-24 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-400">
+             <div className="w-24 h-24 bg-[var(--muted)] rounded-full flex items-center justify-center mx-auto mb-6 text-slate-400">
                 <Search className="w-10 h-10" />
              </div>
-             <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">لا توجد كورسات مطابقة</h3>
+             <h3 className="text-xl font-black text-[var(--foreground)] mb-2">لا توجد كورسات مطابقة</h3>
              <p className="text-slate-500">جرب البحث بكلمات أخرى أو تغيير تصنيف المرحلة.</p>
           </div>
         ) : (
@@ -397,21 +397,21 @@ export default function CourseManagementPage() {
                        <span className="bg-slate-100 dark:bg-slate-800 text-slate-500 px-2 py-1 rounded text-[10px] font-bold uppercase">{course.subject}</span>
                     </div>
                     
-                     <h3 className="text-lg font-black text-slate-900 dark:text-white leading-tight uppercase tracking-tight group-hover:text-primary transition-colors truncate">
+                     <h3 className="text-lg font-black text-[var(--foreground)] leading-tight uppercase tracking-tight group-hover:text-primary transition-colors truncate">
                         {course.title}
                      </h3>
                     
-                    <p className="text-slate-500 dark:text-slate-400 text-sm font-medium line-clamp-1 truncate">
+                    <p className="text-[var(--muted-foreground)] text-sm font-medium line-clamp-1 truncate">
                        {course.description || "لا يوجد وصف لهذا الكورس حالياً."}
                     </p>
                  </div>
 
                  {/* Actions & Price */}
-                 <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-4 w-full md:w-auto shrink-0 md:pl-4 md:border-l border-slate-100 dark:border-slate-800 rtl:border-l-0 rtl:border-r rtl:pr-4 rtl:pl-0">
+                 <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-4 w-full md:w-auto shrink-0 md:pl-4 md:border-l border-[var(--border)] rtl:border-l-0 rtl:border-r rtl:pr-4 rtl:pl-0">
                     <div className="flex flex-col items-start md:items-end w-full md:w-auto">
                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">السعر</span>
                        <div className="flex items-baseline gap-1">
-                          <span className="text-xl font-black text-slate-900 dark:text-white leading-none">{course.price || "مجاني"}</span>
+                          <span className="text-xl font-black text-[var(--foreground)] leading-none">{course.price || "مجاني"}</span>
                           {course.price > 0 && <span className="text-xs font-bold text-slate-500">ج.م</span>}
                        </div>
                     </div>
@@ -423,10 +423,10 @@ export default function CourseManagementPage() {
                             <span>المحتوى</span>
                          </Button>
                        </Link>
-                       <Button variant="ghost" size="icon" onClick={() => handleOpenEdit(course)} className="h-10 w-10 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30">
+                       <Button variant="ghost" size="icon" onClick={() => handleOpenEdit(course)} className="h-10 w-10 rounded-xl bg-[var(--muted)] text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30">
                           <FilePenLine className="w-4.5 h-4.5" />
                        </Button>
-                       <Button variant="ghost" size="icon" onClick={() => { setDeletingCourse(course); setIsDeleteDialogOpen(true); }} className="h-10 w-10 rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">
+                       <Button variant="ghost" size="icon" onClick={() => { setDeletingCourse(course); setIsDeleteDialogOpen(true); }} className="h-10 w-10 rounded-xl bg-[var(--muted)] text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">
                           <Trash className="w-4.5 h-4.5" />
                        </Button>
                     </div>
@@ -481,10 +481,10 @@ export default function CourseManagementPage() {
              <div className="relative h-2 bg-primary" />
             <div className="p-8">
                <DialogHeader className="mb-8 items-start">
-                  <DialogTitle className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+                  <DialogTitle className="text-3xl font-black text-[var(--foreground)] tracking-tight">
                      {editingCourse ? "تعديل الكورس" : "إنشاء كورس جديد"}
                   </DialogTitle>
-                  <DialogDescription className="text-slate-500 dark:text-slate-400 font-bold">
+                  <DialogDescription className="text-[var(--muted-foreground)] font-bold">
                      أدخل بيانات الكورس بعناية، سيظهر هذا المحتوى لآلاف الطلاب.
                   </DialogDescription>
                </DialogHeader>
@@ -597,7 +597,7 @@ export default function CourseManagementPage() {
                   <AlertTriangle className="w-10 h-10" />
                </div>
                <div className="space-y-2">
-                  <DialogTitle className="text-2xl font-black text-slate-900 dark:text-white">هل أنت متأكد من الحذف؟</DialogTitle>
+                  <DialogTitle className="text-2xl font-black text-[var(--foreground)]">هل أنت متأكد من الحذف؟</DialogTitle>
                   <DialogDescription className="font-medium text-slate-500">سيتم حذف الكورس وكل ما يتعلق به نهائياً. لا يمكن التراجع عن هذا الإجراء.</DialogDescription>
                </div>
                <div className="flex w-full gap-3 mt-4">

@@ -42,19 +42,19 @@ export default function LoginPage() {
       </div>
 
        {/* Form Side */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-8 lg:p-16 relative overflow-hidden bg-white dark:bg-slate-900">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-8 lg:p-16 relative overflow-hidden bg-[var(--card)]">
          {/* Mobile Header Background */}
          <div className="absolute top-0 inset-x-0 h-80 bg-slate-950 lg:hidden -z-10">
             <div className="absolute inset-0 bg-[url('https://api.abdelrahman.website/cdn/grid.svg')] opacity-10"></div>
          </div>
 
          {/* Form Container */}
-         <div className="w-full max-w-lg bg-white dark:bg-slate-900 p-6 sm:p-10 lg:p-14 rounded-3xl sm:rounded-[3rem] shadow-2xl dark:shadow-none border border-slate-100 dark:border-slate-800 z-10">
+         <div className="w-full max-w-lg bg-[var(--card)] p-6 sm:p-10 lg:p-14 rounded-3xl sm:rounded-[3rem] shadow-2xl dark:shadow-none border border-[var(--border)] z-10">
             {/* Mobile Logo */}
             <div className="flex lg:hidden flex-col items-center justify-center gap-4 mb-8">
                <Image src="/logo.png" alt="منصة عيون الصقر" width={80} height={80} className="object-contain" />
                <div className="text-center">
-                  <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter"><Link href="/">منصة عيون الصقر</Link></h2>
+                  <h2 className="text-2xl font-black text-[var(--foreground)] tracking-tighter"><Link href="/">منصة عيون الصقر</Link></h2>
                   <p className="text-sm font-bold text-primary mt-1">مسعود شوقي</p>
                </div>
             </div>

@@ -135,7 +135,7 @@ export function ExamResultsPageClient({ initialData }: { initialData: ExamResult
                        await fetchResults(false);
                     }
                  }}
-                 className="h-8 rounded-lg px-3 text-[10px] font-black gap-2 border-slate-200 dark:border-slate-800 hover:bg-primary hover:text-white transition-all shadow-sm"
+                 className="h-8 rounded-lg px-3 text-[10px] font-black gap-2 border-[var(--border)] hover:bg-primary hover:text-white transition-all shadow-sm"
               >
                  <RefreshCw className={cn("w-3 h-3", loading && "animate-spin")} />
                  تحديث البيانات

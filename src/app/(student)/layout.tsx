@@ -54,7 +54,7 @@ export default function StudentLayout({
              <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-primary" />
           </div>
           <div className="text-center space-y-2">
-             <h2 className="text-3xl font-black text-slate-800 dark:text-white tracking-tighter">أكاديمية مستر مسعود شوقي</h2>
+             <h2 className="text-3xl font-black text-[var(--foreground)] tracking-tighter">أكاديمية مستر مسعود شوقي</h2>
              <p className="text-slate-400 font-bold text-sm">جاري تهيئة بيئتك التعليمية...</p>
           </div>
        </div>

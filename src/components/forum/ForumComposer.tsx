@@ -118,7 +118,7 @@ export function ForumComposer({
             type="button"
             onClick={handleSubmit}
             disabled={isPending}
-            className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-black text-primary shadow-lg transition hover:opacity-90 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-sm font-black text-primary-foreground shadow-lg shadow-primary/20 transition hover:opacity-90 active:scale-95 disabled:opacity-60"
           >
             <Send className="h-4 w-4 rtl:-scale-x-100" />
             {isPending ? "جارٍ نشر السؤال..." : "نشر السؤال"}

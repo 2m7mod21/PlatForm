@@ -64,10 +64,10 @@ function ResultsContent() {
   if (!data) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-6 text-center p-6">
-        <div className="w-24 h-24 bg-slate-50 dark:bg-slate-900 rounded-[2.5rem] flex items-center justify-center text-slate-300 border-2 border-dashed border-slate-200 dark:border-slate-800">
+        <div className="w-24 h-24 bg-[var(--muted)] rounded-[2.5rem] flex items-center justify-center text-slate-300 border-2 border-dashed border-[var(--border)]">
           <AlertCircle className="w-12 h-12" />
         </div>
-        <h2 className="text-2xl font-black text-slate-900 dark:text-white">لم يتم العثور على النتائج</h2>
+        <h2 className="text-2xl font-black text-[var(--foreground)]">لم يتم العثور على النتائج</h2>
         <p className="text-slate-400 font-bold">تأكد من إكمال الاختبار أولاً أو تواصل مع المسؤول.</p>
         <Button asChild className="h-12 px-8 rounded-2xl bg-indigo-600 hover:bg-indigo-700 font-black text-white">
           <Link href="/quizzes">العودة للاختبارات</Link>
@@ -105,12 +105,12 @@ function ResultsContent() {
           href="/exam-results"
           className="inline-flex items-center gap-2 text-[10px] md:text-xs font-black text-slate-500 hover:text-primary transition-colors"
         >
-          <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg md:rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm flex items-center justify-center">
+          <div className="w-7 h-7 md:w-8 md:h-8 rounded-lg md:rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-sm flex items-center justify-center">
             <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4" />
           </div>
           سجل الاختبارات
         </Link>
-        <div className="flex items-center gap-2 text-[9px] md:text-[10px] font-black text-slate-400 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 px-2.5 py-1.5 rounded-lg md:rounded-xl shadow-sm">
+        <div className="flex items-center gap-2 text-[9px] md:text-[10px] font-black text-slate-400 bg-[var(--card)] border border-[var(--border)] px-2.5 py-1.5 rounded-lg md:rounded-xl shadow-sm">
           <Clock className="w-3 md:w-3.5 h-3 md:h-3.5" />
           {new Date(attempt.submitted_at).toLocaleString("ar-EG", {
             weekday: "short",
@@ -129,7 +129,7 @@ function ResultsContent() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="w-full bg-white dark:bg-slate-900 rounded-[2rem] md:rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden text-center"
+            className="w-full bg-[var(--card)] rounded-[2rem] md:rounded-[2.5rem] border border-[var(--border)] shadow-sm overflow-hidden text-center"
           >
             <div
               className={cn(
@@ -147,7 +147,7 @@ function ResultsContent() {
                 transition={{ delay: 0.2, type: "spring" }}
                 className={cn(
                   "mx-auto w-20 h-20 md:w-24 md:h-24 rounded-3xl md:rounded-[2.5rem] flex items-center justify-center relative",
-                  isPassing ? "bg-amber-50 dark:bg-amber-500/10" : "bg-slate-50 dark:bg-slate-800",
+                  isPassing ? "bg-amber-50 dark:bg-amber-500/10" : "bg-[var(--muted)]",
                 )}
               >
                 <Trophy className={cn("w-10 h-10 md:w-12 md:h-12", isPassing ? "text-amber-500" : "text-slate-300")} />
@@ -157,7 +157,7 @@ function ResultsContent() {
               </motion.div>
 
               <div className="space-y-2 md:space-y-3">
-                <h1 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-tight">
+                <h1 className="text-xl md:text-2xl font-black text-[var(--foreground)] leading-tight">
                   {quiz.title}
                 </h1>
                 {isPassing ? (
@@ -193,20 +193,20 @@ function ResultsContent() {
                     icon: BarChart3,
                     label: "النسبة",
                     color: "text-blue-500",
-                    val: <span className="text-xl md:text-2xl font-black text-slate-900 dark:text-white">{attempt.percentage}%</span>,
+                    val: <span className="text-xl md:text-2xl font-black text-[var(--foreground)]">{attempt.percentage}%</span>,
                   },
                   {
                     icon: Award,
                     label: "التقدير",
                     color: "text-purple-500",
-                    val: <span className="text-lg md:text-xl font-black text-slate-900 dark:text-white">{grade}</span>,
+                    val: <span className="text-lg md:text-xl font-black text-[var(--foreground)]">{grade}</span>,
                   },
                   {
                     icon: CheckCircle2,
                     label: "صحيح/إجمالي",
                     color: "text-emerald-500",
                     val: (
-                      <span className="text-lg md:text-xl font-black text-slate-900 dark:text-white">
+                      <span className="text-lg md:text-xl font-black text-[var(--foreground)]">
                         {correctCount}/{totalGradable}
                       </span>
                     ),
@@ -214,7 +214,7 @@ function ResultsContent() {
                 ].map((s) => (
                   <div
                     key={s.label}
-                    className="bg-slate-50/50 dark:bg-slate-800/40 p-4 md:p-5 rounded-2xl border border-slate-100 dark:border-slate-700 flex flex-col items-center gap-1 md:gap-2"
+                    className="bg-slate-50/50 dark:bg-slate-800/40 p-4 md:p-5 rounded-2xl border border-[var(--border)] flex flex-col items-center gap-1 md:gap-2"
                   >
                     <s.icon className={cn("w-4 h-4 md:w-5 md:h-5", s.color)} />
                     <p className="text-[8px] md:text-[9px] font-black text-slate-400 uppercase tracking-widest">{s.label}</p>
@@ -224,14 +224,14 @@ function ResultsContent() {
               </div>
 
               {/* Full width time */}
-              <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-700 flex items-center justify-between">
+              <div className="bg-[var(--muted)] p-4 rounded-2xl border border-[var(--border)] flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center">
                     <Clock className="w-4 h-4 text-amber-500" />
                   </div>
                   <p className="text-[10px] md:text-xs font-black text-slate-500 uppercase tracking-widest">الوقت المستهلك</p>
                 </div>
-                <span className="text-sm md:text-base font-black text-slate-900 dark:text-white">
+                <span className="text-sm md:text-base font-black text-[var(--foreground)]">
                   {Math.floor(attempt.total_time_seconds / 60)}د {attempt.total_time_seconds % 60}ث
                 </span>
               </div>
@@ -251,7 +251,7 @@ function ResultsContent() {
 
         {/* ── Question review ── */}
         <div className="flex-1 w-full min-w-0 space-y-4 md:space-y-5">
-          <h2 className="text-lg md:text-xl font-black text-slate-900 dark:text-white flex items-center gap-3 px-1">
+          <h2 className="text-lg md:text-xl font-black text-[var(--foreground)] flex items-center gap-3 px-1">
             <BookOpen className="w-5 h-5 text-primary" />
             مراجعة الإجابات
           </h2>
@@ -273,7 +273,7 @@ function ResultsContent() {
                     whileInView={{ opacity: 1 }}
                     viewport={{ once: true }}
                     className={cn(
-                      "bg-white dark:bg-slate-900 rounded-[1.5rem] md:rounded-[2rem] border-2 shadow-sm overflow-hidden",
+                      "bg-[var(--card)] rounded-[1.5rem] md:rounded-[2rem] border-2 shadow-sm overflow-hidden",
                       isCorrect === true
                         ? "border-emerald-100 dark:border-emerald-500/20"
                         : isCorrect === false
@@ -300,7 +300,7 @@ function ResultsContent() {
                               )}>
                                 {q.type === "mcq" ? "اختيارات" : q.type === "true_false" ? "صواب/خطأ" : "مقالي"}
                               </span>
-                              <p className="text-sm font-black text-slate-500 dark:text-slate-400 leading-none">
+                              <p className="text-sm font-black text-[var(--muted-foreground)] leading-none">
                                 {earned} / {q.points} درجة
                               </p>
                             </div>
@@ -324,13 +324,13 @@ function ResultsContent() {
                       </div>
 
                     {/* Question text */}
-                    <h3 className="text-lg font-black text-slate-900 dark:text-white leading-relaxed">
+                    <h3 className="text-lg font-black text-[var(--foreground)] leading-relaxed">
                       {q.prompt_ar}
                     </h3>
 
                     {/* Optional image */}
                     {q.image_url && (
-                      <div className="rounded-2xl overflow-hidden border border-slate-100 dark:border-slate-800 bg-slate-50">
+                      <div className="rounded-2xl overflow-hidden border border-[var(--border)] bg-slate-50">
                         <img
                           src={q.image_url}
                           alt="صورة السؤال"
@@ -351,7 +351,7 @@ function ResultsContent() {
                                 ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-100 dark:border-emerald-500/20"
                                 : isCorrect === false
                                 ? "bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-100 dark:border-rose-500/20"
-                                : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-100 dark:border-slate-700",
+                                : "bg-[var(--muted)] text-slate-700 dark:text-slate-300 border-[var(--border)]",
                             )}
                           >
                             {studentAns}
@@ -370,7 +370,7 @@ function ResultsContent() {
                     {q.type === "essay" && (
                       <div className="space-y-1.5 pt-4 border-t border-slate-50 dark:border-slate-800">
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">إجابتك</p>
-                        <div className="p-4 rounded-xl font-bold text-sm bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-100 dark:border-slate-700 whitespace-pre-wrap leading-relaxed min-h-[80px]">
+                        <div className="p-4 rounded-xl font-bold text-sm bg-[var(--muted)] text-slate-700 dark:text-slate-300 border border-[var(--border)] whitespace-pre-wrap leading-relaxed min-h-[80px]">
                           {studentAns}
                         </div>
                         {result?.is_correct === null && (
@@ -386,12 +386,12 @@ function ResultsContent() {
             })}
           </div>
         ) : (
-          <div className="bg-white dark:bg-slate-900 rounded-[2rem] border-2 border-slate-100 dark:border-slate-800 p-8 md:p-12 text-center space-y-4">
-            <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-[2rem] flex items-center justify-center mx-auto mb-2 border border-slate-100 dark:border-slate-700">
+          <div className="bg-[var(--card)] rounded-[2rem] border-2 border-[var(--border)] p-8 md:p-12 text-center space-y-4">
+            <div className="w-20 h-20 bg-[var(--muted)] rounded-[2rem] flex items-center justify-center mx-auto mb-2 border border-[var(--border)]">
               <Lock className="w-10 h-10 text-slate-300 dark:text-slate-500" />
             </div>
-            <h3 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white">الإجابات مخفية</h3>
-            <p className="text-sm font-bold text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
+            <h3 className="text-xl md:text-2xl font-black text-[var(--foreground)]">الإجابات مخفية</h3>
+            <p className="text-sm font-bold text-[var(--muted-foreground)] max-w-sm mx-auto leading-relaxed">
               تم إخفاء تفاصيل الإجابات الصحيحة لهذا الاختبار بواسطة المعلم. يمكنك الاكتفاء بمعرفة نتيجتك النهائية من البطاقة الجانبية.
             </p>
           </div>

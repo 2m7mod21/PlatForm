@@ -359,16 +359,16 @@ export default function AdminQuizzesPage() {
     return (
       <div className="space-y-6 pb-20 rtl animate-in fade-in duration-300" dir="rtl">
         {/* Editor header */}
-        <div className="flex items-center justify-between p-5 bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm flex-wrap gap-4">
+        <div className="flex items-center justify-between p-5 bg-[var(--card)] rounded-[2rem] border border-[var(--border)] shadow-sm flex-wrap gap-4">
           <div className="flex items-center gap-3">
             <button
               onClick={() => { setView("list"); fetchAll(); }}
-              className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-primary transition-colors"
+              className="w-10 h-10 rounded-xl bg-[var(--muted)] flex items-center justify-center text-slate-500 hover:text-primary transition-colors"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <h1 className="text-xl font-black text-slate-900 dark:text-white">محرر الاختبارات</h1>
+              <h1 className="text-xl font-black text-[var(--foreground)]">محرر الاختبارات</h1>
               <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">
                 {selectedQuiz.title_ar}
               </p>
@@ -406,14 +406,14 @@ export default function AdminQuizzesPage() {
           {/* Left: Questions */}
           <div className="lg:col-span-8 space-y-6">
             {/* Quiz settings */}
-            <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm p-6 space-y-6">
+            <div className="bg-[var(--card)] rounded-[2rem] border border-[var(--border)] shadow-sm p-6 space-y-6">
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">عنوان الاختبار</Label>
                   <Input
                     value={selectedQuiz.title_ar}
                     onChange={(e) => setSelectedQuiz({ ...selectedQuiz, title_ar: e.target.value })}
-                    className="h-12 font-black text-base rounded-xl bg-slate-50 dark:bg-black border-none text-slate-900 dark:text-white"
+                    className="h-12 font-black text-base rounded-xl bg-slate-50 dark:bg-black border-none text-[var(--foreground)]"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -421,7 +421,7 @@ export default function AdminQuizzesPage() {
                   <select
                     value={selectedQuiz.course_id || ""}
                     onChange={(e) => setSelectedQuiz({ ...selectedQuiz, course_id: e.target.value || null })}
-                    className="w-full h-12 rounded-xl bg-slate-50 dark:bg-black border border-slate-100 dark:border-slate-800 px-4 font-black text-sm text-slate-900 dark:text-white outline-none"
+                    className="w-full h-12 rounded-xl bg-slate-50 dark:bg-black border border-[var(--border)] px-4 font-black text-sm text-[var(--foreground)] outline-none"
                   >
                     <option value="">— اختبار مستقل —</option>
                     {courses.map((c) => (
@@ -438,7 +438,7 @@ export default function AdminQuizzesPage() {
                     min={5}
                     value={selectedQuiz.duration_minutes}
                     onChange={(e) => setSelectedQuiz({ ...selectedQuiz, duration_minutes: +e.target.value })}
-                    className="h-12 font-black text-center rounded-xl bg-slate-50 dark:bg-black border-none text-slate-900 dark:text-white"
+                    className="h-12 font-black text-center rounded-xl bg-slate-50 dark:bg-black border-none text-[var(--foreground)]"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -446,7 +446,7 @@ export default function AdminQuizzesPage() {
                   <select
                     value={selectedQuiz.grade_level || ""}
                     onChange={(e) => setSelectedQuiz({ ...selectedQuiz, grade_level: e.target.value || null })}
-                    className="w-full h-12 rounded-xl bg-slate-50 dark:bg-black border border-slate-100 dark:border-slate-800 px-4 font-black text-sm text-slate-900 dark:text-white outline-none"
+                    className="w-full h-12 rounded-xl bg-slate-50 dark:bg-black border border-[var(--border)] px-4 font-black text-sm text-[var(--foreground)] outline-none"
                   >
                     <option value="">— جميع الصفوف —</option>
                     <option value="الأول الثانوي">الصف الأول الثانوي</option>
@@ -462,7 +462,7 @@ export default function AdminQuizzesPage() {
                     max={100}
                     value={selectedQuiz.passing_score}
                     onChange={(e) => setSelectedQuiz({ ...selectedQuiz, passing_score: +e.target.value })}
-                    className="h-12 font-black text-center rounded-xl bg-slate-50 dark:bg-black border-none text-slate-900 dark:text-white"
+                    className="h-12 font-black text-center rounded-xl bg-slate-50 dark:bg-black border-none text-[var(--foreground)]"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -477,14 +477,14 @@ export default function AdminQuizzesPage() {
             {/* Answers & Share Panel */}
             <div className="grid md:grid-cols-2 gap-4">
               {/* Show Answers Panel */}
-              <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm p-6 space-y-4">
+              <div className="bg-[var(--card)] rounded-[2rem] border border-[var(--border)] shadow-sm p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-primary dark:bg-primary/10 text-primary flex items-center justify-center">
                       <ListChecks className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="font-black text-slate-900 dark:text-white text-sm">إظهار الإجابات</h3>
+                      <h3 className="font-black text-[var(--foreground)] text-sm">إظهار الإجابات</h3>
                       <p className="text-[10px] font-bold text-slate-400">تفعيل ظهور الإجابات الصحيحة للطالب</p>
                     </div>
                   </div>
@@ -507,14 +507,14 @@ export default function AdminQuizzesPage() {
               </div>
 
               {/* Share / Public link panel */}
-              <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm p-6 space-y-4">
+              <div className="bg-[var(--card)] rounded-[2rem] border border-[var(--border)] shadow-sm p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-primary dark:bg-primary/10 text-primary flex items-center justify-center">
                     <Globe className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-black text-slate-900 dark:text-white text-sm">رابط خارجي</h3>
+                    <h3 className="font-black text-[var(--foreground)] text-sm">رابط خارجي</h3>
                     <p className="text-[10px] font-bold text-slate-400">يتيح الوصول للاختبار من خارج المنصة</p>
                   </div>
                 </div>
@@ -534,7 +534,7 @@ export default function AdminQuizzesPage() {
 
               {selectedQuiz.is_public && (
                 <div className="space-y-3 pt-1">
-                  <div className="flex items-center gap-2 p-3 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700">
+                  <div className="flex items-center gap-2 p-3 bg-[var(--muted)] rounded-xl border border-[var(--border)]">
                     <Link2 className="w-4 h-4 text-slate-400 shrink-0" />
                     <span className="flex-1 text-xs font-bold text-slate-500 truncate" dir="ltr">
                       {typeof window !== "undefined" ? `${window.location.origin}/quiz/${selectedQuiz.id}` : `/quiz/${selectedQuiz.id}`}
@@ -582,7 +582,7 @@ export default function AdminQuizzesPage() {
             {/* Questions list */}
             <div className="space-y-4">
               <div className="flex items-center justify-between px-1">
-                <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <h2 className="text-lg font-black text-[var(--foreground)] flex items-center gap-2">
                   <ListChecks className="w-5 h-5 text-primary" />
                   الأسئلة ({questions.length})
                 </h2>
@@ -610,7 +610,7 @@ export default function AdminQuizzesPage() {
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm p-6 space-y-5"
+                    className="bg-[var(--card)] rounded-[2rem] border border-[var(--border)] shadow-sm p-6 space-y-5"
                   >
                     {/* Question header */}
                     <div className="flex items-center justify-between">
@@ -630,7 +630,7 @@ export default function AdminQuizzesPage() {
                             min={1}
                             value={q.points}
                             onChange={(e) => updateQuestion(idx, { points: +e.target.value })}
-                            className="w-14 h-9 rounded-lg bg-slate-50 dark:bg-black border border-slate-100 dark:border-slate-800 text-center font-black text-sm text-slate-900 dark:text-white"
+                            className="w-14 h-9 rounded-lg bg-slate-50 dark:bg-black border border-[var(--border)] text-center font-black text-sm text-[var(--foreground)]"
                           />
                         </div>
                         <button
@@ -649,7 +649,7 @@ export default function AdminQuizzesPage() {
                         onChange={(e) => updateQuestion(idx, { prompt_ar: e.target.value })}
                         placeholder="اكتب نص السؤال..."
                         rows={3}
-                        className="flex-1 bg-slate-50 dark:bg-black border border-slate-100 dark:border-slate-800 rounded-xl p-4 font-bold text-sm focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none resize-none text-slate-900 dark:text-white"
+                        className="flex-1 bg-slate-50 dark:bg-black border border-[var(--border)] rounded-xl p-4 font-bold text-sm focus:ring-2 focus:ring-primary/10 focus:border-primary outline-none resize-none text-[var(--foreground)]"
                       />
                       <div className="w-24 shrink-0">
                         <ImageUpload
@@ -674,7 +674,7 @@ export default function AdminQuizzesPage() {
                                 "flex items-center gap-3 p-3 rounded-xl border-2 transition-all",
                                 q.correct_answer === opt && opt !== ""
                                   ? "border-emerald-500 bg-emerald-50/50 dark:bg-emerald-500/5"
-                                  : "border-slate-100 dark:border-slate-800",
+                                  : "border-[var(--border)]",
                               )}
                             >
                               {/* Correct marker */}
@@ -690,7 +690,7 @@ export default function AdminQuizzesPage() {
                                   "w-7 h-7 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all",
                                   q.correct_answer === opt && opt !== ""
                                     ? "bg-emerald-500 border-emerald-500 text-white"
-                                    : "border-slate-200 dark:border-slate-700",
+                                    : "border-[var(--border)]",
                                 )}
                               >
                                 {q.correct_answer === opt && opt !== "" && (
@@ -708,7 +708,7 @@ export default function AdminQuizzesPage() {
                                   }
                                 }}
                                 placeholder={`الخيار ${oIdx + 1}`}
-                                className="flex-1 bg-transparent border-none font-bold text-sm text-slate-900 dark:text-white focus:outline-none"
+                                className="flex-1 bg-transparent border-none font-bold text-sm text-[var(--foreground)] focus:outline-none"
                               />
                               <span className="text-[10px] font-black text-slate-300 flex-shrink-0">
                                 {String.fromCharCode(0x0041 + oIdx)}
@@ -760,7 +760,7 @@ export default function AdminQuizzesPage() {
                               "py-4 rounded-2xl border-2 font-black text-base transition-all",
                               q.correct_answer === opt.val
                                 ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700"
-                                : "border-slate-100 dark:border-slate-800 text-slate-500 hover:border-slate-200",
+                                : "border-[var(--border)] text-slate-500 hover:border-slate-200",
                             )}
                           >
                             {opt.label}
@@ -780,7 +780,7 @@ export default function AdminQuizzesPage() {
               </AnimatePresence>
 
               {questions.length === 0 && (
-                <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-[2rem] border-2 border-dashed border-slate-100 dark:border-slate-800">
+                <div className="text-center py-16 bg-[var(--card)] rounded-[2rem] border-2 border-dashed border-[var(--border)]">
                   <ListChecks className="w-12 h-12 text-slate-200 dark:text-slate-700 mx-auto mb-3" />
                   <p className="text-slate-400 font-bold">ابدأ بإضافة أسئلة من الأزرار أعلاه</p>
                 </div>
@@ -816,8 +816,8 @@ export default function AdminQuizzesPage() {
               </div>
 
               {/* Summary */}
-              <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-5 border border-slate-100 dark:border-slate-800 space-y-3">
-                <h4 className="font-black text-sm text-slate-900 dark:text-white">ملخص الاختبار</h4>
+              <div className="bg-[var(--card)] rounded-[2rem] p-5 border border-[var(--border)] space-y-3">
+                <h4 className="font-black text-sm text-[var(--foreground)]">ملخص الاختبار</h4>
                 {[
                   { l: "إجمالي الأسئلة", v: questions.length },
                   { l: "اختيارات", v: questions.filter((q) => q.type === "mcq").length },
@@ -827,7 +827,7 @@ export default function AdminQuizzesPage() {
                 ].map((r) => (
                   <div key={r.l} className="flex justify-between text-sm">
                     <span className="text-slate-400 font-bold">{r.l}</span>
-                    <span className="font-black text-slate-900 dark:text-white">{r.v}</span>
+                    <span className="font-black text-[var(--foreground)]">{r.v}</span>
                   </div>
                 ))}
               </div>
@@ -846,7 +846,7 @@ export default function AdminQuizzesPage() {
   return (
     <div className="space-y-5 pb-20 rtl" dir="rtl">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row items-center gap-4 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl p-4 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm">
+      <div className="flex flex-col lg:flex-row items-center gap-4 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl p-4 rounded-3xl border border-[var(--border)] shadow-sm">
         <div className="relative flex-1 group w-full">
           <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 group-focus-within:text-primary transition-colors" />
           <input
@@ -854,7 +854,7 @@ export default function AdminQuizzesPage() {
             placeholder="ابحث عن اختبار..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-12 pr-11 pl-4 rounded-2xl bg-slate-50 dark:bg-black font-black text-sm text-slate-900 dark:text-white border border-slate-100 dark:border-slate-800 outline-none focus:border-primary"
+            className="w-full h-12 pr-11 pl-4 rounded-2xl bg-slate-50 dark:bg-black font-black text-sm text-[var(--foreground)] border border-[var(--border)] outline-none focus:border-primary"
           />
         </div>
         <div className="flex items-center gap-3">
@@ -899,7 +899,7 @@ export default function AdminQuizzesPage() {
       </div>
 
       {/* Table header */}
-      <div className="hidden lg:grid grid-cols-12 gap-4 px-6 py-3 bg-slate-50 dark:bg-slate-900/30 rounded-2xl border border-slate-100 dark:border-slate-800">
+      <div className="hidden lg:grid grid-cols-12 gap-4 px-6 py-3 bg-[var(--muted)]/30 rounded-2xl border border-[var(--border)]">
         {["بيانات الاختبار", "الدرجة / الوقت", "الحالة", "التاريخ", "إجراءات"].map((h, i) => (
           <div
             key={h}
@@ -915,12 +915,12 @@ export default function AdminQuizzesPage() {
 
       {/* List */}
       {loading ? (
-        <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-16 flex flex-col items-center gap-4 border border-slate-100 dark:border-slate-800">
+        <div className="bg-[var(--card)] rounded-[2rem] p-16 flex flex-col items-center gap-4 border border-[var(--border)]">
           <Loader2 className="w-10 h-10 text-primary animate-spin" />
           <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">جاري التحميل...</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 rounded-[3rem] p-24 text-center border-4 border-dashed border-slate-100 dark:border-slate-800">
+        <div className="bg-[var(--card)] rounded-[3rem] p-24 text-center border-4 border-dashed border-[var(--border)]">
           <BrainCircuit className="w-14 h-14 text-slate-200 mx-auto mb-4" />
           <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">
             {quizzes.length === 0 ? "لا توجد اختبارات بعد" : "لا توجد نتائج مطابقة"}
@@ -935,16 +935,16 @@ export default function AdminQuizzesPage() {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="group bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all p-4"
+              className="group bg-[var(--card)] rounded-3xl border border-[var(--border)] shadow-sm hover:shadow-lg transition-all p-4"
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                 {/* Title col */}
                 <div className="lg:col-span-4 flex items-center gap-4">
-                  <div className="w-12 h-12 bg-slate-50 dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700 flex items-center justify-center flex-shrink-0">
+                  <div className="w-12 h-12 bg-[var(--muted)] rounded-2xl border border-[var(--border)] flex items-center justify-center flex-shrink-0">
                     <BrainCircuit className="w-6 h-6 text-slate-300 group-hover:text-primary transition-colors" />
                   </div>
                   <div>
-                    <h4 className="font-black text-slate-900 dark:text-white flex items-center gap-2">
+                    <h4 className="font-black text-[var(--foreground)] flex items-center gap-2">
                       {quiz.title_ar}
                       {(quiz as any).attemptCount > 0 && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-lg text-[9px] font-black border border-blue-100 dark:border-blue-500/20">
@@ -960,7 +960,7 @@ export default function AdminQuizzesPage() {
                 </div>
 
                 {/* Score / time */}
-                <div className="lg:col-span-2 flex items-center justify-center gap-3 bg-slate-50 dark:bg-slate-800 py-2 px-3 rounded-xl border border-slate-100 dark:border-slate-700">
+                <div className="lg:col-span-2 flex items-center justify-center gap-3 bg-[var(--muted)] py-2 px-3 rounded-xl border border-[var(--border)]">
                   <div className="text-center">
                     <p className="text-[9px] font-black text-slate-400">درجة</p>
                     <p className="font-black text-primary tabular-nums">{quiz.max_score}</p>
@@ -968,7 +968,7 @@ export default function AdminQuizzesPage() {
                   <div className="w-px h-4 bg-slate-200 dark:bg-slate-700" />
                   <div className="text-center">
                     <p className="text-[9px] font-black text-slate-400">وقت</p>
-                    <p className="font-black text-slate-900 dark:text-white tabular-nums">{quiz.duration_minutes}m</p>
+                    <p className="font-black text-[var(--foreground)] tabular-nums">{quiz.duration_minutes}m</p>
                   </div>
                 </div>
 

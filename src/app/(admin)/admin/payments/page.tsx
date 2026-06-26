@@ -326,7 +326,7 @@ export default function PaymentsDashboardPage() {
     <div className="space-y-8 rtl animate-in fade-in duration-500" dir="rtl">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">إدارة المدفوعات والاشتراكات</h1>
+          <h1 className="text-3xl font-black tracking-tight text-[var(--foreground)]">إدارة المدفوعات والاشتراكات</h1>
           <div className="mt-2 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400">
             <div className="h-2 w-2 animate-pulse rounded-full bg-primary" />
             متصل بقاعدة البيانات مباشرة
@@ -385,7 +385,7 @@ export default function PaymentsDashboardPage() {
             </div>
             <div>
               <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">{item.label}</p>
-              <h4 className="text-2xl font-black text-slate-900 dark:text-white">{item.value}</h4>
+              <h4 className="text-2xl font-black text-[var(--foreground)]">{item.value}</h4>
             </div>
           </div>
         ))}
@@ -440,12 +440,12 @@ export default function PaymentsDashboardPage() {
                 <th className="px-8 py-6 text-center">الإجراء</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50 font-medium dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-50 font-medium dark:divide-[var(--border)]">
               {filteredPayments.map((payment) => (
                 <tr key={payment.id} className="transition-colors hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
                   <td className="px-8 py-6 font-mono text-[10px] text-slate-400">{payment.id.split("-")[0].toUpperCase()}</td>
                   <td className="px-8 py-6">
-                    <div className="text-sm font-black text-slate-900 dark:text-white">{payment.profiles?.full_name || "مستخدم غير معروف"}</div>
+                    <div className="text-sm font-black text-[var(--foreground)]">{payment.profiles?.full_name || "مستخدم غير معروف"}</div>
                     <div className="mt-0.5 text-[10px] font-bold text-slate-400">{payment.profiles?.phone || "لا يوجد رقم هاتف"}</div>
                   </td>
                   <td className="px-8 py-6 text-xs font-black text-slate-600">{describePayment(payment)}</td>
@@ -535,7 +535,7 @@ export default function PaymentsDashboardPage() {
                       <ShieldCheck className="h-7 w-7" />
                     </div>
                     <div>
-                      <h3 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">مراجعة العملية</h3>
+                      <h3 className="text-2xl font-black tracking-tight text-[var(--foreground)]">مراجعة العملية</h3>
                       <p className="mt-2 text-[11px] font-bold uppercase tracking-widest text-emerald-500">
                         {new Date(selected.created_at).toLocaleString("ar-EG")}
                       </p>
@@ -550,7 +550,7 @@ export default function PaymentsDashboardPage() {
                   <div className="space-y-4">
                     <div className="rounded-2xl border border-slate-100 bg-slate-50 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-800/50">
                       <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">اسم الطالب</p>
-                      <p className="text-sm font-black text-slate-800 dark:text-white">{selected.profiles?.full_name || "مستخدم غير معروف"}</p>
+                      <p className="text-sm font-black text-[var(--foreground)]">{selected.profiles?.full_name || "مستخدم غير معروف"}</p>
                     </div>
                     <div className="rounded-2xl border border-slate-100 bg-slate-50 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-800/50">
                       <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">بيانات الاتصال</p>
@@ -577,7 +577,7 @@ export default function PaymentsDashboardPage() {
                     </div>
                     <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-800">
                       <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">نوع العملية</p>
-                      <p className="text-sm font-black text-slate-800 dark:text-white">{describePayment(selected)}</p>
+                      <p className="text-sm font-black text-[var(--foreground)]">{describePayment(selected)}</p>
                       <p className="mt-2 text-[11px] font-bold text-slate-400">المرجع: {selected.metadata?.tracking_number || selected.metadata?.reference_number || selected.id.slice(0, 8)}</p>
                     </div>
                   </div>
@@ -586,11 +586,11 @@ export default function PaymentsDashboardPage() {
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="rounded-2xl border border-slate-100 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-800/50">
                     <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">اسم المحول</p>
-                    <p className="text-sm font-black text-slate-800 dark:text-white">{selected.metadata?.sender_name || "غير متوفر"}</p>
+                    <p className="text-sm font-black text-[var(--foreground)]">{selected.metadata?.sender_name || "غير متوفر"}</p>
                   </div>
                   <div className="rounded-2xl border border-slate-100 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-800/50">
                     <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">تفاصيل إضافية</p>
-                    <p className="text-sm font-black text-slate-800 dark:text-white">{selected.metadata?.note || selected.metadata?.rejection_reason || "لا توجد ملاحظات"}</p>
+                    <p className="text-sm font-black text-[var(--foreground)]">{selected.metadata?.note || selected.metadata?.rejection_reason || "لا توجد ملاحظات"}</p>
                   </div>
                 </div>
 

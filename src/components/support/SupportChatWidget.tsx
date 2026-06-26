@@ -145,9 +145,9 @@ export default function SupportChatWidget({ isOpen, onClose, supportProps }: Sup
            initial={{ opacity: 0, y: 20, scale: 0.9, transformOrigin: 'bottom left' }}
            animate={{ opacity: 1, y: 0, scale: 1 }}
            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-           className="fixed bottom-24 left-8 w-[400px] max-w-[calc(100vw-48px)] h-[600px] max-h-[calc(100vh-120px)] bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.3)] z-50 overflow-hidden border border-slate-200 dark:border-slate-800 flex flex-col rtl shadow-primary group/widget"
+           className="fixed bottom-24 left-8 w-[360px] max-w-[calc(100vw-48px)] h-[540px] max-h-[calc(100vh-120px)] bg-[var(--card)] rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.3)] z-50 overflow-hidden border border-[var(--border)] flex flex-col rtl shadow-primary group/widget"
         >
-          <div className="bg-primary p-4 text-primary shrink-0 relative overflow-hidden">
+          <div className="bg-primary p-4 text-primary-foreground shrink-0 relative overflow-hidden">
              <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
                 <div className="absolute -top-20 -right-20 w-40 h-40 bg-white rounded-full blur-3xl" />
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-white/20 rounded-full blur-[80px]" />
@@ -160,7 +160,7 @@ export default function SupportChatWidget({ isOpen, onClose, supportProps }: Sup
                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> متواجدون دائماً لخدمتك
                    </p>
                 </div>
-                <button onClick={onClose} className="mr-auto w-10 h-10 rounded-2xl hover:bg-white/10 transition-colors flex items-center justify-center border border-transparent hover:border-white/10"><X className="w-5 h-5" /></button>
+                <button onClick={onClose} className="mr-auto w-10 h-10 rounded-2xl hover:bg-white/20 transition-colors flex items-center justify-center border border-transparent hover:border-white/20"><X className="w-5 h-5 text-primary-foreground" /></button>
              </div>
           </div>
 
@@ -182,17 +182,17 @@ export default function SupportChatWidget({ isOpen, onClose, supportProps }: Sup
                <div className="flex-1 overflow-y-auto no-scrollbar p-8 space-y-8">
                   <div className="text-center space-y-3">
                      <div className="w-20 h-20 bg-indigo-50 dark:bg-indigo-900/20 rounded-[2.5rem] flex items-center justify-center mx-auto border-2 border-indigo-100 dark:border-indigo-800 shadow-xl mb-6"><MessageCircle className="w-10 h-10 text-indigo-600 dark:text-indigo-400" /></div>
-                     <h4 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter">كيف يمكننا مساعدتك؟</h4>
+                     <h4 className="text-2xl font-black text-[var(--foreground)] tracking-tighter">كيف يمكننا مساعدتك؟</h4>
                      <p className="text-xs font-bold text-slate-400 px-6 leading-relaxed">تصفح الأسئلة الشائعة أو تواصل مع الدعم الفني مباشرة لبدء محادثة فورية.</p>
                   </div>
                   <div className="space-y-4">
                      <h5 className="text-[10px] font-black text-primary dark:text-primary uppercase tracking-widest px-2 flex items-center gap-2 pt-4 border-t border-slate-50 dark:border-slate-800/50"><FileText className="w-4 h-4" /> الأسئلة الأكثر شيوعاً</h5>
                      <div className="space-y-3">
                        {faqs.map((faq: any) => (
-                          <div key={faq.id} className={cn("group rounded-3xl border transition-all duration-300", activeFAQId === faq.id ? "bg-white dark:bg-slate-800 border-primary shadow-xl" : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-primary")}>
+                          <div key={faq.id} className={cn("group rounded-3xl border transition-all duration-300", activeFAQId === faq.id ? "bg-[var(--card)] border-primary shadow-xl" : "bg-[var(--card)] border-[var(--border)] hover:border-primary")}>
                              <button onClick={() => setActiveFAQId(activeFAQId === faq.id ? null : faq.id)} className="w-full p-5 flex items-center justify-between text-right">
-                                <span className="text-[13px] font-black text-slate-800 dark:text-white leading-tight">{faq.question}</span>
-                                <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center transition-all", activeFAQId === faq.id ? "bg-primary text-primary" : "bg-slate-50 dark:bg-slate-800 text-slate-400 group-hover:bg-primary group-hover:text-primary")}>
+                                <span className="text-[13px] font-black text-[var(--foreground)] leading-tight">{faq.question}</span>
+                                <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center transition-all", activeFAQId === faq.id ? "bg-primary text-primary" : "bg-[var(--muted)] text-slate-400 group-hover:bg-primary group-hover:text-primary")}>
                                    {activeFAQId === faq.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                                 </div>
                              </button>
@@ -200,7 +200,7 @@ export default function SupportChatWidget({ isOpen, onClose, supportProps }: Sup
                                {activeFAQId === faq.id && (
                                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                                    <div className="px-5 pb-5 pt-0">
-                                      <p className="text-xs font-bold text-slate-500 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-slate-950/20 p-4 rounded-2xl border border-slate-100 dark:border-slate-800/50 shadow-inner">{faq.answer}</p>
+                                      <p className="text-xs font-bold text-[var(--muted-foreground)] leading-relaxed bg-slate-50 dark:bg-slate-950/20 p-4 rounded-2xl border border-[var(--border)]/50 shadow-inner">{faq.answer}</p>
                                    </div>
                                  </motion.div>
                                )}
@@ -227,9 +227,9 @@ export default function SupportChatWidget({ isOpen, onClose, supportProps }: Sup
                            if (id) { setIsMessaging(true); setShowClosureStatus(false); } 
                          }} 
                          disabled={loading} 
-                         className="w-full bg-primary text-primary font-black py-4 rounded-[2rem] transition-all shadow-2xl hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-4 border-4 border-white dark:border-slate-900 ring-1 ring-slate-200 dark:ring-slate-800 disabled:opacity-50"
+                         className="w-full bg-primary text-primary-foreground font-black py-4 rounded-[2rem] transition-all shadow-2xl hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-4 border-4 border-white dark:border-slate-900 ring-1 ring-slate-200 dark:ring-slate-800 disabled:opacity-50"
                        >
-                          {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : <MessageCircle className="w-6 h-6" />}
+                          {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : <MessageCircle className="w-6 h-6 text-primary-foreground" />}
                           <span className="text-lg">تواصل معنا الآن</span>
                        </button>
                      )}
@@ -237,7 +237,7 @@ export default function SupportChatWidget({ isOpen, onClose, supportProps }: Sup
                </div>
              ) : (
                <>
-                  <div className="px-4 py-1 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 transition-all shrink-0">
+                  <div className="px-4 py-1 border-b border-[var(--border)] flex items-center justify-between bg-[var(--card)] transition-all shrink-0">
                      <div className="flex items-center gap-3">
                         <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse ring-4 ring-emerald-500/20" />
                         <span className="text-[11px] font-black text-slate-500 uppercase tracking-widest">{ticket?.status === 'open' ? 'بانتظار رد الدعم' : 'محادثة مباشرة'}</span>
@@ -248,7 +248,7 @@ export default function SupportChatWidget({ isOpen, onClose, supportProps }: Sup
                      <div className="flex items-start gap-4">
                         <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-sm"><Headphones className="w-5 h-5 text-primary" /></div>
                         <div className="flex flex-col gap-2">
-                           <div className="max-w-full px-6 py-4 rounded-[2rem] rounded-tl-none text-[13px] font-bold leading-relaxed shadow-sm bg-primary text-primary border border-primary/20"><p className="whitespace-pre-wrap">{welcomeMessage}</p></div>
+                           <div className="max-w-full px-6 py-4 rounded-[2rem] rounded-tl-none text-[13px] font-bold leading-relaxed shadow-sm bg-primary text-primary-foreground border border-primary/20"><p className="whitespace-pre-wrap">{welcomeMessage}</p></div>
                            <span className="text-[9px] font-black text-primary px-3 uppercase tracking-widest pl-4">الدعم الفني</span>
                         </div>
                      </div>
@@ -258,10 +258,10 @@ export default function SupportChatWidget({ isOpen, onClose, supportProps }: Sup
                           <motion.div key={msg.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={cn("flex gap-4", !isSupport ? "flex-row-reverse" : "flex-row")}>
                              {isSupport && (<div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center shrink-0 border border-primary/20 shadow-sm"><Headphones className="w-5 h-5 text-primary" /></div>)}
                              <div className={cn("flex flex-col gap-2 max-w-[80%]", !isSupport ? "items-end" : "items-start")}>
-                                <div className={cn("px-6 py-4 rounded-[2rem] text-[13px] font-bold leading-relaxed shadow-sm transition-all", !isSupport ? "bg-primary text-primary rounded-tr-none shadow-primary" : "bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 rounded-tl-none")}>
+                                <div className={cn("px-6 py-4 rounded-[2rem] text-[13px] font-bold leading-relaxed shadow-sm transition-all", !isSupport ? "bg-primary text-primary-foreground rounded-tr-none shadow-primary" : "bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-tl-none")}>
                                    {msg.message_type === 'voice' ? (
                                      <div className="flex items-center gap-4 min-w-[220px]">
-                                        <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0", !isSupport ? "bg-white/20" : "bg-primary")}><Headphones className={cn("w-5 h-5", !isSupport ? "text-white" : "text-primary")} /></div>
+                                        <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0", !isSupport ? "bg-white/20" : "bg-primary")}><Headphones className={cn("w-5 h-5", !isSupport ? "text-white" : "text-primary-foreground")} /></div>
                                         <audio src={msg.message} controls className={cn("h-8 focus:outline-none w-full", !isSupport ? "brightness-150 scale-95" : "scale-95")} />
                                      </div>
                                    ) : (
@@ -277,8 +277,8 @@ export default function SupportChatWidget({ isOpen, onClose, supportProps }: Sup
                      })}
                      <div ref={messagesEndRef} />
                   </div>
-                  <div style={{background: "#262e40",border: "0px"}} className="p-3  border-t border-slate-100 dark:border-slate-800 shrink-0">
-                     <div className={cn("flex items-center gap-3 bg-slate-50 dark:bg-slate-900/50 p-1 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-inner group transition-all", isRecording && "bg-rose-50 dark:bg-rose-900/10 border-rose-200 dark:border-rose-900/50")}>
+                  <div className="p-3 bg-[var(--card)] border-t border-[var(--border)] shrink-0">
+                     <div className={cn("flex items-center gap-3 bg-[var(--muted)]/50 p-1 rounded-[2.5rem] border border-[var(--border)] shadow-inner group transition-all", isRecording && "bg-rose-50 dark:bg-rose-900/10 border-rose-200 dark:border-rose-900/50")}>
                         {isRecording ? (
                            <div className="flex-1 flex items-center justify-between px-6 animate-pulse">
                               <div className="flex items-center gap-3"><div className="w-3 h-3 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.5)]" /><span className="text-sm font-black text-rose-600 dark:text-rose-400">جاري تسجيل الرد... {formatRecordTime(recordTime)}</span></div>
@@ -298,8 +298,8 @@ export default function SupportChatWidget({ isOpen, onClose, supportProps }: Sup
                              />
                              <div className="flex items-end gap-2 pb-2 pl-2">
                                 <button onClick={startRecording} className="w-11 h-11 rounded-full text-slate-400 hover:text-primary hover:bg-white dark:hover:bg-slate-800 transition-all flex items-center justify-center shrink-0"><Mic className="w-5 h-5" /></button>
-                                <button onClick={handleSend} disabled={!input.trim() || sending} className="w-11 h-11 rounded-full bg-primary hover:opacity-90 text-primary shadow-xl shadow-primary flex items-center justify-center transition-all disabled:opacity-50 hover:scale-[1.05] active:scale-95 shrink-0">
-                                  {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5 rtl:rotate-180" />}
+                                <button onClick={handleSend} disabled={!input.trim() || sending} className="w-11 h-11 rounded-full bg-primary hover:opacity-90 text-primary-foreground shadow-xl shadow-primary flex items-center justify-center transition-all disabled:opacity-50 hover:scale-[1.05] active:scale-95 shrink-0">
+                                  {sending ? <Loader2 className="w-5 h-5 animate-spin text-primary-foreground" /> : <Send className="w-5 h-5 rtl:rotate-180 text-primary-foreground" />}
                                 </button>
                              </div>
                           </>

@@ -261,17 +261,17 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
 
   // ─── Shared field styles ───────────────────────────────────────────────────
   const fieldBase =
-    "h-12 rounded-xl border bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 " +
-    "focus:border-primary focus:bg-white dark:focus:bg-slate-800 " +
+    "h-12 rounded-xl border bg-[var(--muted)] border-[var(--border)] " +
+    "focus:border-primary focus:bg-[var(--card)] " +
     "focus-visible:ring-0 focus-visible:outline-none transition-colors duration-200 " +
-    "text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400";
+    "text-sm font-medium text-[var(--foreground)] placeholder:text-slate-400";
 
   const readonlyField =
-    "h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 " +
-    "flex items-center px-4 text-sm text-slate-500 dark:text-slate-400 select-none";
+    "h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border border-[var(--border)] " +
+    "flex items-center px-4 text-sm text-[var(--muted-foreground)] select-none";
 
   const sectionLabel =
-    "text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5 block";
+    "text-xs font-semibold text-[var(--muted-foreground)] mb-1.5 block";
 
   // ─── Status pill for approval ──────────────────────────────────────────────
   const isApproved = profile?.approval_status === "approved";
@@ -282,14 +282,14 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
       {/* ══════════════════════════════════════════════════════
           PROFILE HEADER
       ══════════════════════════════════════════════════════ */}
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden">
+      <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
         {/* Accent strip — echoes the login form's brand anchor, doubles as status indicator */}
         <div className={cn("h-1 w-full", isApproved ? "bg-primary" : "bg-amber-400")} />
 
         <div className="p-6 md:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-6">
           {/* Avatar */}
           <div className="relative shrink-0 group/avatar">
-            <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl border-2 border-slate-100 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+            <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl border-2 border-[var(--border)] overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
               {formData.avatarUrl ? (
                 <Image
                   src={formData.avatarUrl}
@@ -330,11 +330,11 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
               </span>
             </div>
 
-            <h1 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
+            <h1 className="text-xl md:text-2xl font-bold text-[var(--foreground)] tracking-tight truncate">
               {profile?.full_name || "الطالب الكريم"}
             </h1>
 
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-sm text-[var(--muted-foreground)]">
               {profile?.grade_level && (
                 <span className="flex items-center gap-1.5">
                   <Target className="w-3.5 h-3.5 text-slate-400" />
@@ -359,10 +359,10 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
             ].map((item) => (
               <div
                 key={item.label}
-                className="flex flex-col items-center gap-1 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 min-w-[64px]"
+                className="flex flex-col items-center gap-1 p-3 rounded-xl bg-[var(--muted)]/50 border border-[var(--border)] min-w-[64px]"
               >
                 <item.icon className={cn("w-4 h-4", item.color)} />
-                <span className="text-base font-bold text-slate-900 dark:text-white tabular-nums leading-none">
+                <span className="text-base font-bold text-[var(--foreground)] tabular-nums leading-none">
                   {item.val}
                 </span>
                 <span className="text-[11px] text-slate-400 leading-none">{item.label}</span>
@@ -388,14 +388,14 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
               className={cn(
                 "relative flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 whitespace-nowrap",
                 activeTab === tab.id
-                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                  ? "bg-[var(--card)] text-[var(--foreground)] shadow-sm"
+                  : "text-[var(--muted-foreground)] hover:text-slate-700 dark:hover:text-slate-200"
               )}
             >
               <tab.icon className="w-4 h-4" />
               {tab.label}
               {tab.id === "notifications" && notifications.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-500 border-2 border-slate-100 dark:border-slate-800" />
+                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-500 border-2 border-[var(--border)]" />
               )}
             </button>
           ))}
@@ -409,7 +409,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
               await fetchExtendedData(false);
             }
           }}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 transition-colors shrink-0"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 bg-[var(--card)] border border-[var(--border)] transition-colors shrink-0"
         >
           <RefreshCw className={cn("w-4 h-4", isDataLoading && "animate-spin")} />
           <span className="hidden sm:inline">تحديث البيانات</span>
@@ -433,12 +433,12 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
             <div className="grid lg:grid-cols-12 gap-6">
 
               {/* Main edit form */}
-              <div className="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="lg:col-span-8 bg-[var(--card)] rounded-2xl border border-[var(--border)] divide-y divide-[var(--border)]">
 
                 {/* Personal info section */}
                 <div className="p-6 md:p-8 space-y-6">
                   <div>
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white">المعلومات الشخصية</h2>
+                    <h2 className="text-base font-bold text-[var(--foreground)]">المعلومات الشخصية</h2>
                     <p className="text-sm text-slate-500 mt-0.5">يمكنك تعديل بياناتك الشخصية في أي وقت.</p>
                   </div>
 
@@ -502,7 +502,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                       <Lock className="w-4 h-4" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900 dark:text-white">تغيير كلمة المرور</h3>
+                      <h3 className="text-sm font-bold text-[var(--foreground)]">تغيير كلمة المرور</h3>
                       <p className="text-xs text-slate-500 mt-0.5">اترك هذه الحقول فارغة إذا لم ترد تغيير كلمة مرورك.</p>
                     </div>
                   </div>
@@ -602,7 +602,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                 </div>
 
                 {/* Account info */}
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+                <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] divide-y divide-[var(--border)]">
                   <div className="px-5 py-4">
                     <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">معلومات الحساب</h4>
                   </div>
@@ -654,24 +654,24 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                 ].map((stat) => (
                   <div
                     key={stat.label}
-                    className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-5 flex items-center gap-4"
+                    className="bg-[var(--card)] rounded-2xl border border-[var(--border)] p-5 flex items-center gap-4"
                   >
                     <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center shrink-0", stat.bg)}>
                       <stat.icon className={cn("w-5 h-5", stat.color)} />
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs text-slate-500">{stat.label}</p>
-                      <p className="text-base font-bold text-slate-900 dark:text-white tabular-nums mt-0.5">{stat.value}</p>
+                      <p className="text-base font-bold text-[var(--foreground)] tabular-nums mt-0.5">{stat.value}</p>
                     </div>
                   </div>
                 ))}
               </div>
 
               {/* Payment tracker */}
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 p-6 space-y-4">
+              <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] p-6 space-y-4">
                 <div className="flex items-center gap-3 justify-end">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">تتبع حالة الدفع</h3>
+                    <h3 className="text-sm font-bold text-[var(--foreground)]">تتبع حالة الدفع</h3>
                     <p className="text-xs text-slate-500 mt-0.5">أدخل رقم التتبع أو كود الدفع للتحقق من حالته</p>
                   </div>
                   <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center text-indigo-600 shrink-0">
@@ -756,7 +756,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                                trackedPayment.status === "pending" ? "قيد المراجعة" : "مرفوض"}
                             </span>
                           </div>
-                          <h3 className="text-sm font-bold text-slate-900">
+                          <h3 className="text-sm font-bold text-[var(--foreground)]">
                             {trackedPayment.status === "paid" ? "تمت عملية الدفع بنجاح" :
                              trackedPayment.status === "pending" ? "بانتظار مراجعة الإدارة" :
                              "تم رفض هذه الدفعة"}
@@ -770,7 +770,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                           </p>
                         </div>
                         <div className="text-left shrink-0 border-r border-current/10 pr-4">
-                          <p className="text-xl font-bold text-slate-900 tabular-nums">{trackedPayment.amount_egp}</p>
+                          <p className="text-xl font-bold text-[var(--foreground)] tabular-nums">{trackedPayment.amount_egp}</p>
                           <p className="text-xs text-slate-500">ج.م</p>
                           <p className="text-[11px] text-slate-400 mt-1">{new Date(trackedPayment.created_at).toLocaleDateString("ar-EG")}</p>
                         </div>
@@ -782,23 +782,23 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
 
               {/* Wallet transactions */}
               {walletTransactions.length > 0 && (
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden">
-                  <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
+                  <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
                     <span className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 text-xs font-semibold">
                       {walletTransactions.length} حركة
                     </span>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">سجل حركات المحفظة</h3>
+                    <h3 className="text-sm font-bold text-[var(--foreground)]">سجل حركات المحفظة</h3>
                   </div>
-                  <div className="divide-y divide-slate-50 dark:divide-slate-800">
+                  <div className="divide-y divide-slate-50 dark:divide-[var(--border)]">
                     {walletTransactions.map((tx) => (
-                      <div key={tx.id} className="flex items-center justify-between px-6 py-4 hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
+                      <div key={tx.id} className="flex items-center justify-between px-6 py-4 hover:bg-[var(--muted)]/60 dark:hover:bg-slate-800/30 transition-colors">
                         <p className={cn("text-sm font-bold tabular-nums", tx.type === "deposit" ? "text-emerald-600" : "text-rose-500")}>
                           {tx.type === "deposit" ? "+" : "−"}{Math.abs(tx.amount).toLocaleString()}
                           <span className="text-xs font-normal text-slate-400 mr-1">ج.م</span>
                         </p>
                         <div className="flex items-center gap-3 text-right">
                           <div>
-                            <p className="text-sm font-semibold text-slate-800 dark:text-white leading-tight">
+                            <p className="text-sm font-semibold text-[var(--foreground)] leading-tight">
                               {tx.description || (tx.type === "deposit" ? "إيداع رصيد" : "خصم رصيد")}
                             </p>
                             <p className="text-xs text-slate-400 mt-0.5">
@@ -823,10 +823,10 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
               )}
 
               {/* Invoice table */}
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <div className="bg-[var(--card)] rounded-2xl border border-[var(--border)] overflow-hidden">
+                <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
                   <span className="text-xs text-slate-500">{payments.filter((p) => p.status === "paid").length} فاتورة</span>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">الفواتير والمدفوعات</h3>
+                  <h3 className="text-sm font-bold text-[var(--foreground)]">الفواتير والمدفوعات</h3>
                 </div>
 
                 {payments.filter((p) => p.status === "paid").length === 0 ? (
@@ -840,7 +840,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                     <div className="hidden md:block overflow-x-auto">
                       <table className="w-full text-right">
                         <thead>
-                          <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+                          <tr className="bg-[var(--muted)]/50 border-b border-[var(--border)]">
                             {["رقم الفاتورة", "تاريخ الإصدار", "المبلغ المدفوع", "الحالة", ""].map((h, i) => (
                               <th
                                 key={i}
@@ -854,10 +854,10 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                             ))}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
+                        <tbody className="divide-y divide-slate-50 dark:divide-[var(--border)]">
                           {payments.filter((p) => p.status === "paid").map((invoice) => (
-                            <tr key={invoice.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors">
-                              <td className="px-6 py-4 text-sm font-semibold text-slate-900 dark:text-white">
+                            <tr key={invoice.id} className="hover:bg-[var(--muted)]/50 dark:hover:bg-slate-800/20 transition-colors">
+                              <td className="px-6 py-4 text-sm font-semibold text-[var(--foreground)]">
                                 #{invoice.tracking_number || invoice.id.slice(0, 6).toUpperCase()}
                               </td>
                               <td className="px-6 py-4 text-sm text-slate-500">
@@ -874,7 +874,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                                 </span>
                               </td>
                               <td className="px-6 py-4 text-left">
-                                <button className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 hover:bg-primary hover:text-white transition-all flex items-center justify-center">
+                                <button className="w-8 h-8 rounded-lg bg-[var(--muted)] text-slate-400 hover:bg-primary hover:text-white transition-all flex items-center justify-center">
                                   <Download className="w-4 h-4" />
                                 </button>
                               </td>
@@ -885,7 +885,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                     </div>
 
                     {/* Mobile card list */}
-                    <div className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+                    <div className="md:hidden divide-y divide-[var(--border)]">
                       {payments.filter((p) => p.status === "paid").map((invoice) => (
                         <div key={invoice.id} className="p-5 space-y-3">
                           <div className="flex justify-between items-center">
@@ -893,14 +893,14 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                               <CheckCircle2 className="w-3 h-3" />
                               مدفوع
                             </span>
-                            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                            <p className="text-sm font-semibold text-[var(--foreground)]">
                               #{invoice.tracking_number || invoice.id.slice(0, 6).toUpperCase()}
                             </p>
                           </div>
                           <div className="flex justify-between items-end">
                             <div className="flex items-center gap-3">
                               <p className="text-xs text-slate-400">{new Date(invoice.created_at).toLocaleDateString("ar-EG")}</p>
-                              <button className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 flex items-center justify-center">
+                              <button className="w-8 h-8 rounded-lg bg-[var(--muted)] text-slate-400 flex items-center justify-center">
                                 <Download className="w-4 h-4" />
                               </button>
                             </div>
@@ -922,7 +922,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-slate-500">{notifications.length} إشعار</span>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-sm font-bold text-[var(--foreground)] flex items-center gap-2">
                   <Bell className="w-4 h-4" />
                   الإشعارات
                 </h3>
@@ -938,7 +938,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
                         key={notif.id}
-                        className="bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 p-4 flex items-start gap-4"
+                        className="bg-[var(--card)] rounded-xl border border-[var(--border)] p-4 flex items-start gap-4"
                       >
                         <div className={cn("w-9 h-9 rounded-xl shrink-0 flex items-center justify-center", colorClass)}>
                           <Icon className="w-4 h-4" />
@@ -948,7 +948,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                             <span className="text-xs text-slate-400 tabular-nums shrink-0">
                               {new Date(notif.date).toLocaleDateString("ar-EG")}
                             </span>
-                            <h4 className="text-sm font-semibold text-slate-900 dark:text-white">{notif.title}</h4>
+                            <h4 className="text-sm font-semibold text-[var(--foreground)]">{notif.title}</h4>
                           </div>
                           <p className="text-xs text-slate-500 mt-1 leading-relaxed line-clamp-2">{notif.body}</p>
                           {notif.actionUrl && (
@@ -966,7 +966,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                   })}
                 </div>
               ) : (
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 py-16 text-center">
+                <div className="bg-[var(--card)] rounded-2xl border border-dashed border-[var(--border)] py-16 text-center">
                   <Bell className="w-8 h-8 text-slate-200 dark:text-slate-700 mx-auto mb-3" />
                   <p className="text-sm text-slate-400">لا توجد إشعارات جديدة</p>
                 </div>

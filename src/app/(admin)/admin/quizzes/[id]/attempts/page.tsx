@@ -128,12 +128,12 @@ export default function QuizAttemptsPage() {
       <div className="flex items-center gap-4">
         <Link
           href="/admin/quizzes"
-          className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-center text-slate-500 hover:text-primary transition-colors"
+          className="w-10 h-10 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-slate-500 hover:text-primary transition-colors"
         >
           <ArrowRight className="w-5 h-5" />
         </Link>
         <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+          <h1 className="text-2xl font-black text-[var(--foreground)] flex items-center gap-3">
             نتائج الطلاب
           </h1>
           <p className="text-sm font-bold text-slate-500 mt-1">
@@ -150,7 +150,7 @@ export default function QuizAttemptsPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="appearance-none h-12 pr-11 pl-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 text-xs font-black text-slate-700 dark:text-slate-200 outline-none focus:border-primary shadow-sm cursor-pointer transition-all min-w-[160px]"
+              className="appearance-none h-12 pr-11 pl-10 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-black text-slate-700 dark:text-slate-200 outline-none focus:border-primary shadow-sm cursor-pointer transition-all min-w-[160px]"
             >
               <option value="rank">الترتيب (الدرجة والوقت)</option>
               <option value="latest">الأحدث أولاً</option>
@@ -165,15 +165,15 @@ export default function QuizAttemptsPage() {
 
       {/* ── Stats & Search ── */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-6 border border-slate-100 dark:border-slate-800 shadow-sm md:col-span-1 flex flex-col justify-center items-center text-center">
+        <div className="bg-[var(--card)] rounded-[2rem] p-6 border border-[var(--border)] shadow-sm md:col-span-1 flex flex-col justify-center items-center text-center">
           <div className="w-12 h-12 bg-blue-50 dark:bg-blue-500/10 rounded-2xl flex items-center justify-center mb-3">
             <Users className="w-6 h-6 text-blue-500" />
           </div>
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">إجمالي الممتحنين</p>
-          <p className="text-3xl font-black text-slate-900 dark:text-white">{attempts.length}</p>
+          <p className="text-3xl font-black text-[var(--foreground)]">{attempts.length}</p>
         </div>
 
-        <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl p-4 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm md:col-span-3 flex items-center">
+        <div className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl p-4 rounded-[2rem] border border-[var(--border)] shadow-sm md:col-span-3 flex items-center">
           <div className="relative flex-1 group">
             <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-300 group-focus-within:text-primary transition-colors" />
             <input
@@ -181,7 +181,7 @@ export default function QuizAttemptsPage() {
               placeholder="ابحث باسم الطالب أو رقم الهاتف..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full h-14 pr-12 pl-4 rounded-2xl bg-white dark:bg-black font-black text-sm text-slate-900 dark:text-white border border-slate-100 dark:border-slate-800 outline-none focus:border-primary shadow-inner"
+              className="w-full h-14 pr-12 pl-4 rounded-2xl bg-white dark:bg-black font-black text-sm text-[var(--foreground)] border border-[var(--border)] outline-none focus:border-primary shadow-inner"
             />
           </div>
         </div>
@@ -189,22 +189,22 @@ export default function QuizAttemptsPage() {
 
       {/* ── Table ── */}
       {loading ? (
-        <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-16 flex flex-col items-center gap-4 border border-slate-100 dark:border-slate-800">
+        <div className="bg-[var(--card)] rounded-[2rem] p-16 flex flex-col items-center gap-4 border border-[var(--border)]">
           <Loader2 className="w-10 h-10 text-primary animate-spin" />
           <p className="text-slate-400 font-bold text-xs uppercase tracking-widest">جاري التحميل...</p>
         </div>
        ) : sortedAndFiltered.length === 0 ? (
-        <div className="bg-white dark:bg-slate-900 rounded-[3rem] p-24 text-center border-4 border-dashed border-slate-100 dark:border-slate-800">
+        <div className="bg-[var(--card)] rounded-[3rem] p-24 text-center border-4 border-dashed border-[var(--border)]">
           <Users className="w-14 h-14 text-slate-200 mx-auto mb-4" />
           <p className="text-slate-400 font-bold uppercase tracking-widest text-xs">
             {attempts.length === 0 ? "لم يقم أي طالب بأداء هذا الاختبار بعد" : "لا توجد نتائج مطابقة"}
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div className="bg-[var(--card)] rounded-[2rem] border border-[var(--border)] shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-right">
-                  <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 font-black text-[10px] uppercase tracking-widest">
+                  <thead className="bg-[var(--muted)] text-slate-500 font-black text-[10px] uppercase tracking-widest">
                 <tr>
                   <th className="px-6 py-4 rounded-tr-[2rem]">الترتيب</th>
                   <th className="px-6 py-4">الطالب</th>
@@ -217,7 +217,7 @@ export default function QuizAttemptsPage() {
                   <th className="px-6 py-4 rounded-tl-[2rem]">الإجراءات</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 font-bold">
+              <tbody className="divide-y divide-[var(--border)] font-bold">
                 <AnimatePresence mode="popLayout">
                   {sortedAndFiltered.map((attempt) => {
                     const isPassing = attempt.percentage >= (quizInfo?.passing_score || 50);
@@ -243,7 +243,7 @@ export default function QuizAttemptsPage() {
                             {(attempt as any).rank === 1 && <Trophy className="w-3 h-3 absolute -top-1 -right-1 text-amber-500 fill-amber-500" />}
                           </div>
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-slate-900 dark:text-white">
+                        <td className="px-6 py-4 whitespace-nowrap text-[var(--foreground)]">
                           <div className="flex flex-col">
                             <span>{attempt.profiles?.full_name || "مستخدم غير معروف"}</span>
                             {(attempt as any).rank <= 3 && (

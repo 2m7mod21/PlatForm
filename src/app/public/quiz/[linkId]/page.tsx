@@ -176,7 +176,7 @@ export default function PublicQuizPage() {
            <div className="w-20 h-20 bg-rose-50 dark:bg-rose-500/10 rounded-3xl flex items-center justify-center mx-auto">
              <AlertCircle className="w-10 h-10 text-rose-500" />
            </div>
-           <h1 className="text-2xl font-black text-slate-900 dark:text-white">{error}</h1>
+           <h1 className="text-2xl font-black text-[var(--foreground)]">{error}</h1>
         </div>
       </div>
     );
@@ -188,24 +188,24 @@ export default function PublicQuizPage() {
     const totalPts = quiz.max_score || quiz.total_points || questions.reduce((s, q) => s + q.points, 0);
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-8" dir="rtl">
-        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="max-w-lg w-full bg-white dark:bg-slate-900 rounded-[2.5rem] p-12 border border-slate-100 dark:border-slate-800 shadow-2xl text-center space-y-8">
+        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="max-w-lg w-full bg-[var(--card)] rounded-[2.5rem] p-12 border border-[var(--border)] shadow-2xl text-center space-y-8">
           <div className="w-20 h-20 bg-indigo-50 dark:bg-indigo-500/10 rounded-3xl flex items-center justify-center mx-auto">
             <BrainCircuit className="w-10 h-10 text-indigo-600" />
           </div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">{quiz.title_ar || quiz.title}</h1>
+          <h1 className="text-3xl font-black text-[var(--foreground)] tracking-tight">{quiz.title_ar || quiz.title}</h1>
           
           <div className="bg-slate-50 dark:bg-slate-950 p-6 rounded-3xl space-y-4 text-sm font-bold text-slate-600 dark:text-slate-400">
-             <div className="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-slate-800">
+             <div className="flex justify-between items-center pb-4 border-b border-[var(--border)]">
                 <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-indigo-500" /> وقت الاختبار</span>
-                <span className="text-slate-900 dark:text-white font-black text-lg">{quiz.duration_minutes} دقيقة</span>
+                <span className="text-[var(--foreground)] font-black text-lg">{quiz.duration_minutes} دقيقة</span>
              </div>
-             <div className="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-slate-800">
+             <div className="flex justify-between items-center pb-4 border-b border-[var(--border)]">
                 <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-500" /> إجمالي الدرجات</span>
-                <span className="text-slate-900 dark:text-white font-black text-lg">{totalPts} درجة</span>
+                <span className="text-[var(--foreground)] font-black text-lg">{totalPts} درجة</span>
              </div>
              <div className="flex justify-between items-center">
                 <span className="flex items-center gap-2"><Info className="w-4 h-4 text-amber-500" /> عدد الأسئلة</span>
-                <span className="text-slate-900 dark:text-white font-black text-lg">{qCount} سؤال</span>
+                <span className="text-[var(--foreground)] font-black text-lg">{qCount} سؤال</span>
              </div>
           </div>
 
@@ -225,13 +225,13 @@ export default function PublicQuizPage() {
 
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-8" dir="rtl">
-        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="max-w-lg w-full bg-white dark:bg-slate-900 rounded-[2.5rem] p-12 border border-slate-100 dark:border-slate-800 shadow-2xl text-center space-y-8">
+        <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="max-w-lg w-full bg-[var(--card)] rounded-[2.5rem] p-12 border border-[var(--border)] shadow-2xl text-center space-y-8">
           <div className={cn("w-32 h-32 rounded-full flex items-center justify-center mx-auto text-5xl font-black border-8", passed ? "bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-500/10 dark:border-emerald-500/20" : "bg-rose-50 text-rose-500 border-rose-100 dark:bg-rose-500/10 dark:border-rose-500/20")}>
             {percentage}%
           </div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white">{passed ? "أحسنت! لقد اجتزت الاختبار ✅" : "للأسف، لم تنجح هذه المرة ❌"}</h1>
+          <h1 className="text-3xl font-black text-[var(--foreground)]">{passed ? "أحسنت! لقد اجتزت الاختبار ✅" : "للأسف، لم تنجح هذه المرة ❌"}</h1>
           <div className="bg-slate-50 dark:bg-slate-950 p-6 rounded-3xl">
-             <p className="text-slate-500 dark:text-slate-400 font-bold mb-2">درجتك النهائية</p>
+             <p className="text-[var(--muted-foreground)] font-bold mb-2">درجتك النهائية</p>
              <p className="text-2xl"><span className="text-indigo-600 font-black">{score}</span> <span className="text-slate-400 font-bold text-lg">من {maxScore}</span></p>
           </div>
           <Button onClick={() => { setSubmitted(false); setAnswers({}); setStarted(false); setCurrentIdx(0); setFlagged(new Set()); setTimeLeft(quiz.duration_minutes * 60); }} variant="outline" className="h-14 px-8 rounded-2xl font-black border-2 hover:bg-slate-50 dark:hover:bg-slate-800 text-black dark:text-white">
@@ -249,9 +249,9 @@ export default function PublicQuizPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col lg:flex-row" dir="rtl">
       
       {/* Sidebar Navigation */}
-      <aside className="w-full lg:w-80 bg-white dark:bg-slate-900 border-b lg:border-l border-slate-100 dark:border-slate-800 lg:h-screen lg:fixed lg:right-0 flex flex-col shadow-[0_0_40px_-15px_rgba(0,0,0,0.05)] z-20">
-        <div className="p-6 border-b border-slate-100 dark:border-slate-800 bg-indigo-50/50 dark:bg-indigo-500/5">
-           <h2 className="font-black text-slate-900 dark:text-white text-lg truncate leading-tight tracking-tight mb-4">{quiz.title_ar || quiz.title}</h2>
+      <aside className="w-full lg:w-80 bg-[var(--card)] border-b lg:border-l border-[var(--border)] lg:h-screen lg:fixed lg:right-0 flex flex-col shadow-[0_0_40px_-15px_rgba(0,0,0,0.05)] z-20">
+        <div className="p-6 border-b border-[var(--border)] bg-indigo-50/50 dark:bg-indigo-500/5">
+           <h2 className="font-black text-[var(--foreground)] text-lg truncate leading-tight tracking-tight mb-4">{quiz.title_ar || quiz.title}</h2>
            <div className={cn("flex items-center justify-center gap-3 font-black tabular-nums text-2xl p-4 rounded-2xl shadow-inner", timeLeft < 60 ? "bg-rose-100 text-rose-600 animate-pulse dark:bg-rose-500/20" : "bg-white dark:bg-black text-indigo-600")}>
              <Clock className="w-6 h-6" />
              {formatTime(timeLeft)}
@@ -277,7 +277,7 @@ export default function PublicQuizPage() {
                        isCurrent ? "ring-4 ring-indigo-200 dark:ring-indigo-900 scale-110 z-10" : "hover:scale-105",
                        isAnswered 
                          ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20" 
-                         : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                         : "bg-slate-100 dark:bg-slate-800 text-[var(--muted-foreground)]"
                      )}
                    >
                      {idx + 1}
@@ -288,7 +288,7 @@ export default function PublicQuizPage() {
            </div>
         </div>
 
-        <div className="p-6 border-t border-slate-100 dark:border-slate-800">
+        <div className="p-6 border-t border-[var(--border)]">
            <Button onClick={() => setShowConfirm(true)} className="w-full h-14 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black shadow-lg shadow-emerald-600/20 gap-2">
               تسليم الاختبار <Send className="w-5 h-5 mr-1" />
            </Button>
@@ -305,12 +305,12 @@ export default function PublicQuizPage() {
                 animate={{ opacity: 1, x: 0 }} 
                 exit={{ opacity: 0, x: 50 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 lg:p-12 border border-slate-100 dark:border-slate-800 shadow-sm"
+                className="bg-[var(--card)] rounded-[2.5rem] p-8 lg:p-12 border border-[var(--border)] shadow-sm"
               >
                  <div className="flex items-start justify-between mb-8 gap-4">
                     <div className="flex items-center gap-4">
                        <span className="bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 px-4 py-2 rounded-xl text-sm font-black tracking-widest uppercase">السؤال {currentIdx + 1}</span>
-                       <span className="text-slate-400 font-bold text-sm bg-slate-50 dark:bg-slate-800 px-3 py-1.5 rounded-lg">{currentQ?.points} درجات</span>
+                       <span className="text-slate-400 font-bold text-sm bg-[var(--muted)] px-3 py-1.5 rounded-lg">{currentQ?.points} درجات</span>
                     </div>
                     <button 
                       onClick={() => toggleFlag(currentQ?.id)}
@@ -321,12 +321,12 @@ export default function PublicQuizPage() {
                  </div>
 
                  <div className="space-y-8">
-                    <h3 className="text-2xl lg:text-3xl font-black text-slate-900 dark:text-white leading-snug lg:leading-normal">
+                    <h3 className="text-2xl lg:text-3xl font-black text-[var(--foreground)] leading-snug lg:leading-normal">
                       {currentQ?.prompt_ar}
                     </h3>
                     
                     {currentQ?.image_url && (
-                      <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-3xl border border-slate-100 dark:border-slate-800">
+                      <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-3xl border border-[var(--border)]">
                         <img src={currentQ.image_url} alt="مرفق السؤال" className="max-h-96 w-auto mx-auto rounded-2xl shadow-sm object-contain" />
                       </div>
                     )}
@@ -337,7 +337,7 @@ export default function PublicQuizPage() {
                           {currentQ.options.map((opt, oIdx) => {
                             const isSelected = answers[currentQ.id] === oIdx.toString();
                             return (
-                              <button key={oIdx} onClick={() => setAnswers({ ...answers, [currentQ.id]: oIdx.toString() })} className={cn("w-full text-right p-6 rounded-2xl border-2 font-bold text-lg transition-all flex items-center gap-4 group", isSelected ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 shadow-sm" : "border-slate-100 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-200 hover:bg-slate-50 dark:hover:bg-slate-900/50")}>
+                              <button key={oIdx} onClick={() => setAnswers({ ...answers, [currentQ.id]: oIdx.toString() })} className={cn("w-full text-right p-6 rounded-2xl border-2 font-bold text-lg transition-all flex items-center gap-4 group", isSelected ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 shadow-sm" : "border-[var(--border)] text-slate-700 dark:text-slate-300 hover:border-indigo-200 hover:bg-slate-50 dark:hover:bg-slate-900/50")}>
                                 <div className={cn("w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors", isSelected ? "border-indigo-600 bg-indigo-600" : "border-slate-300 group-hover:border-indigo-300")}>
                                    {isSelected && <motion.div initial={{scale:0}} animate={{scale:1}} className="w-2.5 h-2.5 bg-white rounded-full" />}
                                 </div>
@@ -354,7 +354,7 @@ export default function PublicQuizPage() {
                             const isSelected = answers[currentQ.id] === oIdx.toString();
                             const isTrue = opt.includes("صواب") || opt.includes("صح");
                             return (
-                              <button key={oIdx} onClick={() => setAnswers({ ...answers, [currentQ.id]: oIdx.toString() })} className={cn("p-8 rounded-[2rem] border-2 font-black text-2xl text-center transition-all flex flex-col items-center justify-center gap-4", isSelected ? (isTrue ? "border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400" : "border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400") : "border-slate-100 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800")}>
+                              <button key={oIdx} onClick={() => setAnswers({ ...answers, [currentQ.id]: oIdx.toString() })} className={cn("p-8 rounded-[2rem] border-2 font-black text-2xl text-center transition-all flex flex-col items-center justify-center gap-4", isSelected ? (isTrue ? "border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400" : "border-rose-500 bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400") : "border-[var(--border)] text-slate-600 dark:text-slate-400 hover:border-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800")}>
                                 {isTrue ? <CheckCircle2 className="w-10 h-10 mb-2" /> : <AlertCircle className="w-10 h-10 mb-2" />}
                                 {opt}
                               </button>
@@ -368,7 +368,7 @@ export default function PublicQuizPage() {
                           value={answers[currentQ?.id] || ""} 
                           onChange={(e) => setAnswers({ ...answers, [currentQ.id]: e.target.value })} 
                           placeholder="اكتب إجابتك هنا بوضوح..." 
-                          className="w-full bg-slate-50 dark:bg-slate-950 border-2 border-slate-100 dark:border-slate-800 rounded-3xl p-6 min-h-[200px] resize-none font-bold text-lg text-slate-900 dark:text-white focus:border-indigo-500 focus:bg-white focus:ring-4 ring-indigo-500/10 transition-all outline-none" 
+                          className="w-full bg-slate-50 dark:bg-slate-950 border-2 border-[var(--border)] rounded-3xl p-6 min-h-[200px] resize-none font-bold text-lg text-[var(--foreground)] focus:border-indigo-500 focus:bg-white focus:ring-4 ring-indigo-500/10 transition-all outline-none" 
                         />
                       )}
                     </div>
@@ -408,12 +408,12 @@ export default function PublicQuizPage() {
       <AnimatePresence>
          {showConfirm && (
            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" dir="rtl">
-              <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }} className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-10 max-w-md w-full shadow-2xl space-y-8 text-center border border-slate-100 dark:border-slate-800">
+              <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.9, y: 20 }} className="bg-[var(--card)] rounded-[2.5rem] p-10 max-w-md w-full shadow-2xl space-y-8 text-center border border-[var(--border)]">
                  <div className="w-24 h-24 bg-amber-50 dark:bg-amber-500/10 rounded-full flex items-center justify-center mx-auto mb-2">
                     <AlertCircle className="w-12 h-12 text-amber-500" />
                  </div>
                  <div>
-                    <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-3">تأكيد تسليم الاختبار</h2>
+                    <h2 className="text-2xl font-black text-[var(--foreground)] mb-3">تأكيد تسليم الاختبار</h2>
                     <p className="text-slate-500 font-bold text-sm leading-relaxed">
                        هل أنت متأكد من رغبتك في إنهاء الاختبار وتسليمه؟ 
                        لن تتمكن من تعديل إجاباتك بعد التأكيد.

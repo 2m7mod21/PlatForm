@@ -64,7 +64,7 @@ export default function AdminForumSettings() {
   return (
     <div className="max-w-4xl mx-auto space-y-8 rtl pb-20" dir="rtl">
       {/* Header */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-sm relative overflow-hidden group">
+      <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-[var(--card)] p-8 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-sm relative overflow-hidden group">
          <div className="absolute top-0 right-0 w-40 h-40 bg-indigo-500/10 blur-3xl rounded-full" />
          
          <div className="text-right z-10 shrink-0">
@@ -72,10 +72,10 @@ export default function AdminForumSettings() {
                <ArrowRight className="w-3.5 h-3.5 rotate-180" />
                إدارة المنتدى
             </Link>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+            <h1 className="text-3xl font-black text-[var(--foreground)] flex items-center gap-3">
                إعدادات الذكاء الاصطناعي
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mt-2">
+            <p className="text-[var(--muted-foreground)] text-sm font-medium mt-2">
                تحكم في ميزة الرد الآلي وضبط سلوك روبوت المنتدى.
             </p>
          </div>
@@ -117,10 +117,10 @@ export default function AdminForumSettings() {
 
          {/* Settings Form */}
          <div className="col-span-2 space-y-6">
-            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-lg p-8 space-y-8">
-               <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/40 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 group hover:border-indigo-100 dark:hover:border-indigo-900 transition-all">
+            <div className="bg-[var(--card)] rounded-3xl border border-slate-200/60 dark:border-slate-800 shadow-lg p-8 space-y-8">
+               <div className="flex items-center justify-between bg-[var(--muted)] p-6 rounded-2xl border border-[var(--border)] group hover:border-indigo-100 dark:hover:border-indigo-900 transition-all">
                   <div className="text-right">
-                     <h4 className="font-black text-slate-900 dark:text-white mb-1 flex items-center gap-2 flex-row-reverse">
+                     <h4 className="font-black text-[var(--foreground)] mb-1 flex items-center gap-2 flex-row-reverse">
                         <Zap className="w-4 h-4 text-indigo-600" />
                         تفعيل المساعد الذكي
                      </h4>
@@ -149,7 +149,7 @@ export default function AdminForumSettings() {
                   <textarea
                     rows={4}
                     defaultValue="هذا رد آلي من الذكاء الاصطناعي لمساعدتك بشكل مبدئي..."
-                    className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 rounded-2xl py-4 px-6 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-right resize-none"
+                    className="w-full bg-[var(--muted)] border border-[var(--border)] rounded-2xl py-4 px-6 text-sm font-bold text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-right resize-none"
                   />
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">تظهر هذه الرسالة قبل إجابة الروبوت الفعلية.</p>
                </div>

@@ -35,7 +35,7 @@ export function MobileNav() {
 
   return (
     <div className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-30 w-[95%] max-w-md">
-      <nav className="bg-slate-900 border border-white/10 rounded-2xl p-2 px-4 shadow-2xl flex items-center justify-between gap-1 supports-[backdrop-filter]:bg-slate-900/85 supports-[backdrop-filter]:backdrop-blur-md">
+      <nav className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-2 px-4 shadow-2xl flex items-center justify-between gap-1 supports-[backdrop-filter]:bg-[var(--card)]/85 supports-[backdrop-filter]:backdrop-blur-md">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (
@@ -45,12 +45,12 @@ export function MobileNav() {
               prefetch={false}
               className={cn(
                 "flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-300 relative group min-w-[64px]",
-                isActive ? "text-primary" : "text-slate-400"
+                isActive ? "text-primary" : "text-[var(--muted-foreground)]"
               )}
             >
               <div className={cn(
                 "p-2 rounded-lg transition-all duration-300",
-                isActive ? "bg-primary" : "group-hover:bg-white/5"
+                isActive ? "bg-primary" : "group-hover:bg-[var(--muted)]"
               )}>
                 <item.icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 2} />
               </div>

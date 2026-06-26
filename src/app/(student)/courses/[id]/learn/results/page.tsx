@@ -216,7 +216,7 @@ export default function CourseQuizResultsPage() {
       return (
          <div className="min-h-screen flex flex-col items-center justify-center bg-white dark:bg-slate-950 p-20 text-center space-y-6">
             <AlertCircle className="w-16 h-16 text-slate-300" />
-            <h2 className="text-2xl font-black text-slate-800 dark:text-white">لم يتم العثور على محاولات</h2>
+            <h2 className="text-2xl font-black text-[var(--foreground)]">لم يتم العثور على محاولات</h2>
             <Button onClick={() => router.back()} className="rounded-2xl h-14 px-8 bg-[#0D975F]">العودة للمحاضرة</Button>
          </div>
       );
@@ -235,28 +235,28 @@ export default function CourseQuizResultsPage() {
             </div>
 
             {/* Summary Card */}
-            <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 md:p-12 shadow-sm border border-slate-200 dark:border-slate-800 text-center relative overflow-hidden">
+            <div className="bg-[var(--card)] rounded-[2.5rem] p-8 md:p-12 shadow-sm border border-[var(--border)] text-center relative overflow-hidden">
                <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-emerald-500 via-indigo-500 to-[#0D975F]"></div>
                
-               <div className="mx-auto w-24 h-24 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mb-6 shadow-inner border border-slate-100 dark:border-slate-800">
+               <div className="mx-auto w-24 h-24 bg-[var(--muted)] rounded-full flex items-center justify-center mb-6 shadow-inner border border-[var(--border)]">
                   <Award className={`w-12 h-12 ${result.percentage >= 50 ? 'text-amber-500' : 'text-slate-400'}`} />
                </div>
 
-               <h1 className="text-3xl font-black text-slate-900 dark:text-white mb-2">{quiz?.title}</h1>
+               <h1 className="text-3xl font-black text-[var(--foreground)] mb-2">{quiz?.title}</h1>
                
                <div className="flex flex-wrap justify-center gap-6 mt-8">
-                  <div className="bg-slate-50 dark:bg-slate-800/50 px-8 py-5 rounded-2xl border border-slate-100 dark:border-slate-800 min-w-[160px]">
-                     <p className="text-slate-500 dark:text-slate-400 font-semibold mb-1">الدرجة</p>
-                     <p className="text-4xl font-black text-slate-900 dark:text-white">
+                  <div className="bg-[var(--muted)] px-8 py-5 rounded-2xl border border-[var(--border)] min-w-[160px]">
+                     <p className="text-[var(--muted-foreground)] font-semibold mb-1">الدرجة</p>
+                     <p className="text-4xl font-black text-[var(--foreground)]">
                         <span className={result.percentage >= 50 ? "text-emerald-600" : "text-rose-600"}>
                            {result.total_score}
                         </span>
                         <span className="text-xl text-slate-400">/{result.max_score}</span>
                      </p>
                   </div>
-                  <div className="bg-slate-50 dark:bg-slate-800/50 px-8 py-5 rounded-2xl border border-slate-100 dark:border-slate-800 min-w-[160px]">
-                     <p className="text-slate-500 dark:text-slate-400 font-semibold mb-1">النسبة المئوية</p>
-                     <p className="text-4xl font-black text-slate-900 dark:text-white">{result.percentage}%</p>
+                  <div className="bg-[var(--muted)] px-8 py-5 rounded-2xl border border-[var(--border)] min-w-[160px]">
+                     <p className="text-[var(--muted-foreground)] font-semibold mb-1">النسبة المئوية</p>
+                     <p className="text-4xl font-black text-[var(--foreground)]">{result.percentage}%</p>
                   </div>
                </div>
             </div>
@@ -264,19 +264,19 @@ export default function CourseQuizResultsPage() {
             {/* Detailed Answers */}
             <div className="space-y-6">
                <div className="flex items-center gap-3 justify-end">
-                  <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">مراجعة الإجابات</h2>
+                  <h2 className="text-2xl font-black text-[var(--foreground)] tracking-tight">مراجعة الإجابات</h2>
                   <div className="w-2 h-8 bg-[#0D975F] rounded-full"></div>
                </div>
                
                <div className="space-y-4">
                   {result.answers.map((ans: any, idx: number) => (
-                     <div key={idx} className="bg-white dark:bg-slate-900 p-8 rounded-[2rem] shadow-sm border border-slate-200 dark:border-slate-800 space-y-6">
+                     <div key={idx} className="bg-[var(--card)] p-8 rounded-[2rem] shadow-sm border border-[var(--border)] space-y-6">
                         <div className="flex justify-between gap-4 flex-row-reverse text-right">
                            <div className="flex-1">
                               <div className="flex items-center gap-2 mb-2 flex-row-reverse">
                                  <span className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-black text-xs text-slate-500">{idx + 1}</span>
                               </div>
-                              <h3 className="font-black text-xl text-slate-900 dark:text-white leading-tight">
+                              <h3 className="font-black text-xl text-[var(--foreground)] leading-tight">
                                  {ans.prompt}
                               </h3>
                            </div>
@@ -301,7 +301,7 @@ export default function CourseQuizResultsPage() {
                            </div>
                            <div className="space-y-2 text-right">
                               <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">الإجابة الصحيحة</span>
-                              <div className="p-4 rounded-xl font-bold text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white">
+                              <div className="p-4 rounded-xl font-bold text-sm bg-[var(--muted)] border border-[var(--border)] text-[var(--foreground)]">
                                  {ans.type !== 'essay' ? ans.correct_answer : 'بانتظار تصحيح المعلم'}
                               </div>
                            </div>

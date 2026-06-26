@@ -58,21 +58,21 @@ export default function ParentLoginPage() {
       </div>
 
       {/* Form Side */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-16 relative overflow-hidden bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 sm:p-16 relative overflow-hidden bg-[var(--card)] border-r border-[var(--border)]">
          {/* Mobile Header Background */}
          <div className="absolute top-0 inset-x-0 h-80 bg-slate-950 lg:hidden -z-10">
             <div className="absolute inset-0 bg-[url('https://api.abdelrahman.website/cdn/grid.svg')] opacity-10"></div>
          </div>
 
          {/* Form Container */}
-         <div className="w-full max-w-lg bg-white dark:bg-slate-900 p-10 sm:p-14 rounded-[3rem] shadow-2xl dark:shadow-none border border-slate-100 dark:border-slate-800 z-10">
+         <div className="w-full max-w-lg bg-[var(--card)] p-10 sm:p-14 rounded-[3rem] shadow-2xl dark:shadow-none border border-[var(--border)] z-10">
             {/* Mobile Logo */}
             <div className="flex lg:hidden flex-col items-center justify-center gap-4 mb-12">
                <div className="w-16 h-16 bg-amber-600 rounded-3xl flex items-center justify-center shadow-2xl">
                   <Sparkles className="w-8 h-8 text-white" />
                </div>
                <div className="text-center">
-                  <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter uppercase"><Link href="/">مانسا</Link></h2>
+                  <h2 className="text-2xl font-black text-[var(--foreground)] tracking-tighter uppercase"><Link href="/">مانسا</Link></h2>
                   <p className="text-[10px] font-black text-amber-600 uppercase tracking-widest mt-1">Parent Portal</p>
                </div>
             </div>

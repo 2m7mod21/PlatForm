@@ -275,7 +275,7 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
         {/* Balance + Info */}
         <div className="lg:col-span-4 space-y-5">
           {/* Balance card */}
-          <div className="bg-gradient-to-br from-slate-900 to-slate-800 dark:from-primary dark:to-primary rounded-3xl p-7 text-white shadow-2xl shadow-primary/20 relative overflow-hidden">
+          <div className="bg-primary rounded-3xl p-7 text-primary-foreground shadow-2xl shadow-primary/20 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 blur-[60px] rounded-full" />
             <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/20 blur-[50px] rounded-full" />
             <div className="relative z-10 space-y-6">
@@ -315,8 +315,8 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
                 <div key={i} className="flex gap-3">
                   <div className="w-7 h-7 bg-primary rounded-lg flex items-center justify-center shrink-0 text-primary font-black text-[10px]">{i+1}</div>
                   <div className="text-right">
-                    <h4 className="font-black text-sm text-slate-900 dark:text-white leading-tight">{f.t}</h4>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">{f.d}</p>
+                    <h4 className="font-black text-sm text-[var(--foreground)] leading-tight">{f.t}</h4>
+                    <p className="text-xs font-medium text-[var(--muted-foreground)] mt-0.5 leading-relaxed">{f.d}</p>
                   </div>
                 </div>
               ))}
@@ -328,7 +328,7 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
         <div className="lg:col-span-8 space-y-4">
           {/* Header + filter */}
           <div className="flex flex-col xs:flex-row items-start xs:items-center justify-between gap-3 px-1">
-            <h3 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 flex-row-reverse">
+            <h3 className="text-lg font-black text-[var(--foreground)] flex items-center gap-2 flex-row-reverse">
               سجل العمليات <History className="w-5 h-5 text-primary" />
             </h3>
             <div className="flex gap-2">
@@ -339,8 +339,8 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
                   className={cn(
                     "px-3 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-widest border transition-all",
                     filter === f
-                      ? "bg-primary text-primary border-primary"
-                      : "bg-slate-50 dark:bg-slate-800 text-slate-400 border-slate-100 dark:border-slate-700"
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-[var(--muted)] text-[var(--muted-foreground)] border-[var(--border)]"
                   )}
                 >
                   {f === 'all' ? 'الكل' : 'المقبولة'}
@@ -365,7 +365,7 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
           </div>
 
           {/* List */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden min-h-[400px]">
+          <div className="bg-[var(--card)] rounded-3xl border border-[var(--border)] shadow-sm overflow-hidden min-h-[400px]">
             {loading ? (
               <div className="py-20 flex justify-center">
                 <Loader2 className="w-7 h-7 text-primary animate-spin" />
@@ -386,8 +386,8 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
                       <div className={cn(
                         "w-9 h-9 rounded-xl flex items-center justify-center shrink-0",
                         tr.status === 'paid'
-                          ? "bg-primary text-primary"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-400"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-[var(--muted)] text-[var(--muted-foreground)]"
                       )}>
                         {isDeposit
                           ? <ArrowDownCircle className="w-5 h-5" />
@@ -396,7 +396,7 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
 
                       {/* Description */}
                       <div className="flex-1 min-w-0 text-right">
-                        <p className="font-bold text-sm text-slate-900 dark:text-white truncate">{tr.description}</p>
+                        <p className="font-bold text-sm text-[var(--foreground)] truncate">{tr.description}</p>
                         <p className="text-[10px] font-medium text-slate-400 mt-0.5 tabular-nums leading-tight">
                           {formatDate(tr.created_at)}
                         </p>
@@ -433,7 +433,7 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
               <button
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 disabled:opacity-30 hover:border-primary hover:text-primary transition-all"
+                className="w-8 h-8 rounded-lg border border-[var(--border)] flex items-center justify-center text-[var(--muted-foreground)] disabled:opacity-30 hover:border-primary hover:text-primary transition-all"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -455,8 +455,8 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
                       className={cn(
                         "w-8 h-8 rounded-lg border text-sm font-black transition-all",
                         currentPage === p
-                          ? "bg-primary text-primary border-primary shadow-md shadow-primary/20"
-                          : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-primary hover:text-primary"
+                          ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20"
+                          : "border-[var(--border)] text-[var(--foreground)] hover:border-primary hover:text-primary"
                       )}
                     >
                       {p}
@@ -468,7 +468,7 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
               <button
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-500 disabled:opacity-30 hover:border-primary hover:text-primary transition-all"
+                className="w-8 h-8 rounded-lg border border-[var(--border)] flex items-center justify-center text-[var(--muted-foreground)] disabled:opacity-30 hover:border-primary hover:text-primary transition-all"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -491,21 +491,21 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
             onClose={() => { setIsRecharging(false); setRechargeStep(1); setRechargeAmount(""); setForm({ senderName:"", senderPhone:"", screenshot:null }); setAgreedToPolicies(false); }}
           >
             {/* ── Fixed header (never scrolls) */}
-            <div className="shrink-0 border-b border-slate-100 dark:border-slate-800">
+            <div className="shrink-0 border-b border-[var(--border)]">
               <div className="flex items-center justify-between px-5 py-4">
                 <button
                   onClick={() => { setIsRecharging(false); setRechargeStep(1); setRechargeAmount(""); setForm({ senderName:"", senderPhone:"", screenshot:null }); setAgreedToPolicies(false); }}
-                  className="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center hover:bg-rose-50 hover:text-rose-500 transition-all active:scale-95"
+                  className="w-9 h-9 rounded-full bg-[var(--muted)] flex items-center justify-center hover:bg-rose-50 hover:text-rose-500 transition-all active:scale-95"
                 >
                   <XCircle className="w-5 h-5" />
                 </button>
                 <div className="text-right">
-                  <h3 className="text-base font-black text-slate-900 dark:text-white leading-tight">شحن المحفظة ⚡</h3>
+                  <h3 className="text-base font-black text-[var(--foreground)] leading-tight">شحن المحفظة ⚡</h3>
                   <div className="flex items-center justify-end gap-1.5 mt-1.5">
                     {[1,2].map(s => (
                       <div key={s} className={cn(
                         "h-1.5 rounded-full transition-all duration-300",
-                        rechargeStep === s ? "w-8 bg-primary" : "w-3 bg-slate-200 dark:bg-slate-700"
+                        rechargeStep === s ? "w-8 bg-primary" : "w-3 bg-[var(--muted-foreground)]/30"
                       )} />
                     ))}
                     <span className="text-[10px] font-black text-slate-400 mr-1">
@@ -539,7 +539,7 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
                 </div>
 
                 {/* Steps */}
-                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-4 space-y-3">
+                <div className="bg-[var(--muted)] rounded-2xl p-4 space-y-3">
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-right mb-1">خطوات الشحن</p>
                   {[
                     { n:"١", t:"حوّل المبلغ المطلوب للرقم أعلاه عبر فودافون كاش." },
@@ -556,11 +556,11 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
 
                 {/* Divider */}
                 <div className="flex items-center gap-3">
-                  <div className="flex-1 h-px bg-slate-100 dark:bg-slate-800" />
+                  <div className="flex-1 h-px bg-[var(--border)]" />
                   <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
                     {rechargeStep === 1 ? 'اختر المبلغ' : 'أدخل بياناتك'}
                   </span>
-                  <div className="flex-1 h-px bg-slate-100 dark:bg-slate-800" />
+                  <div className="flex-1 h-px bg-[var(--border)]" />
                 </div>
 
                 {/* Step forms */}
@@ -576,7 +576,7 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
                             inputMode="numeric"
                             value={rechargeAmount}
                             onChange={e => setRechargeAmount(e.target.value)}
-                            className="h-14 pl-14 pr-4 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-primary font-black text-2xl text-right transition-all"
+                            className="h-14 pl-14 pr-4 rounded-2xl bg-[var(--muted)] border-2 border-transparent focus:border-primary font-black text-2xl text-right transition-all"
                             placeholder="0"
                           />
                         </div>
@@ -590,7 +590,7 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
                               "h-11 rounded-xl font-black text-sm border-2 transition-all active:scale-95",
                               rechargeAmount === amt.toString()
                                 ? "bg-primary text-white border-primary shadow-md shadow-primary/20"
-                                : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                                : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]"
                             )}
                           >{amt} ج.م</button>
                         ))}
@@ -619,7 +619,7 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
                         <Input
                           value={form.senderName}
                           onChange={e => setForm({...form, senderName: e.target.value})}
-                          className="h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-primary font-bold text-right placeholder:text-slate-400 transition-all"
+                          className="h-12 rounded-xl bg-[var(--muted)] border-2 border-transparent focus:border-primary font-bold text-right placeholder:text-[var(--muted-foreground)] transition-all"
                           placeholder="الاسم الثلاثي"
                         />
                       </div>
@@ -629,7 +629,7 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
                         <Input
                           value={form.senderPhone}
                           onChange={e => setForm({...form, senderPhone: e.target.value})}
-                          className="h-12 rounded-xl bg-slate-100 dark:bg-slate-800 border-2 border-transparent focus:border-primary font-bold tracking-widest text-right placeholder:text-slate-400 transition-all"
+                          className="h-12 rounded-xl bg-[var(--muted)] border-2 border-transparent focus:border-primary font-bold tracking-widest text-right placeholder:text-[var(--muted-foreground)] transition-all"
                           placeholder="01XXXXXXXXX"
                           inputMode="tel"
                           dir="ltr"
@@ -642,7 +642,7 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
                           "relative border-2 border-dashed rounded-2xl p-5 transition-all text-center cursor-pointer",
                           form.screenshot
                             ? "border-primary bg-primary/10"
-                            : "border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40"
+                            : "border-[var(--border)] bg-[var(--muted)]"
                         )}>
                           <input
                             type="file"
@@ -663,13 +663,13 @@ export function WalletPageClient({ initialData }: { initialData: WalletCachePayl
                          <label 
                            className={cn(
                              "flex items-start gap-3 p-4 rounded-2xl border-2 transition-all cursor-pointer group",
-                             agreedToPolicies ? "border-primary bg-primary/20" : "border-slate-100 dark:border-slate-800 hover:border-primary"
+                             agreedToPolicies ? "border-primary bg-primary/20" : "border-[var(--border)] hover:border-primary"
                            )}
                          >
                             <div className="pt-0.5">
                                <div className={cn(
                                   "w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all",
-                                  agreedToPolicies ? "bg-primary border-primary" : "border-slate-300 dark:border-slate-700"
+                                  agreedToPolicies ? "bg-primary border-primary" : "border-[var(--border)]"
                                )}>
                                   {agreedToPolicies && <Check className="w-3.5 h-3.5 text-white" />}
                                </div>

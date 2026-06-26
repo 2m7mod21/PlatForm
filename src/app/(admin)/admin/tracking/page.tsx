@@ -383,7 +383,7 @@ export default function AdminTrackingPage() {
     <motion.div variants={container} initial="hidden" animate="show" className="space-y-8 pb-16 rtl" dir="rtl">
       <motion.div variants={item} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">متابعة تقدم الطلاب</h1>
+          <h1 className="text-3xl font-black text-[var(--foreground)] tracking-tight">متابعة تقدم الطلاب</h1>
           <p className="text-slate-500 font-medium mt-1">مراقبة فعلية للكورسات والاختبارات ووقت التعلم لكل طالب</p>
         </div>
         <div className="flex items-center gap-3">
@@ -401,12 +401,12 @@ export default function AdminTrackingPage() {
           { label: "متوسط الدرجات", value: `${Math.round(averageScore)}%`, icon: Target, color: "text-emerald-600", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
           { label: "نشط اليوم", value: activeToday.toString(), icon: Activity, color: "text-amber-600", bg: "bg-amber-50 dark:bg-amber-900/20" },
         ].map((stat) => (
-          <div key={stat.label} className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-100 dark:border-slate-800 shadow-sm flex items-center gap-4">
+          <div key={stat.label} className="bg-[var(--card)] rounded-3xl p-6 border border-[var(--border)] shadow-sm flex items-center gap-4">
             <div className={cn("w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0", stat.bg)}>
               <stat.icon className={cn("w-7 h-7", stat.color)} />
             </div>
             <div className="text-right">
-              <p className="text-2xl font-black text-slate-900 dark:text-white">{stat.value}</p>
+              <p className="text-2xl font-black text-[var(--foreground)]">{stat.value}</p>
               <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{stat.label}</p>
             </div>
           </div>
@@ -421,7 +421,7 @@ export default function AdminTrackingPage() {
             placeholder="ابحث باسم الطالب أو رقم الهاتف..."
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="w-full pr-11 pl-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/30 text-right"
+            className="w-full pr-11 pl-4 py-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] text-sm font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-primary/30 text-right"
           />
         </div>
         <div className="bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl h-12 w-full flex items-center overflow-x-auto no-scrollbar">
@@ -438,7 +438,7 @@ export default function AdminTrackingPage() {
               className={cn(
                 "flex-1 px-4 py-2 rounded-xl text-xs font-black transition-all whitespace-nowrap",
                 filterStatus === tab.id 
-                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm" 
+                  ? "bg-[var(--card)] text-[var(--foreground)] shadow-sm" 
                   : cn("text-slate-500 hover:text-slate-700 dark:hover:text-slate-300", tab.color)
               )}
             >
@@ -448,10 +448,10 @@ export default function AdminTrackingPage() {
         </div>
       </motion.div>
 
-      <motion.div variants={item} className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
+      <motion.div variants={item} className="bg-[var(--card)] rounded-3xl border border-[var(--border)] shadow-sm overflow-hidden">
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-sm text-right" dir="rtl">
-            <thead className="bg-slate-50/80 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+            <thead className="bg-slate-50/80 dark:bg-slate-800/50 border-b border-[var(--border)]">
               <tr>
                 <th className="px-6 py-4 font-black text-slate-500 text-xs uppercase tracking-widest">الطالب</th>
                 <th className="px-4 py-4 font-black text-slate-500 text-xs uppercase tracking-widest">الصف</th>
@@ -469,7 +469,7 @@ export default function AdminTrackingPage() {
                 <th className="px-4 py-4 font-black text-slate-500 text-xs uppercase tracking-widest text-center">تفاصيل</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50 dark:divide-slate-800/50">
+            <tbody className="divide-y divide-slate-50 dark:divide-[var(--border)]/50">
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-6 py-20 text-center">
@@ -506,7 +506,7 @@ export default function AdminTrackingPage() {
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <p className="font-bold text-slate-900 dark:text-white leading-tight">{student.name}</p>
+                            <p className="font-bold text-[var(--foreground)] leading-tight">{student.name}</p>
                             {/* Activity Badges */}
                             {(() => {
                               const getScore = (s: StudentStat) => {
@@ -539,13 +539,13 @@ export default function AdminTrackingPage() {
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2 justify-end">
-                        <span className="font-black text-slate-900 dark:text-white">{formatMinutes(student.total_minutes)}</span>
+                        <span className="font-black text-[var(--foreground)]">{formatMinutes(student.total_minutes)}</span>
                         <Clock className="w-3.5 h-3.5 text-blue-500" />
                       </div>
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2 justify-end">
-                        <span className="font-black text-slate-900 dark:text-white">{student.completed_lessons}</span>
+                        <span className="font-black text-[var(--foreground)]">{student.completed_lessons}</span>
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                       </div>
                     </td>
@@ -595,7 +595,7 @@ export default function AdminTrackingPage() {
         </div>
 
         {/* Mobile View */}
-        <div className="md:hidden flex flex-col divide-y divide-slate-100 dark:divide-slate-800/50">
+        <div className="md:hidden flex flex-col divide-y divide-[var(--border)]/50">
           {filtered.length === 0 ? (
              <div className="py-12 text-center text-slate-500 text-sm font-bold">لا يوجد طلاب مطابقون</div>
           ) : (
@@ -611,7 +611,7 @@ export default function AdminTrackingPage() {
                          )}
                      </div>
                      <div>
-                       <p className="font-bold text-sm text-slate-900 dark:text-white leading-tight">{student.name}</p>
+                       <p className="font-bold text-sm text-[var(--foreground)] leading-tight">{student.name}</p>
                        <p className="text-[10px] text-slate-400 font-mono">{student.phone}</p>
                      </div>
                   </div>
@@ -627,23 +627,23 @@ export default function AdminTrackingPage() {
                 </div>
                 
                 <div className="grid grid-cols-2 gap-2 mt-2">
-                   <div className="bg-slate-50 dark:bg-slate-900/50 rounded-lg p-2 flex items-center gap-2">
+                   <div className="bg-[var(--muted)]/50 rounded-lg p-2 flex items-center gap-2">
                      <Clock className="w-3.5 h-3.5 text-blue-500" />
                      <div>
                        <p className="text-[9px] text-slate-400 font-bold uppercase leading-tight">وقت التعلم</p>
-                       <p className="font-black text-xs text-slate-900 dark:text-white">{formatMinutes(student.total_minutes)}</p>
+                       <p className="font-black text-xs text-[var(--foreground)]">{formatMinutes(student.total_minutes)}</p>
                      </div>
                    </div>
-                   <div className="bg-slate-50 dark:bg-slate-900/50 rounded-lg p-2 flex items-center gap-2">
+                   <div className="bg-[var(--muted)]/50 rounded-lg p-2 flex items-center gap-2">
                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                      <div>
                        <p className="text-[9px] text-slate-400 font-bold uppercase leading-tight">دروس مكتملة</p>
-                       <p className="font-black text-xs text-slate-900 dark:text-white">{student.completed_lessons}</p>
+                       <p className="font-black text-xs text-[var(--foreground)]">{student.completed_lessons}</p>
                      </div>
                    </div>
                 </div>
                 
-                <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-900/50 rounded-lg p-2 px-3">
+                <div className="flex items-center justify-between bg-[var(--muted)]/50 rounded-lg p-2 px-3">
                    <div className="flex-1">
                      <p className="text-[9px] text-slate-400 font-bold uppercase mb-1">متوسط الاختبارات</p>
                      {student.total_quizzes > 0 ? <ScoreBar score={student.avg_quiz_score} /> : <span className="text-[10px] text-slate-400 font-bold">بدون</span>}
@@ -679,10 +679,10 @@ export default function AdminTrackingPage() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.9, opacity: 0 }}
             onClick={(event) => event.stopPropagation()}
-            className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+            className="bg-[var(--card)] rounded-3xl border border-[var(--border)] shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto"
             dir="rtl"
           >
-            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <div className="p-6 border-b border-[var(--border)] flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-primary/20 overflow-hidden relative">
                   {selectedStudent.avatar_url ? (
@@ -699,7 +699,7 @@ export default function AdminTrackingPage() {
                   )}
                 </div>
                 <div>
-                  <h2 className="text-xl font-black text-slate-900 dark:text-white">{selectedStudent.name}</h2>
+                  <h2 className="text-xl font-black text-[var(--foreground)]">{selectedStudent.name}</h2>
                   <p className="text-sm text-slate-400 font-mono">{selectedStudent.phone}</p>
                   {selectedStudent.parent_phone ? (
                     <p className="text-xs text-slate-400 font-bold">هاتف ولي الأمر: {selectedStudent.parent_phone}</p>
@@ -725,7 +725,7 @@ export default function AdminTrackingPage() {
                 <div key={stat.label} className={cn("rounded-2xl p-4 flex items-center gap-3", stat.bg)}>
                   <stat.icon className={cn("w-5 h-5 flex-shrink-0", stat.color)} />
                   <div>
-                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400">{stat.label}</p>
+                    <p className="text-xs font-bold text-[var(--muted-foreground)]">{stat.label}</p>
                     <p className={cn("text-xl font-black", stat.color)}>{stat.value}</p>
                   </div>
                 </div>
@@ -734,23 +734,23 @@ export default function AdminTrackingPage() {
 
             <div className="px-6 space-y-6">
               <div className="grid md:grid-cols-3 gap-4">
-                <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 text-right">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--muted)] p-4 text-right">
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">إجمالي الكورسات</p>
-                  <p className="mt-2 text-2xl font-black text-slate-900 dark:text-white">{studentSummary?.totalCourses ?? 0}</p>
+                  <p className="mt-2 text-2xl font-black text-[var(--foreground)]">{studentSummary?.totalCourses ?? 0}</p>
                 </div>
-                <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 text-right">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--muted)] p-4 text-right">
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">كورسات مكتملة</p>
-                  <p className="mt-2 text-2xl font-black text-slate-900 dark:text-white">{studentSummary?.completedCourses ?? 0}</p>
+                  <p className="mt-2 text-2xl font-black text-[var(--foreground)]">{studentSummary?.completedCourses ?? 0}</p>
                 </div>
-                <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 text-right">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--muted)] p-4 text-right">
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">آخر جلسة</p>
-                  <p className="mt-2 text-sm font-black text-slate-900 dark:text-white">
+                  <p className="mt-2 text-sm font-black text-[var(--foreground)]">
                     {studentSummary?.lastSessionAt ? new Date(studentSummary.lastSessionAt).toLocaleString("ar-EG") : "لا توجد"}
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 text-right md:col-span-3">
+                <div className="rounded-2xl border border-[var(--border)] bg-[var(--muted)] p-4 text-right md:col-span-3">
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">آخر تسجيل دخول</p>
-                  <p className="mt-2 text-sm font-black text-slate-900 dark:text-white">
+                  <p className="mt-2 text-sm font-black text-[var(--foreground)]">
                     {selectedStudent.last_login_at ? new Date(selectedStudent.last_login_at).toLocaleString("ar-EG") : "لا توجد بيانات"}
                   </p>
                 </div>
@@ -761,7 +761,7 @@ export default function AdminTrackingPage() {
               {/* Courses Section */}
               <section>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                  <h3 className="font-black text-slate-900 dark:text-white flex items-center gap-2">
+                  <h3 className="font-black text-[var(--foreground)] flex items-center gap-2">
                     <GraduationCap className="w-5 h-5 text-emerald-500" />
                     الكورسات المشترك بها وتقدمها
                   </h3>
@@ -772,7 +772,7 @@ export default function AdminTrackingPage() {
                       placeholder="ابحث في الكورسات..." 
                       value={courseSearch}
                       onChange={(e) => setCourseSearch(e.target.value)}
-                      className="w-full pr-7 pl-3 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-[10px] font-bold"
+                      className="w-full pr-7 pl-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--muted)] text-[10px] font-bold"
                     />
                   </div>
                 </div>
@@ -781,14 +781,14 @@ export default function AdminTrackingPage() {
                     <Loader2 className="w-6 h-6 animate-spin text-emerald-500" />
                   </div>
                 ) : courseProgress.filter(c => (c.course?.title || "").includes(courseSearch)).length === 0 ? (
-                  <p className="text-center py-6 text-slate-400 text-sm font-bold bg-slate-50 dark:bg-slate-800/50 rounded-2xl">لا توجد نتائج</p>
+                  <p className="text-center py-6 text-slate-400 text-sm font-bold bg-[var(--muted)] rounded-2xl">لا توجد نتائج</p>
                 ) : (
                   <div className="grid sm:grid-cols-2 gap-3">
                     {courseProgress.filter(c => (c.course?.title || "").includes(courseSearch)).map((course) => (
-                      <div key={course.id} className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
+                      <div key={course.id} className="p-4 bg-[var(--muted)] rounded-2xl border border-[var(--border)]">
                         <div className="flex items-start justify-between gap-4 mb-3">
                           <div className="text-right min-w-0 flex-1">
-                            <p className="font-bold text-sm text-slate-900 dark:text-white truncate">{course.course?.title || "دورة غير معروفة"}</p>
+                            <p className="font-bold text-sm text-[var(--foreground)] truncate">{course.course?.title || "دورة غير معروفة"}</p>
                             <p className="text-[10px] font-bold text-slate-400 mt-1">{course.course?.subject || "بدون مادة"}</p>
                           </div>
                           <span className="text-xs font-black text-primary">{course.progress_percent || 0}%</span>
@@ -805,7 +805,7 @@ export default function AdminTrackingPage() {
               {/* Quizzes Section */}
               <section>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                  <h3 className="font-black text-slate-900 dark:text-white flex items-center gap-2">
+                  <h3 className="font-black text-[var(--foreground)] flex items-center gap-2">
                     <BarChart2 className="w-5 h-5 text-indigo-500" />
                     نتائج الاختبارات
                   </h3>
@@ -816,7 +816,7 @@ export default function AdminTrackingPage() {
                       placeholder="ابحث في الاختبارات..." 
                       value={quizSearch}
                       onChange={(e) => setQuizSearch(e.target.value)}
-                      className="w-full pr-7 pl-3 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-[10px] font-bold"
+                      className="w-full pr-7 pl-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--muted)] text-[10px] font-bold"
                     />
                   </div>
                 </div>
@@ -825,13 +825,13 @@ export default function AdminTrackingPage() {
                     <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
                   </div>
                 ) : quizDetails.filter(q => (q.title || "").includes(quizSearch)).length === 0 ? (
-                  <p className="text-center py-6 text-slate-400 text-sm font-bold bg-slate-50 dark:bg-slate-800/50 rounded-2xl">لا توجد نتائج</p>
+                  <p className="text-center py-6 text-slate-400 text-sm font-bold bg-[var(--muted)] rounded-2xl">لا توجد نتائج</p>
                 ) : (
                   <div className="space-y-3">
                     {quizDetails.filter(q => (q.title || "").includes(quizSearch)).map((quiz) => (
-                      <div key={quiz.id} className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 rounded-2xl px-4 py-3 border border-slate-100 dark:border-slate-800 gap-4">
+                      <div key={quiz.id} className="flex items-center justify-between bg-[var(--muted)] rounded-2xl px-4 py-3 border border-[var(--border)] gap-4">
                         <div className="text-right min-w-[150px]">
-                          <p className="font-bold text-slate-900 dark:text-white text-xs">{quiz.title}</p>
+                          <p className="font-bold text-[var(--foreground)] text-xs">{quiz.title}</p>
                           <p className="text-[10px] text-slate-400 font-medium">
                             {quiz.total_score} نقطة • {quiz.submitted_at ? new Date(quiz.submitted_at).toLocaleDateString("ar-EG") : "..."}
                           </p>
@@ -848,7 +848,7 @@ export default function AdminTrackingPage() {
               {/* Sessions Log */}
               <section>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                  <h3 className="font-black text-slate-900 dark:text-white flex items-center gap-2">
+                  <h3 className="font-black text-[var(--foreground)] flex items-center gap-2">
                     <Clock className="w-5 h-5 text-blue-500" />
                     جلسات التعلم
                   </h3>
@@ -859,7 +859,7 @@ export default function AdminTrackingPage() {
                       placeholder="ابحث بالتاريخ..." 
                       value={sessionSearch}
                       onChange={(e) => setSessionSearch(e.target.value)}
-                      className="w-full pr-7 pl-3 py-1.5 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-[10px] font-bold"
+                      className="w-full pr-7 pl-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--muted)] text-[10px] font-bold"
                     />
                   </div>
                 </div>
@@ -868,13 +868,13 @@ export default function AdminTrackingPage() {
                     <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
                   </div>
                 ) : sessions.filter(s => new Date(s.created_at).toLocaleDateString("ar-EG").includes(sessionSearch)).length === 0 ? (
-                  <div className="text-center py-8 bg-slate-50 dark:bg-slate-800/50 rounded-2xl">
+                  <div className="text-center py-8 bg-[var(--muted)] rounded-2xl">
                     <p className="text-slate-400 font-bold text-sm">لا توجد نتائج</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {sessions.filter(s => new Date(s.created_at).toLocaleDateString("ar-EG").includes(sessionSearch)).slice(0, 24).map((session, index) => (
-                      <div key={`${session.created_at}-${index}`} className="flex flex-col items-center bg-slate-50 dark:bg-slate-800/50 rounded-2xl px-3 py-2 border border-slate-100 dark:border-slate-800 gap-1 shadow-sm">
+                      <div key={`${session.created_at}-${index}`} className="flex flex-col items-center bg-[var(--muted)] rounded-2xl px-3 py-2 border border-[var(--border)] gap-1 shadow-sm">
                         <span className="text-[10px] font-black text-blue-600">{formatMinutes(session.duration_minutes || 0)}</span>
                         <span className="text-[9px] text-slate-400 font-bold">{new Date(session.created_at).toLocaleDateString("ar-EG")}</span>
                       </div>

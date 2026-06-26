@@ -103,7 +103,7 @@ export default function PublicQuizPage() {
           <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-2xl flex items-center justify-center mx-auto">
             <BrainCircuit className="w-8 h-8 text-slate-300" />
           </div>
-          <h1 className="text-xl font-black text-slate-900 dark:text-white">{error}</h1>
+          <h1 className="text-xl font-black text-[var(--foreground)]">{error}</h1>
           <p className="text-slate-400 font-bold text-sm">قد يكون الرابط غير صحيح أو أن الاختبار لم يعد متاحاً.</p>
           <Button asChild variant="outline" className="mt-4">
             <Link href="/">الصفحة الرئيسية</Link>
@@ -117,12 +117,12 @@ export default function PublicQuizPage() {
   if (!profile) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-amber-50/50 to-white dark:from-slate-950 dark:to-slate-900 p-4" dir="rtl">
-        <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-2xl p-10 max-w-md w-full text-center space-y-8">
+        <div className="bg-[var(--card)] rounded-[2.5rem] border border-[var(--border)] shadow-2xl p-10 max-w-md w-full text-center space-y-8">
           <div className="w-20 h-20 bg-amber-50 dark:bg-amber-500/10 rounded-[2rem] flex items-center justify-center mx-auto">
             <BrainCircuit className="w-10 h-10 text-amber-500" />
           </div>
           <div className="space-y-3">
-            <h1 className="text-2xl font-black text-slate-900 dark:text-white">{quiz?.title_ar || quiz?.title}</h1>
+            <h1 className="text-2xl font-black text-[var(--foreground)]">{quiz?.title_ar || quiz?.title}</h1>
             <p className="text-slate-400 font-bold">يجب تسجيل الدخول أولاً للوصول إلى هذا الاختبار</p>
             <div className="flex items-center justify-center gap-4 text-sm font-bold text-slate-500">
               <span>{questions.length} سؤال</span>
@@ -155,23 +155,23 @@ export default function PublicQuizPage() {
     const passed = pct >= (quiz?.passing_score || 50);
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-amber-50/30 to-white dark:from-slate-950 dark:to-slate-900 p-4" dir="rtl">
-        <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-2xl p-10 max-w-lg w-full text-center space-y-8">
-          <div className={cn("w-20 h-20 rounded-[2rem] flex items-center justify-center mx-auto", passed ? "bg-amber-50 dark:bg-amber-500/10" : "bg-slate-50 dark:bg-slate-800")}>
+        <div className="bg-[var(--card)] rounded-[2.5rem] border border-[var(--border)] shadow-2xl p-10 max-w-lg w-full text-center space-y-8">
+          <div className={cn("w-20 h-20 rounded-[2rem] flex items-center justify-center mx-auto", passed ? "bg-amber-50 dark:bg-amber-500/10" : "bg-[var(--muted)]")}>
             <Trophy className={cn("w-10 h-10", passed ? "text-amber-500" : "text-slate-300")} />
           </div>
           <div className="space-y-2">
-            <h1 className="text-2xl font-black text-slate-900 dark:text-white">{quiz?.title_ar || quiz?.title}</h1>
+            <h1 className="text-2xl font-black text-[var(--foreground)]">{quiz?.title_ar || quiz?.title}</h1>
             <p className="text-slate-400 font-bold">لقد أكملت هذا الاختبار مسبقاً</p>
           </div>
           <div className="flex gap-4 justify-center flex-wrap">
-            <div className="bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl px-6 py-4 text-center">
+            <div className="bg-[var(--muted)] border border-[var(--border)] rounded-2xl px-6 py-4 text-center">
               <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">الدرجة</p>
               <p className="text-3xl font-black mt-1">
                 <span className={passed ? "text-emerald-600" : "text-rose-600"}>{attemptData.total_score}</span>
                 <span className="text-base text-slate-300"> / {attemptData.max_score}</span>
               </p>
             </div>
-            <div className="bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl px-6 py-4 text-center">
+            <div className="bg-[var(--muted)] border border-[var(--border)] rounded-2xl px-6 py-4 text-center">
               <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">النسبة</p>
               <p className={cn("text-3xl font-black mt-1", passed ? "text-emerald-600" : "text-rose-600")}>{pct}%</p>
             </div>
@@ -209,12 +209,12 @@ export default function PublicQuizPage() {
   // Start screen
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-amber-50/30 to-white dark:from-slate-950 dark:to-slate-900 p-4" dir="rtl">
-      <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-2xl p-10 max-w-lg w-full text-center space-y-8">
+      <div className="bg-[var(--card)] rounded-[2.5rem] border border-[var(--border)] shadow-2xl p-10 max-w-lg w-full text-center space-y-8">
         <div className="w-20 h-20 bg-amber-50 dark:bg-amber-500/10 rounded-[2rem] flex items-center justify-center mx-auto">
           <BrainCircuit className="w-10 h-10 text-amber-500" />
         </div>
         <div className="space-y-3">
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white">{quiz?.title_ar || quiz?.title}</h1>
+          <h1 className="text-2xl font-black text-[var(--foreground)]">{quiz?.title_ar || quiz?.title}</h1>
           <p className="text-slate-400 font-bold text-sm">اختبار إلكتروني — اقرأ التعليمات قبل البدء</p>
         </div>
 
@@ -226,9 +226,9 @@ export default function PublicQuizPage() {
             { label: "درجة النجاح", value: `${quiz?.passing_score || 50}%` },
             { label: "المحاولات", value: "محاولة واحدة فقط" },
           ].map(({ label, value }) => (
-            <div key={label} className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-4 text-right">
+            <div key={label} className="bg-[var(--muted)] rounded-2xl p-4 text-right">
               <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{label}</p>
-              <p className="text-sm font-black text-slate-900 dark:text-white mt-1">{value}</p>
+              <p className="text-sm font-black text-[var(--foreground)] mt-1">{value}</p>
             </div>
           ))}
         </div>

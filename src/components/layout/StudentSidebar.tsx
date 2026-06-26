@@ -225,7 +225,7 @@ export function StudentSidebar() {
                           {/* Logout */}
                           <button
                             onClick={(e) => { e.stopPropagation(); handleLogout(); }}
-                            className="flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-[var(--foreground)]/50 dark:text-white/50 hover:text-rose-400 dark:hover:text-rose-400 hover:bg-rose-500/15 transition-all border border-[var(--border)] hover:border-rose-500/20 text-[11px] font-black"
+                            className="flex-1 flex items-center justify-center gap-1 py-2 h-10 rounded-xl bg-[var(--muted)] hover:bg-rose-500/15 text-[var(--muted-foreground)] hover:text-rose-400 transition-all border border-[var(--border)] hover:border-rose-500/20 text-[11px] font-black"
                             title={isRTL ? "تسجيل الخروج" : "Logout"}
                           >
                             <LogOut size={13} />
@@ -259,7 +259,7 @@ export function StudentSidebar() {
                   <LanguageToggle />
                   <button
                     onClick={handleLogout}
-                    className="w-9 h-9 flex items-center justify-center rounded-xl text-[var(--foreground)]/40 dark:text-white/40 hover:text-rose-400 hover:bg-rose-500/15 transition-all"
+                    className="w-10 h-10 flex items-center justify-center rounded-xl bg-[var(--muted)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-rose-400 hover:bg-rose-500/15 hover:border-rose-500/20 transition-all"
                     title={isRTL ? "تسجيل الخروج" : "Logout"}
                   >
                     <LogOut size={16} />

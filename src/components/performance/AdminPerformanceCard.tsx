@@ -67,31 +67,31 @@ export default function AdminPerformanceCard() {
   const latestRun = entries[0];
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-sm p-5 space-y-4">
+    <div className="bg-[var(--card)] rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-sm p-5 space-y-4">
       <div className="flex items-center justify-between flex-row-reverse">
         <div className="text-right">
-          <h3 className="text-sm font-black text-slate-900 dark:text-white">مراقبة الأداء الفعلية</h3>
+          <h3 className="text-sm font-black text-[var(--foreground)]">مراقبة الأداء الفعلية</h3>
           <p className="text-[10px] font-bold text-slate-400">آخر قراءات Web Vitals من الجهاز الحالي</p>
         </div>
-        <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-primary">
+        <div className="w-10 h-10 rounded-xl bg-[var(--muted)] flex items-center justify-center text-primary">
           <Gauge className="w-5 h-5" />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-slate-100 dark:border-slate-800 p-3 text-right">
+        <div className="rounded-xl border border-[var(--border)] p-3 text-right">
           <div className="flex items-center gap-2 justify-end text-slate-400 text-[10px] font-bold">
             <span>عدد العينات</span>
             <Activity className="w-3.5 h-3.5" />
           </div>
-          <p className="mt-2 text-xl font-black text-slate-900 dark:text-white tabular-nums">{entries.length}</p>
+          <p className="mt-2 text-xl font-black text-[var(--foreground)] tabular-nums">{entries.length}</p>
         </div>
-        <div className="rounded-xl border border-slate-100 dark:border-slate-800 p-3 text-right">
+        <div className="rounded-xl border border-[var(--border)] p-3 text-right">
           <div className="flex items-center gap-2 justify-end text-slate-400 text-[10px] font-bold">
             <span>آخر صفحة</span>
             <TimerReset className="w-3.5 h-3.5" />
           </div>
-          <p className="mt-2 text-xs font-black text-slate-900 dark:text-white truncate" dir="ltr">
+          <p className="mt-2 text-xs font-black text-[var(--foreground)] truncate" dir="ltr">
             {latestRun?.path || "لا توجد بيانات بعد"}
           </p>
         </div>
@@ -100,10 +100,10 @@ export default function AdminPerformanceCard() {
       <div className="space-y-3">
         {summary.length > 0 ? (
           summary.map((item) => (
-            <div key={item.name} className="rounded-xl border border-slate-100 dark:border-slate-800 p-3">
+            <div key={item.name} className="rounded-xl border border-[var(--border)] p-3">
               <div className="flex items-center justify-between flex-row-reverse">
                 <div className="text-right">
-                  <p className="text-xs font-black text-slate-900 dark:text-white">{item.name}</p>
+                  <p className="text-xs font-black text-[var(--foreground)]">{item.name}</p>
                   <p className="text-[10px] font-bold text-slate-400 truncate" dir="ltr">
                     {item.latestPath}
                   </p>
@@ -128,7 +128,7 @@ export default function AdminPerformanceCard() {
             </div>
           ))
         ) : (
-          <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-5 text-center">
+          <div className="rounded-xl border border-dashed border-[var(--border)] p-5 text-center">
             <TriangleAlert className="w-5 h-5 mx-auto text-slate-300 mb-2" />
             <p className="text-xs font-bold text-slate-400">ستظهر البيانات بعد أول زيارة فعلية للصفحات من نفس المتصفح.</p>
           </div>

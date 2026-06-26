@@ -95,7 +95,7 @@ export default function BookDetailsPage() {
   if (!book) {
     return (
       <div className="py-20 text-center">
-        <h2 className="text-2xl font-black text-slate-800 dark:text-white">الكتاب غير موجود</h2>
+        <h2 className="text-2xl font-black text-[var(--foreground)]">الكتاب غير موجود</h2>
         <Button onClick={() => router.push("/bookstore")} className="mt-4">
           العودة للمكتبة
         </Button>
@@ -187,7 +187,7 @@ export default function BookDetailsPage() {
 
             {/* Title & Author */}
             <div className="space-y-2">
-              <h1 className="text-3xl md:text-5xl font-black text-slate-900 dark:text-white leading-tight tracking-tight">
+              <h1 className="text-3xl md:text-5xl font-black text-[var(--foreground)] leading-tight tracking-tight">
                 {book.title}
               </h1>
               <p className="text-base text-slate-500 font-bold flex items-center gap-2">
@@ -196,7 +196,7 @@ export default function BookDetailsPage() {
             </div>
 
             {/* Price */}
-            <div className="pt-4 pb-6 border-y border-slate-100 dark:border-slate-800/60">
+            <div className="pt-4 pb-6 border-y border-[var(--border)]/60">
                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-2">السعر</p>
                <div className="flex items-end gap-3">
                  <span className={cn(
@@ -215,7 +215,7 @@ export default function BookDetailsPage() {
 
             {/* Description */}
             <div className="space-y-3">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-widest">
+              <h3 className="text-sm font-black text-[var(--foreground)] uppercase tracking-widest">
                 تفاصيل المذكرة
               </h3>
               <p className="text-foreground dark:text-slate-100 text-sm leading-relaxed font-bold whitespace-pre-wrap bg-background p-5 rounded-2xl border border-card-border shadow-inner">

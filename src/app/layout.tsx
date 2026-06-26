@@ -31,10 +31,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "مسعود شوقي | Arabic ",
+  title: "منصة عيون الصقر | الأستاذ مسعود شوقي ",
   description:
     "المنصة الرسمية للأستاذ مسعود شوقي لتعليم اللغة العربية لطلاب المرحلة الثانوية في مصر. شروحات، اختبارات متقدمة، ومتابعة دقيقة.",
-  metadataBase: new URL("https://mrahmed11.netlify.app"),
+  metadataBase: new URL("https://mrmasoud.netlify.app"),
   manifest: "/manifest.json",
   icons: {
     icon: "/icon.png?v=2",
@@ -43,12 +43,12 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "أكاديمية مسعود شوقي",
+    title: "منصة عيون الصقر",
   },
   openGraph: {
-    title: "مسعود شوقي | Arabic Academy",
+    title: "منصة عيون الصقر | الأستاذ مسعود شوقي",
     description:
-      "المنصة الرسمية للأستاذ مسعود شوقي لتعليم اللغة العربية لطلاب المرحلة الثانوية في مصر",
+      "منصة عيون الصقر - المنصة الرسمية للأستاذ مسعود شوقي لتعليم اللغة العربية لطلاب المرحلة الثانوية في مصر",
     type: "website",
     locale: "ar_EG",
   },
@@ -71,9 +71,23 @@ export default function RootLayout({
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`h-full w-full overflow-x-hidden antialiased font-sans bg-background ${arabicFont.variable}`}
+      className={`h-full w-full overflow-x-hidden antialiased font-sans ${arabicFont.variable}`}
     >
       <head>
+        {/*
+          ─── THEME FOUC PREVENTION ─────────────────────────────────────────────
+          This script runs synchronously BEFORE the browser paints a single pixel.
+          It reads the stored theme from localStorage and immediately adds the
+          correct class to <html>, so the very first paint is always correct.
+          This eliminates the "light flash on dark devices" bug entirely.
+          It MUST stay as the first child of <head> and MUST be render-blocking.
+        ──────────────────────────────────────────────────────────────────────── */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('platform-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}}catch(e){}})();`,
+          }}
+        />
+
         {/* Preconnect: shave 100–300ms off first Supabase auth call */}
         {supabaseOrigin && (
           <>
@@ -167,3 +181,4 @@ export default function RootLayout({
     </html>
   );
 }
+

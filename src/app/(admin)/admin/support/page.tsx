@@ -81,7 +81,7 @@ const statusConfig: Record<string, { label: string; color: string; bgColor: stri
   open: { label: "جديدة", color: "text-blue-600 dark:text-blue-400", bgColor: "bg-blue-500/10", icon: AlertCircle },
   in_progress: { label: "قيد المتابعة", color: "text-amber-600 dark:text-amber-400", bgColor: "bg-amber-500/10", icon: Clock },
   resolved: { label: "تم الحل", color: "text-emerald-600 dark:text-emerald-400", bgColor: "bg-emerald-500/10", icon: CheckCircle2 },
-  closed: { label: "مغلقة", color: "text-slate-500 dark:text-slate-400", bgColor: "bg-slate-500/10", icon: XCircle },
+  closed: { label: "مغلقة", color: "text-[var(--muted-foreground)]", bgColor: "bg-slate-500/10", icon: XCircle },
 };
 
 export default function AdminSupportPage() {
@@ -523,7 +523,7 @@ export default function AdminSupportPage() {
               <Headphones className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-3xl font-black text-slate-900 dark:text-white">مركز الدعم</h1>
+              <h1 className="text-3xl font-black text-[var(--foreground)]">مركز الدعم</h1>
               <div className="flex gap-4 mt-1">
                  <button onClick={() => setActiveTab("tickets")} className={cn("text-xs font-black uppercase tracking-widest transition-all", activeTab === 'tickets' ? "text-primary" : "text-slate-400 hover:text-slate-600")}>إدارة التذاكر</button>
                  <span className="text-slate-200">|</span>
@@ -556,7 +556,7 @@ export default function AdminSupportPage() {
                      "group relative px-4 sm:px-6 py-3 rounded-2xl text-xs font-black transition-all flex flex-1 sm:flex-none justify-center items-center gap-2 sm:gap-3 overflow-hidden",
                      filter === tab.key 
                       ? "bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-xl" 
-                      : "bg-white dark:bg-slate-900 text-slate-500 border border-slate-200 dark:border-slate-800 hover:border-primary"
+                      : "bg-[var(--card)] text-slate-500 border border-[var(--border)] hover:border-primary"
                    )}
                  >
                    {tab.label}
@@ -579,15 +579,15 @@ export default function AdminSupportPage() {
         {activeTab === "tickets" ? (
           <div className="h-full grid lg:grid-cols-12 gap-6 overflow-hidden">
             <div className="lg:col-span-4 flex flex-col gap-4 overflow-hidden">
-              <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden h-full">
-                <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+              <div className="bg-[var(--card)] rounded-[2.5rem] border border-[var(--border)] shadow-2xl flex flex-col overflow-hidden h-full">
+                <div className="p-6 border-b border-[var(--border)]">
                    <div className="relative group">
                       <Search className="absolute right-5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
                       <input 
                         placeholder="ابحث بالاسم أو الموضوع..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        className="w-full h-12 pr-12 pl-6 rounded-2xl bg-slate-50 dark:bg-slate-800 border-transparent focus:bg-white dark:focus:bg-slate-950 focus:border-primary/50 transition-all font-bold text-sm shadow-inner dark:text-white outline-none"
+                        className="w-full h-12 pr-12 pl-6 rounded-2xl bg-[var(--muted)] border-transparent focus:bg-white dark:focus:bg-slate-950 focus:border-primary/50 transition-all font-bold text-sm shadow-inner dark:text-white outline-none"
                       />
                    </div>
                 </div>
@@ -613,20 +613,20 @@ export default function AdminSupportPage() {
                         className={cn(
                           "w-full group p-4 rounded-3xl transition-all duration-300 text-right relative overflow-hidden flex flex-col gap-2",
                           selectedTicket?.id === ticket.id 
-                            ? "bg-primary text-white shadow-xl shadow-primary/20" 
+                            ? "bg-primary text-primary-foreground shadow-xl shadow-primary/20" 
                             : "hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
                         )}
                       >
                         <div className="flex items-center justify-between relative z-10">
-                           <span className={cn("px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest", selectedTicket?.id === ticket.id ? "bg-white/20" : statusConfig[ticket.status].bgColor + " " + statusConfig[ticket.status].color)}>
+                           <span className={cn("px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest transition-colors", selectedTicket?.id === ticket.id ? "bg-white/20 text-white" : statusConfig[ticket.status].bgColor + " " + statusConfig[ticket.status].color)}>
                              {statusConfig[ticket.status].label}
                            </span>
                            <span className={cn("text-[9px] font-bold opacity-60", selectedTicket?.id === ticket.id ? "text-white" : "text-slate-400")}>
                              {new Date(ticket.last_message_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
                            </span>
                         </div>
-                        <h4 className={cn("font-black text-sm truncate tracking-tight transition-colors", selectedTicket?.id === ticket.id ? "text-white" : "text-slate-900 dark:text-white")}>{ticket.student?.full_name}</h4>
-                        <p className={cn("text-[11px] font-bold mt-1 truncate transition-colors", selectedTicket?.id === ticket.id ? "text-white/80" : "text-slate-500 dark:text-slate-400")}>
+                        <h4 className={cn("font-black text-sm truncate tracking-tight transition-colors", selectedTicket?.id === ticket.id ? "text-white" : "text-[var(--foreground)]")}>{ticket.student?.full_name}</h4>
+                        <p className={cn("text-[11px] font-bold mt-1 truncate transition-colors", selectedTicket?.id === ticket.id ? "text-white/80" : "text-[var(--muted-foreground)]")}>
                           {ticket.subject || "طلب دعم فني"} · {ticket.student?.grade_level}
                         </p>
                       </motion.button>
@@ -637,29 +637,29 @@ export default function AdminSupportPage() {
             </div>
 
             <div className="lg:col-span-8 flex gap-6 overflow-hidden max-h-full h-full relative">
-              <div className={cn("flex flex-col bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-2xl transition-all duration-500 w-full overflow-hidden absolute md:relative inset-0 z-0", selectedTicket ? "translate-x-0" : "translate-x-full md:translate-x-0", isSidebarOpen ? "hidden md:flex flex-[2.2]" : "flex flex-1")}>
+              <div className={cn("flex flex-col bg-[var(--card)] rounded-[2.5rem] border border-[var(--border)] shadow-2xl transition-all duration-500 w-full overflow-hidden absolute md:relative inset-0 z-0", selectedTicket ? "translate-x-0" : "translate-x-full md:translate-x-0", isSidebarOpen ? "hidden md:flex flex-[2.2]" : "flex flex-1")}>
                 {!selectedTicket ? (
                   <div className="flex-1 flex flex-col items-center justify-center text-center p-12">
                      <div className="w-32 h-32 rounded-full bg-slate-50 dark:bg-slate-950/20 flex items-center justify-center mb-8 border-4 border-white dark:border-slate-800 shadow-xl"><MessageSquare className="w-16 h-16 text-slate-200" /></div>
-                     <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-4">بانتظار اختيار محادثة</h2>
+                     <h2 className="text-3xl font-black text-[var(--foreground)] mb-4">بانتظار اختيار محادثة</h2>
                      <p className="text-slate-400 font-bold max-w-sm mx-auto">عند اختيار محادثة، ستتمكن من الرد على استفسار الطالب ورؤية تفاصيله.</p>
                   </div>
                 ) : (
                   <>
-                    <div className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md">
+                    <div className="p-4 sm:p-6 border-b border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md">
                       <div className="flex items-center gap-4 w-full sm:w-auto">
                          <Button onClick={() => setSelectedTicket(null)} variant="ghost" className="sm:hidden h-10 w-10 p-0 rounded-full shrink-0"><Reply className="w-4 h-4" /></Button>
-                         <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-white font-black text-xl shadow-lg ring-4 ring-primary/10 shrink-0">
+                         <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground font-black text-xl shadow-lg ring-4 ring-primary/10 shrink-0">
                             {selectedTicket.student?.full_name?.charAt(0)}
                          </div>
                          <div className="flex-1 min-w-0">
-                            <h3 className="text-lg font-black text-slate-900 dark:text-white leading-tight truncate">{selectedTicket.student?.full_name}</h3>
+                            <h3 className="text-lg font-black text-[var(--foreground)] leading-tight truncate">{selectedTicket.student?.full_name}</h3>
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">تذكرة #{selectedTicket.id.slice(0, 8)}</p>
                          </div>
                       </div>
                       <div className="flex items-center justify-end gap-2 w-full sm:w-auto">
                         <Button onClick={handleResolve} className="bg-rose-600 hover:bg-rose-700 text-white h-11 px-6 rounded-2xl font-black shadow-lg shadow-rose-600/20 w-full sm:w-auto">إغلاق التذكرة</Button>
-                        <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="w-11 h-11 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-center shrink-0 transition-all hover:bg-slate-50 dark:hover:bg-slate-800"><Info className="w-5 h-5 text-slate-400" /></button>
+                        <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="w-11 h-11 rounded-2xl border border-[var(--border)] flex items-center justify-center shrink-0 transition-all hover:bg-slate-50 dark:hover:bg-slate-800"><Info className="w-5 h-5 text-slate-400" /></button>
                       </div>
                     </div>
 
@@ -673,13 +673,13 @@ export default function AdminSupportPage() {
                             <div className={cn(
                               "max-w-[80%] px-5 py-4 rounded-[1.8rem] text-sm font-bold shadow-sm transition-all",
                               isAdmin 
-                                ? "bg-primary text-white rounded-br-none shadow-primary/10" 
-                                : "bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-100 dark:border-slate-800 rounded-bl-none shadow-slate-100/50"
+                                ? "bg-primary text-primary-foreground rounded-br-none shadow-primary/10" 
+                                : "bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-bl-none shadow-slate-100/50"
                             )}>
                                {isVoice ? (
                                  <div className="flex items-center gap-4 min-w-[200px] py-1">
                                     <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0", isAdmin ? "bg-white/20" : "bg-primary")}>
-                                       <Headphones className={cn("w-5 h-5", isAdmin ? "text-white" : "text-primary")} />
+                                       <Headphones className={cn("w-5 h-5", isAdmin ? "text-primary-foreground" : "text-primary")} />
                                     </div>
                                     <audio src={msg.message} controls className={cn("h-8 focus:outline-none", isAdmin ? "brightness-150" : "")} />
                                  </div>
@@ -697,8 +697,8 @@ export default function AdminSupportPage() {
                     </div>
 
                     {(selectedTicket.status === 'open' || selectedTicket.status === 'in_progress') && (
-                        <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md">
-                           <div className={cn("flex items-center gap-4 p-2 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-inner group transition-all", isRecording ? "bg-rose-50 border-rose-200" : "bg-slate-50 dark:bg-slate-800/80")}>
+                        <div className="p-6 border-t border-[var(--border)] bg-white/50 dark:bg-slate-900/50 backdrop-blur-md">
+                           <div className={cn("flex items-center gap-4 p-2 rounded-[2.5rem] border border-[var(--border)] shadow-inner group transition-all", isRecording ? "bg-rose-50 border-rose-200" : "bg-[var(--muted)]")}>
                               
                               {isRecording ? (
                                  <div className="flex-1 flex items-center justify-between px-6 animate-pulse">
@@ -715,7 +715,7 @@ export default function AdminSupportPage() {
                                      onChange={(e) => setInput(e.target.value)}
                                      onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
                                      placeholder="اكتب ردك هنا..."
-                                     className="flex-1 bg-transparent border-none focus:ring-0 focus:outline-none px-6 py-4 text-[13px] font-bold text-slate-900 dark:text-white resize-none min-h-[56px] max-h-[150px] custom-scrollbar"
+                                     className="flex-1 bg-transparent border-none focus:ring-0 focus:outline-none px-6 py-4 text-[13px] font-bold text-[var(--foreground)] resize-none min-h-[56px] max-h-[150px] custom-scrollbar"
                                      rows={1}
                                    />
                                    <div className="flex items-end gap-1.5 pb-2.5 px-2">
@@ -726,9 +726,9 @@ export default function AdminSupportPage() {
                                       <button 
                                         onClick={handleSend} 
                                         disabled={!input.trim() || sending} 
-                                        className="w-11 h-11 rounded-full bg-primary hover:opacity-90 text-white shadow-xl flex items-center justify-center transition-all disabled:opacity-50 hover:scale-105 active:scale-95 shrink-0"
+                                        className="w-11 h-11 rounded-full bg-primary hover:opacity-90 text-primary-foreground shadow-xl shadow-primary/20 flex items-center justify-center transition-all disabled:opacity-50 hover:scale-105 active:scale-95 shrink-0"
                                       >
-                                         {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5 ltr:-rotate-45 rtl:rotate-45" />}
+                                         {sending ? <Loader2 className="w-5 h-5 animate-spin text-primary-foreground" /> : <Send className="w-5 h-5 ltr:-rotate-45 rtl:rotate-45 text-primary-foreground" />}
                                       </button>
                                    </div>
                                 </>
@@ -744,16 +744,16 @@ export default function AdminSupportPage() {
               <AnimatePresence>
                 {isSidebarOpen && selectedTicket && (
                   <motion.div initial={{ width: 0, opacity: 0 }} animate={{ width: "100%", maxWidth: 340, opacity: 1 }} exit={{ width: 0, opacity: 0 }} className={cn("flex-none z-10 w-full md:w-auto h-full", "absolute md:relative right-0 inset-y-0")}>
-                    <div className="h-full bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 p-8 overflow-y-auto no-scrollbar shadow-2xl">
+                    <div className="h-full bg-[var(--card)] rounded-[2.5rem] border border-[var(--border)] p-8 overflow-y-auto no-scrollbar shadow-2xl">
                        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-8 border-b border-slate-50 dark:border-slate-800 pb-4">معلومات الطالب</h3>
                        <div className="flex flex-col items-center text-center gap-4 mb-8">
-                          <div className="w-24 h-24 rounded-3xl bg-primary flex items-center justify-center text-3xl font-black text-primary border-4 border-white dark:border-slate-800 shadow-2xl ring-8 ring-primary/5">
+                          <div className="w-24 h-24 rounded-3xl bg-primary flex items-center justify-center text-3xl font-black text-primary-foreground border-4 border-white dark:border-slate-800 shadow-2xl ring-8 ring-primary/5">
                              {selectedTicket.student?.full_name?.charAt(0)}
                           </div>
                           <div>
-                             <h4 className="text-xl font-black text-slate-900 dark:text-white leading-tight">{selectedTicket.student?.full_name}</h4>
+                             <h4 className="text-xl font-black text-[var(--foreground)] leading-tight">{selectedTicket.student?.full_name}</h4>
                              <div className="flex flex-col gap-1 mt-2">
-                               <span className="text-[10px] font-black text-primary bg-primary px-3 py-1 rounded-full">{selectedTicket.student?.grade_level || "غير محدد"}</span>
+                               <span className="text-[10px] font-black text-primary-foreground bg-primary px-3 py-1 rounded-full shadow-lg shadow-primary/10">{selectedTicket.student?.grade_level || "غير محدد"}</span>
                                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">معرف الطالب: #{selectedTicket.student_id.slice(0, 8)}</span>
                              </div>
                           </div>
@@ -763,20 +763,20 @@ export default function AdminSupportPage() {
                           <IntelItem icon={Mail} label="البريد الإلكتروني" value={selectedTicket.student?.email} copyable />
                           <IntelItem icon={Phone} label="رقم الهاتف" value={selectedTicket.student?.phone} copyable dir="ltr" />
                           <IntelItem icon={Users} label="هاتف ولي الأمر" value={selectedTicket.student?.parent_phone} dir="ltr" />
-                          <div className="grid grid-cols-2 gap-4 pt-6 border-t border-slate-100 dark:border-slate-800">
-                             <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-3xl border border-slate-100 dark:border-slate-700/50 hover:bg-white dark:hover:bg-slate-800 transition-colors group cursor-default">
+                          <div className="grid grid-cols-2 gap-4 pt-6 border-t border-[var(--border)]">
+                             <div className="p-4 bg-[var(--muted)] rounded-3xl border border-[var(--border)]/50 hover:bg-white dark:hover:bg-slate-800 transition-colors group cursor-default">
                                 <Wallet className="w-5 h-5 text-emerald-500 mb-3 group-hover:scale-110 transition-transform" />
                                 <p className="text-[8px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">رصيد المحفظة</p>
                                 <p className="font-black text-emerald-600 dark:text-emerald-500 tabular-nums text-sm mt-1">{selectedTicket.student?.wallet_balance || 0} ج.م</p>
                              </div>
-                             <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-3xl border border-slate-100 dark:border-slate-700/50 hover:bg-white dark:hover:bg-slate-800 transition-colors group cursor-default">
+                             <div className="p-4 bg-[var(--muted)] rounded-3xl border border-[var(--border)]/50 hover:bg-white dark:hover:bg-slate-800 transition-colors group cursor-default">
                                 <Calendar className="w-5 h-5 text-blue-500 mb-3 group-hover:scale-110 transition-transform" />
                                 <p className="text-[8px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest flex items-center gap-1"><Sparkles className="w-2.5 h-2.5" /> تاريخ الانضمام</p>
                                 <p className="font-black text-slate-600 dark:text-slate-400 text-[10px] mt-1.5 leading-none">{selectedTicket.student?.created_at ? new Date(selectedTicket.student.created_at).toLocaleDateString('ar-EG') : "-"}</p>
                              </div>
                           </div>
                           
-                          <div className="pt-6 border-t border-slate-100 dark:border-slate-800">
+                          <div className="pt-6 border-t border-[var(--border)]">
                              <button className="w-full h-12 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-950 font-black text-[10px] uppercase tracking-widest hover:scale-[1.02] active:scale-95 transition-all shadow-xl flex items-center justify-center gap-3">
                                 <Reply className="w-4 h-4 rotate-180" /> مشاهدة ملف الطالب الكامل
                              </button>
@@ -789,16 +789,16 @@ export default function AdminSupportPage() {
             </div>
           </div>
         ) : (
-          <div className="h-full bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-2xl p-8 overflow-y-auto no-scrollbar">
+          <div className="h-full bg-[var(--card)] rounded-[2.5rem] border border-[var(--border)] shadow-2xl p-8 overflow-y-auto no-scrollbar">
              <div className="flex items-center justify-between mb-8 flex-row-reverse px-2">
                 <div>
-                   <h3 className="text-xl font-black text-slate-900 dark:text-white">إدارة الأسئلة الشائعة</h3>
+                   <h3 className="text-xl font-black text-[var(--foreground)]">إدارة الأسئلة الشائعة</h3>
                    <p className="text-xs text-slate-400 font-bold mt-1">قم بإضافة وتعديل الأسئلة التي تظهر للطلاب في واجهة الدعم.</p>
                 </div>
              </div>
              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {faqs.map((faq) => (
-                  <div key={faq.id} className="bg-slate-50 dark:bg-slate-800/50 rounded-3xl p-6 border border-slate-200 dark:border-slate-700/50 space-y-5 hover:bg-white dark:hover:bg-slate-800 transition-all hover:shadow-xl group">
+                  <div key={faq.id} className="bg-[var(--muted)] rounded-3xl p-6 border border-[var(--border)]/50 space-y-5 hover:bg-white dark:hover:bg-slate-800 transition-all hover:shadow-xl group">
                      <div className="flex items-start justify-between">
                         <div className="flex items-center gap-3">
                            <div className="w-10 h-10 bg-indigo-100 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
@@ -814,14 +814,14 @@ export default function AdminSupportPage() {
                         </div>
                      </div>
                      <div>
-                        <h4 className="font-black text-slate-900 dark:text-white leading-tight mb-2 text-sm">{faq.question}</h4>
-                        <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 line-clamp-3 leading-relaxed">{faq.answer}</p>
+                        <h4 className="font-black text-[var(--foreground)] leading-tight mb-2 text-sm">{faq.question}</h4>
+                        <p className="text-[11px] font-bold text-[var(--muted-foreground)] line-clamp-3 leading-relaxed">{faq.answer}</p>
                      </div>
                   </div>
                 ))}
                 {faqs.length === 0 && (
                   <div className="col-span-full py-20 text-center">
-                    <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-dashed border-slate-200 dark:border-slate-700"><FileText className="w-8 h-8 text-slate-300" /></div>
+                    <div className="w-20 h-20 bg-[var(--muted)] rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-dashed border-[var(--border)]"><FileText className="w-8 h-8 text-slate-300" /></div>
                     <p className="font-black text-slate-400 uppercase tracking-widest">لا توجد أسئلة شائعة مضافة</p>
                   </div>
                 )}
@@ -834,22 +834,22 @@ export default function AdminSupportPage() {
         {isFaqModalOpen && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-6">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setIsFaqModalOpen(false)} className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" />
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-white dark:bg-slate-900 w-full max-w-xl rounded-[3rem] shadow-2xl overflow-hidden border border-white/20">
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative bg-[var(--card)] w-full max-w-xl rounded-[3rem] shadow-2xl overflow-hidden border border-white/20">
                <div className="p-10 space-y-8">
                   <div className="text-right">
-                    <h2 className="text-3xl font-black text-slate-900 dark:text-white">{editingFAQ ? "تعديل السؤال" : "إضافة سؤال جديد"}</h2>
+                    <h2 className="text-3xl font-black text-[var(--foreground)]">{editingFAQ ? "تعديل السؤال" : "إضافة سؤال جديد"}</h2>
                     <p className="text-xs text-slate-400 font-bold mt-1">أضف معلومات مفيدة ليراها الطلاب قبل التواصل معك.</p>
                   </div>
                   <div className="space-y-6">
                      <div className="space-y-2 text-right">
                         <label className="text-[10px] font-black text-slate-400 uppercase mr-4 tracking-widest">موضوع السؤال</label>
-                        <Input value={faqForm.question} onChange={(e) => setFaqForm({ ...faqForm, question: e.target.value })} className="h-14 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border-none font-bold text-slate-900 dark:text-white focus:ring-4 focus:ring-indigo-500/5" placeholder="اكتب السؤال هنا..." />
+                        <Input value={faqForm.question} onChange={(e) => setFaqForm({ ...faqForm, question: e.target.value })} className="h-14 rounded-2xl bg-[var(--muted)] border-none font-bold text-[var(--foreground)] focus:ring-4 focus:ring-indigo-500/5" placeholder="اكتب السؤال هنا..." />
                      </div>
                      <div className="space-y-2 text-right">
                         <label className="text-[10px] font-black text-slate-400 uppercase mr-4 tracking-widest">الإجابة التفصيلية</label>
-                        <textarea value={faqForm.answer} onChange={(e) => setFaqForm({ ...faqForm, answer: e.target.value })} className="w-full min-h-[140px] p-6 bg-slate-50 dark:bg-slate-800/50 border-transparent rounded-3xl font-bold text-sm resize-none text-slate-900 dark:text-white focus:ring-4 focus:ring-indigo-500/5 outline-none" placeholder="اكتب الإجابة التي ستظهر للطالب..." />
+                        <textarea value={faqForm.answer} onChange={(e) => setFaqForm({ ...faqForm, answer: e.target.value })} className="w-full min-h-[140px] p-6 bg-[var(--muted)] border-transparent rounded-3xl font-bold text-sm resize-none text-[var(--foreground)] focus:ring-4 focus:ring-indigo-500/5 outline-none" placeholder="اكتب الإجابة التي ستظهر للطالب..." />
                      </div>
-                     <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 p-5 rounded-3xl flex-row-reverse border border-slate-100 dark:border-slate-800">
+                     <div className="flex items-center justify-between bg-[var(--muted)] p-5 rounded-3xl flex-row-reverse border border-[var(--border)]">
                         <label htmlFor="faq_active" className="text-sm font-black text-slate-700 dark:text-slate-300 cursor-pointer">تفعيل السؤال ليظهر للجميع</label>
                         <div className="relative inline-flex items-center cursor-pointer">
                           <input type="checkbox" checked={faqForm.is_active} onChange={(e) => setFaqForm({ ...faqForm, is_active: e.target.checked })} id="faq_active" className="sr-only peer" />
@@ -885,7 +885,7 @@ function IntelItem({ icon: Icon, label, value, copyable, dir }: any) {
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2 flex-row-reverse"><Icon className="w-3.5 h-3.5" /> {label}</p>
           {copyable && value && <div className={cn("text-[9px] font-bold px-2 py-0.5 rounded transition-all", copied ? "bg-emerald-500 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-400 opacity-0 group-hover:opacity-100")}>{copied ? "تم النسخ" : "نسخ البيانات"}</div>}
        </div>
-       <p className={cn("font-black text-slate-900 dark:text-white truncate text-right", dir === 'ltr' && "text-left tabular-nums")} dir="ltr">{value || "غير مسجل"}</p>
+       <p className={cn("font-black text-[var(--foreground)] truncate text-right", dir === 'ltr' && "text-left tabular-nums")} dir="ltr">{value || "غير مسجل"}</p>
     </div>
   );
 }

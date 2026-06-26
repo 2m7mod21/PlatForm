@@ -59,7 +59,7 @@ export default function AttemptDetailsPage() {
     return (
       <div className="text-center py-20">
         <AlertCircle className="w-16 h-16 text-slate-200 mx-auto mb-4" />
-        <h2 className="text-2xl font-black text-slate-900 dark:text-white">النتيجة غير موجودة</h2>
+        <h2 className="text-2xl font-black text-[var(--foreground)]">النتيجة غير موجودة</h2>
         <Link href={`/admin/quizzes/${quizId}/attempts`} className="text-primary font-bold mt-4 block underline">العودة للنتائج</Link>
       </div>
     );
@@ -77,12 +77,12 @@ export default function AttemptDetailsPage() {
         <div className="flex items-center gap-4">
           <Link
             href={`/admin/quizzes/${quizId}/attempts`}
-            className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 flex items-center justify-center text-slate-500 hover:text-primary transition-all shadow-sm"
+            className="w-12 h-12 rounded-2xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-center text-slate-500 hover:text-primary transition-all shadow-sm"
           >
             <ArrowRight className="w-6 h-6" />
           </Link>
           <div>
-            <h1 className="text-2xl font-black text-slate-900 dark:text-white">تفاصيل محاولة الطالب</h1>
+            <h1 className="text-2xl font-black text-[var(--foreground)]">تفاصيل محاولة الطالب</h1>
             <p className="text-slate-500 font-bold">{attempt.quizzes?.title_ar || attempt.quizzes?.title}</p>
           </div>
         </div>
@@ -106,7 +106,7 @@ export default function AttemptDetailsPage() {
 
       {/* ── Questions Review ── */}
       <div className="space-y-6">
-        <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+        <h2 className="text-xl font-black text-[var(--foreground)] flex items-center gap-3">
           <div className="w-1.5 h-6 bg-primary rounded-full" />
           مراجعة الأسئلة
         </h2>
@@ -124,18 +124,18 @@ export default function AttemptDetailsPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.05 }}
               className={cn(
-                "bg-white dark:bg-slate-900 rounded-[2rem] border-2 p-6 shadow-sm overflow-hidden relative",
-                isCorrect === true ? "border-emerald-100 dark:border-emerald-500/20" : isCorrect === false ? "border-rose-100 dark:border-rose-500/20" : "border-slate-100 dark:border-slate-800"
+                "bg-[var(--card)] rounded-[2rem] border-2 p-6 shadow-sm overflow-hidden relative",
+                isCorrect === true ? "border-emerald-100 dark:border-emerald-500/20" : isCorrect === false ? "border-rose-100 dark:border-rose-500/20" : "border-[var(--border)]"
               )}
             >
               {/* Question Header */}
               <div className="flex items-start justify-between gap-4 mb-6">
                 <div className="flex gap-4">
-                  <span className="w-10 h-10 shrink-0 bg-slate-50 dark:bg-slate-800 rounded-xl flex items-center justify-center font-black text-slate-400">
+                  <span className="w-10 h-10 shrink-0 bg-[var(--muted)] rounded-xl flex items-center justify-center font-black text-slate-400">
                     {idx + 1}
                   </span>
                   <div className="space-y-1">
-                    <div className="text-lg font-bold text-slate-900 dark:text-white leading-relaxed" dangerouslySetInnerHTML={{ __html: q.prompt_ar || q.content || q.title }} />
+                    <div className="text-lg font-bold text-[var(--foreground)] leading-relaxed" dangerouslySetInnerHTML={{ __html: q.prompt_ar || q.content || q.title }} />
                     <div className="flex items-center gap-3 text-xs font-bold text-slate-400">
                       <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {formatTime(timeSpent)}</span>
                       <span>•</span>
@@ -168,7 +168,7 @@ export default function AttemptDetailsPage() {
                         "p-4 rounded-2xl border-2 transition-all flex items-center gap-3",
                         isCorrectAnswer ? "bg-emerald-50 border-emerald-500/30 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-500/40" : 
                         isStudentChoice && !isCorrectAnswer ? "bg-rose-50 border-rose-500/30 text-rose-700 dark:bg-rose-500/10 dark:border-rose-500/40" :
-                        "bg-slate-50 dark:bg-slate-800/50 border-transparent text-slate-600 dark:text-slate-400"
+                        "bg-[var(--muted)] border-transparent text-slate-600 dark:text-slate-400"
                       )}
                     >
                       <div className={cn(
@@ -188,9 +188,9 @@ export default function AttemptDetailsPage() {
               {/* Essay Answer Display */}
               {q.type === 'essay' && (
                 <div className="space-y-3">
-                   <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700">
+                   <div className="p-4 rounded-2xl bg-[var(--muted)] border-2 border-[var(--border)]">
                       <p className="text-xs font-black text-slate-400 mb-2 uppercase tracking-widest">إجابة الطالب:</p>
-                      <p className="font-bold text-slate-900 dark:text-white whitespace-pre-wrap">{studentAns || "لم تتم الإجابة"}</p>
+                      <p className="font-bold text-[var(--foreground)] whitespace-pre-wrap">{studentAns || "لم تتم الإجابة"}</p>
                    </div>
                    {q.correct_answer && (
                      <div className="p-4 rounded-2xl bg-emerald-50/50 dark:bg-emerald-500/5 border-2 border-emerald-100 dark:border-emerald-500/10">
@@ -210,14 +210,14 @@ export default function AttemptDetailsPage() {
 
 function StatCard({ icon, label, value, subValue }: any) {
   return (
-    <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm">
+    <div className="bg-[var(--card)] p-6 rounded-[2rem] border border-[var(--border)] shadow-sm">
       <div className="flex items-center gap-4">
-        <div className="w-12 h-12 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-center">
+        <div className="w-12 h-12 bg-[var(--muted)] rounded-2xl flex items-center justify-center">
           {icon}
         </div>
         <div>
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{label}</p>
-          <p className="text-lg font-black text-slate-900 dark:text-white leading-tight">{value}</p>
+          <p className="text-lg font-black text-[var(--foreground)] leading-tight">{value}</p>
           {subValue && <p className="text-[11px] font-bold text-slate-500 mt-0.5">{subValue}</p>}
         </div>
       </div>

@@ -102,7 +102,7 @@ export function ConnectedDevicesPanel({
   return (
     <div className="bg-card rounded-[2rem] border-2 border-card-border shadow-card-shadow overflow-hidden">
       {/* Header */}
-      <div className="px-6 pt-6 pb-4 flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800/60">
+      <div className="px-6 pt-6 pb-4 flex items-start justify-between gap-4 border-b border-[var(--border)]/60">
         <div className="flex flex-col gap-1">
           {/* Usage bar */}
           <div className="flex items-center gap-2 mt-1">
@@ -131,7 +131,7 @@ export function ConnectedDevicesPanel({
         </div>
         <div className="text-right">
           <h3 className="font-black text-lg text-[var(--foreground)] leading-tight">الأجهزة المتصلة</h3>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+          <p className="text-[11px] text-[var(--muted-foreground)] font-medium mt-0.5">
             يمكنك الدخول من {maxDevices} أجهزة بحد أقصى
           </p>
         </div>
@@ -167,7 +167,7 @@ export function ConnectedDevicesPanel({
                     "group relative flex items-center gap-4 p-4 rounded-2xl border-2 transition-all duration-200",
                     isCurrent
                       ? "bg-indigo-50/60 dark:bg-indigo-900/10 border-indigo-200 dark:border-indigo-800/60"
-                      : "bg-slate-50 dark:bg-slate-800/40 border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700"
+                      : "bg-[var(--muted)] border-[var(--border)] hover:border-slate-200 dark:hover:border-slate-700"
                   )}
                 >
                   {/* Device Icon */}
@@ -176,7 +176,7 @@ export function ConnectedDevicesPanel({
                       "w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-sm",
                       isCurrent
                         ? "bg-indigo-100 dark:bg-indigo-900/40"
-                        : "bg-white dark:bg-slate-900"
+                        : "bg-[var(--card)]"
                     )}
                   >
                     <DeviceIcon
@@ -218,7 +218,7 @@ export function ConnectedDevicesPanel({
 
                       <span className="w-px h-3 bg-slate-200 dark:bg-slate-700" />
 
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium" dir="rtl">
+                      <p className="text-[10px] text-[var(--muted-foreground)] font-medium" dir="rtl">
                         آخر ظهور:{" "}
                         <span className="font-bold text-slate-700 dark:text-slate-300">
                           {new Date(device.last_seen).toLocaleDateString("ar-EG", {
@@ -272,7 +272,7 @@ export function ConnectedDevicesPanel({
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="py-10 text-center bg-slate-50 dark:bg-slate-800/30 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800"
+              className="py-10 text-center bg-[var(--muted)] rounded-2xl border-2 border-dashed border-[var(--border)]"
             >
               <Monitor className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
               <p className="text-xs text-slate-400 dark:text-slate-500 font-bold">لا توجد أجهزة مسجلة حاليًا</p>
@@ -290,9 +290,9 @@ export function ConnectedDevicesPanel({
           {Array.from({ length: maxDevices - devices.length }).map((_, i) => (
             <div
               key={`empty-${i}`}
-              className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-slate-100 dark:border-slate-800/60"
+              className="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-[var(--border)]/60"
             >
-              <div className="w-8 h-8 rounded-xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-[var(--muted)] flex items-center justify-center">
                 <Monitor className="w-4 h-4 text-slate-200 dark:text-slate-700" />
               </div>
               <p className="text-[10px] text-slate-300 dark:text-slate-600 font-bold">

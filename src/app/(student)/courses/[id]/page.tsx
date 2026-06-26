@@ -202,7 +202,7 @@ export default function CourseDetailPage() {
               </div>
 
               {/* Title */}
-              <h1 className="text-3xl md:text-4xl font-black text-slate-800 dark:text-white leading-tight tracking-tight">
+              <h1 className="text-3xl md:text-4xl font-black text-[var(--foreground)] leading-tight tracking-tight">
                 {course.title}
               </h1>
 
@@ -244,8 +244,8 @@ export default function CourseDetailPage() {
                 </div>
               </div>
               {/* Floating price chip */}
-              <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity }} className="absolute -bottom-4 -right-4 bg-white dark:bg-slate-800 rounded-2xl px-4 py-3 shadow-2xl border border-slate-100 dark:border-slate-700 flex items-center gap-2">
-                <span className="text-2xl font-black text-slate-800 dark:text-white">{course.price > 0 ? course.price : "مجاناً"}</span>
+              <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity }} className="absolute -bottom-4 -right-4 bg-[var(--card)] rounded-2xl px-4 py-3 shadow-2xl border border-[var(--border)] flex items-center gap-2">
+                <span className="text-2xl font-black text-[var(--foreground)]">{course.price > 0 ? course.price : "مجاناً"}</span>
                 {course.price > 0 && <span className="text-xs font-black text-slate-400">ج.م</span>}
               </motion.div>
             </motion.div>
@@ -261,7 +261,7 @@ export default function CourseDetailPage() {
 
           {/* ── RIGHT SIDEBAR (Purchase Card) ── */}
           <div className="lg:col-span-4 lg:order-2 lg:sticky lg:top-6 space-y-5">
-            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className="bg-white dark:bg-slate-900 rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.1)] border border-slate-100 dark:border-slate-800 overflow-hidden">
+            <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className="bg-[var(--card)] rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.1)] border border-[var(--border)] overflow-hidden">
 
               {/* Thumbnail (mobile + sidebar) */}
               <div className="relative aspect-video overflow-hidden">
@@ -280,7 +280,7 @@ export default function CourseDetailPage() {
                   <div>
                     <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">تكلفة المادة</p>
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-4xl font-black text-slate-900 dark:text-white tabular-nums">
+                      <span className="text-4xl font-black text-[var(--foreground)] tabular-nums">
                         {course.price > 0 ? course.price : "مجاناً"}
                       </span>
                       {course.price > 0 && <span className="text-sm font-black text-slate-400">ج.م</span>}
@@ -302,14 +302,14 @@ export default function CourseDetailPage() {
                 </button>
 
                 {/* Trust features */}
-                <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="space-y-2.5 pt-2 border-t border-[var(--border)]">
                   {[
                     { icon: ShieldCheck, text: "دخول آمن ومحمي للمنصة", color: "text-emerald-500" },
                     { icon: Crown, text: "شهادة إتمام معتمدة", color: "text-amber-500" },
                     { icon: Sparkles, text: "دعم أسبوعي مباشر", color: "text-indigo-500" },
                     { icon: CheckCircle2, text: "محتوى محدّث باستمرار", color: "text-sky-500" },
                   ].map((f, i) => (
-                    <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                    <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-[var(--muted)]">
                       <f.icon className={cn("w-4 h-4 flex-shrink-0", f.color)} />
                       <span className="text-[11px] font-black text-slate-600 dark:text-slate-300">{f.text}</span>
                     </div>
@@ -319,7 +319,7 @@ export default function CourseDetailPage() {
             </motion.div>
 
             {/* Quick stats card */}
-            <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-5 border border-slate-100 dark:border-slate-800 shadow-md space-y-3">
+            <div className="bg-[var(--card)] rounded-[2rem] p-5 border border-[var(--border)] shadow-md space-y-3">
               <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">نظرة سريعة</h3>
               {[
                 { label: "عدد المحاضرات", value: `${course.lessons.length} محاضرة` },
@@ -327,7 +327,7 @@ export default function CourseDetailPage() {
                 { label: "المرحلة الدراسية", value: course.grade_level || "للجميع" },
                 ...(hours ? [{ label: "المدة الإجمالية", value: `${hours} ساعة تقريباً` }] : []),
               ].map((item, i) => (
-                <div key={i} className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
+                <div key={i} className="flex items-center justify-between py-2 border-b border-[var(--border)] last:border-0">
                   <span className="text-[11px] font-black text-slate-400">{item.label}</span>
                   <span className="text-[11px] font-black text-slate-700 dark:text-slate-200">{item.value}</span>
                 </div>
@@ -339,17 +339,17 @@ export default function CourseDetailPage() {
           <div className="lg:col-span-8 space-y-6">
 
             {/* Description Card */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 shadow-md border border-slate-100 dark:border-slate-800 relative overflow-hidden">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-[var(--card)] rounded-[2rem] p-8 shadow-md border border-[var(--border)] relative overflow-hidden">
               {/* Decorative accent */}
               <div className="absolute top-0 right-0 w-32 h-32 opacity-[0.03] pointer-events-none select-none" style={{ fontSize: "8rem", fontFamily: "'Scheherazade New', serif", lineHeight: 1, color: "var(--primary)" }}>ب</div>
 
-              <h2 className="text-lg font-black text-slate-900 dark:text-white mb-4 flex items-center gap-3">
+              <h2 className="text-lg font-black text-[var(--foreground)] mb-4 flex items-center gap-3">
                 <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
                   <Sparkles className="w-4 h-4 text-primary" />
                 </div>
                 نبذة عن الكورس
               </h2>
-              <p className="text-slate-500 dark:text-slate-400 text-sm leading-[2] font-medium">
+              <p className="text-[var(--muted-foreground)] text-sm leading-[2] font-medium">
                 {course.description || "أهلاً بك في هذا المشوار التعليمي المميز، حيث نأخذك من الصفر وحتى الاحتراف بتنظيم دقيق ومحتوى عالي الجودة يضمن التفوق والتميز."}
               </p>
             </motion.div>
@@ -357,7 +357,7 @@ export default function CourseDetailPage() {
             {/* Lessons Section */}
             <div className="space-y-4">
               <div className="flex items-center justify-between px-2">
-                <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2.5">
+                <h2 className="text-lg font-black text-[var(--foreground)] flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-primary/10 flex items-center justify-center">
                     <GraduationCap className="w-4 h-4 text-primary" />
                   </div>
@@ -379,10 +379,10 @@ export default function CourseDetailPage() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: idx * 0.05 }}
                       className={cn(
-                        "bg-white dark:bg-slate-900 rounded-[1.5rem] border-2 transition-all duration-300 overflow-hidden",
+                        "bg-[var(--card)] rounded-[1.5rem] border-2 transition-all duration-300 overflow-hidden",
                         isOpen 
                           ? "border-primary/30 shadow-[0_8px_30px_rgba(var(--primary-rgb),0.08)]" 
-                          : "border-slate-200 dark:border-slate-800 hover:border-primary/20 shadow-sm"
+                          : "border-[var(--border)] hover:border-primary/20 shadow-sm"
                       )}
                     >
                       {/* Lesson Header */}
@@ -393,7 +393,7 @@ export default function CourseDetailPage() {
                         <div className="flex items-center gap-4">
                           <div className={cn(
                             "w-11 h-11 rounded-2xl flex items-center justify-center font-black text-sm transition-all duration-300 flex-shrink-0",
-                            isOpen ? "bg-primary text-white shadow-[0_4px_14px_rgba(var(--primary-rgb),0.4)]" : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                            isOpen ? "bg-primary text-white shadow-[0_4px_14px_rgba(var(--primary-rgb),0.4)]" : "bg-slate-100 dark:bg-slate-800 text-[var(--muted-foreground)]"
                           )}>
                             {(idx + 1).toString().padStart(2, "0")}
                           </div>
@@ -431,7 +431,7 @@ export default function CourseDetailPage() {
                               {lesson.lesson_contents?.map((item, cIdx) => (
                                 <div
                                   key={item.id}
-                                  className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 hover:bg-primary/5 dark:hover:bg-slate-800 border border-slate-100 dark:border-transparent hover:border-primary/10 dark:hover:border-slate-700 transition-all group/item"
+                                  className="flex items-center justify-between p-3.5 rounded-2xl bg-[var(--muted)] hover:bg-primary/5 dark:hover:bg-slate-800 border border-slate-100 dark:border-transparent hover:border-primary/10 dark:hover:border-slate-700 transition-all group/item"
                                 >
                                   <div className="flex items-center gap-3">
                                     <div className={cn(

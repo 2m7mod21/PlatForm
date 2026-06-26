@@ -344,8 +344,8 @@ export function RegisterForm() {
             height={80} 
             className="mb-2 object-contain"
           />
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">انضم إلينا الآن </h1>
-          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-medium">خطوات بسيطة تفصلك عن أقوى تجربة تعليمية مع مستر مسعود شوقي</p>
+          <h1 className="text-3xl sm:text-4xl font-black text-[var(--foreground)] tracking-tight">انضم إلينا الآن </h1>
+          <p className="text-sm sm:text-base text-[var(--muted-foreground)] font-medium">خطوات بسيطة تفصلك عن أقوى تجربة تعليمية مع مستر مسعود شوقي</p>
       </div>
 
       <div className="flex justify-between items-center mb-8 sm:mb-10 relative px-4">
@@ -360,7 +360,7 @@ export function RegisterForm() {
                <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 ${
                   step >= s.number 
                      ? 'bg-primary text-white shadow-xl shadow-primary' 
-                     : 'bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 text-slate-400'
+                     : 'bg-[var(--card)] border-2 border-[var(--border)] text-slate-400'
                }`}>
                   {step > s.number ? <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 opacity-80" /> : s.number}
                </div>
@@ -380,7 +380,7 @@ export function RegisterForm() {
                   <Label className="text-slate-700 font-bold ml-1">الاسم بالكامل</Label>
                   <div className="relative flex items-center">
                       <div className="absolute right-4 text-slate-400 group-focus-within:text-primary transition-colors"><User className="w-5 h-5" /></div>
-                      <Input {...form1.register("fullName")} placeholder="مثال: مسعود محمود إبراهيم" className="h-14 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 focus:bg-white dark:focus:bg-slate-900 pl-4 pr-12 text-lg font-bold text-slate-900 dark:text-white placeholder:text-slate-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full" />
+                      <Input {...form1.register("fullName")} placeholder="مثال: مسعود محمود إبراهيم" className="h-14 bg-[var(--muted)] border-[var(--border)] focus:bg-[var(--card)] pl-4 pr-12 text-lg font-bold text-[var(--foreground)] placeholder:text-slate-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full" />
                   </div>
                   {form1.formState.errors.fullName && <p className="text-sm font-bold text-rose-500 mt-1">{String(form1.formState.errors.fullName.message)}</p>}
                </div>
@@ -389,7 +389,7 @@ export function RegisterForm() {
                   <Label className="text-slate-700 font-bold ml-1">رقم الهاتف</Label>
                   <div className="relative flex items-center">
                       <div className="absolute right-4 text-slate-400 group-focus-within:text-primary transition-colors"><Phone className="w-5 h-5" /></div>
-                      <Input {...form1.register("phone")} placeholder="01XXXXXXXXX" type="tel" dir="ltr" className="h-14 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 focus:bg-white dark:focus:bg-slate-900 pl-4 pr-12 text-lg font-bold text-slate-900 dark:text-white placeholder:text-slate-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full" />
+                      <Input {...form1.register("phone")} placeholder="01XXXXXXXXX" type="tel" dir="ltr" className="h-14 bg-[var(--muted)] border-[var(--border)] focus:bg-[var(--card)] pl-4 pr-12 text-lg font-bold text-[var(--foreground)] placeholder:text-slate-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full" />
                   </div>
                   {form1.formState.errors.phone && <p className="text-sm font-bold text-rose-500 mt-1">{String(form1.formState.errors.phone.message)}</p>}
                </div>
@@ -398,7 +398,7 @@ export function RegisterForm() {
                   <Label className="text-slate-700 font-bold ml-1">الصف الدراسي</Label>
                   <div className="relative flex items-center">
                       <div className="absolute right-4 text-slate-400 group-focus-within:text-primary z-10 transition-colors"><GraduationCap className="w-5 h-5" /></div>
-                      <select {...form1.register("gradeLevel")} className="h-14 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 focus:bg-white dark:focus:bg-slate-900 pl-4 pr-12 text-lg font-bold text-slate-900 dark:text-white rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full appearance-none outline-none cursor-pointer text-base sm:text-lg">
+                      <select {...form1.register("gradeLevel")} className="h-14 bg-[var(--muted)] border-[var(--border)] focus:bg-[var(--card)] pl-4 pr-12 text-lg font-bold text-[var(--foreground)] rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full appearance-none outline-none cursor-pointer text-base sm:text-lg">
                         <option value="">اختر الصف الدراسي...</option>
                         <option value="الأول الثانوي">الأول الثانوي</option>
                         <option value="الثاني الثانوي">الثاني الثانوي</option>
@@ -425,7 +425,7 @@ export function RegisterForm() {
                         <div className="absolute right-4 text-slate-400 group-focus-within:text-primary transition-colors z-10"><MapPin className="w-5 h-5" /></div>
                         <select 
                            {...form2.register("governorate")} 
-                           className="h-14 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 focus:bg-white dark:focus:bg-slate-900 pl-4 pr-12 text-lg font-bold text-slate-900 dark:text-white rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full appearance-none cursor-pointer"
+                           className="h-14 bg-[var(--muted)] border-[var(--border)] focus:bg-[var(--card)] pl-4 pr-12 text-lg font-bold text-[var(--foreground)] rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full appearance-none cursor-pointer"
                         >
                            <option value="">اختر...</option>
                            {Object.keys(EGYPT_GOVERNORATES).map(gov => (
@@ -442,7 +442,7 @@ export function RegisterForm() {
                         <div className="absolute right-4 text-slate-400 group-focus-within:text-primary transition-colors z-10"><MapPin className="w-5 h-5" /></div>
                         <select 
                            {...form2.register("city")} 
-                           className="h-14 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 focus:bg-white dark:focus:bg-slate-900 pl-4 pr-12 text-lg font-bold text-slate-900 dark:text-white rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full appearance-none cursor-pointer"
+                           className="h-14 bg-[var(--muted)] border-[var(--border)] focus:bg-[var(--card)] pl-4 pr-12 text-lg font-bold text-[var(--foreground)] rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full appearance-none cursor-pointer"
                         >
                            <option value="">اختر...</option>
                            {selectedGov && EGYPT_GOVERNORATES[selectedGov].map(city => (
@@ -458,7 +458,7 @@ export function RegisterForm() {
                   <Label className="text-slate-700 font-bold ml-1">رقم هاتف ولي الأمر</Label>
                   <div className="relative flex items-center">
                      <div className="absolute right-4 text-slate-400 group-focus-within:text-primary transition-colors"><Phone className="w-5 h-5" /></div>
-                      <Input {...form2.register("parentPhone")} placeholder="01XXXXXXXXX" type="tel" dir="ltr" className="h-14 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 focus:bg-white dark:focus:bg-slate-900 pl-4 pr-12 text-lg font-bold text-slate-900 dark:text-white placeholder:text-slate-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full" />
+                      <Input {...form2.register("parentPhone")} placeholder="01XXXXXXXXX" type="tel" dir="ltr" className="h-14 bg-[var(--muted)] border-[var(--border)] focus:bg-[var(--card)] pl-4 pr-12 text-lg font-bold text-[var(--foreground)] placeholder:text-slate-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full" />
                   </div>
                   {form2.formState.errors.parentPhone && <p className="text-sm font-bold text-rose-500 mt-1">{String(form2.formState.errors.parentPhone.message)}</p>}
                </div>
@@ -466,7 +466,7 @@ export function RegisterForm() {
                {!autoApprove && (
                  <div className="space-y-2">
                     <Label className="text-slate-700 font-bold ml-1">صورة إثبات المأهل (كارنيه مدرسي أو بطاقة)</Label>
-                    <div className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-primary hover:bg-primary/10 transition-colors bg-slate-50 dark:bg-slate-800 rounded-2xl p-6 text-center cursor-pointer relative overflow-hidden group">
+                    <div className="border-2 border-dashed border-[var(--border)] hover:border-primary hover:bg-primary/10 transition-colors bg-[var(--muted)] rounded-2xl p-6 text-center cursor-pointer relative overflow-hidden group">
                        {fileInputVal && fileInputVal.length > 0 ? (
                           <div className="flex flex-col items-center gap-2">
                              <CheckCircle2 className="w-10 h-10 text-emerald-500" />
@@ -509,7 +509,7 @@ export function RegisterForm() {
                   <Label className="text-slate-700 font-bold ml-1">البريد الإلكتروني</Label>
                   <div className="relative flex items-center">
                       <div className="absolute right-4 text-slate-400 group-focus-within:text-primary transition-colors"><Mail className="w-5 h-5" /></div>
-                      <Input disabled={isLoading} {...form3.register("email")} type="email" placeholder="name@example.com" dir="ltr" className="h-14 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 focus:bg-white dark:focus:bg-slate-900 pl-4 pr-12 text-lg font-bold text-slate-900 dark:text-white placeholder:text-slate-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full" />
+                      <Input disabled={isLoading} {...form3.register("email")} type="email" placeholder="name@example.com" dir="ltr" className="h-14 bg-[var(--muted)] border-[var(--border)] focus:bg-[var(--card)] pl-4 pr-12 text-lg font-bold text-[var(--foreground)] placeholder:text-slate-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full" />
                   </div>
                   {form3.formState.errors.email && <p className="text-sm font-bold text-rose-500 mt-1">{String(form3.formState.errors.email.message)}</p>}
                </div>
@@ -518,7 +518,7 @@ export function RegisterForm() {
                   <Label className="text-slate-700 font-bold ml-1">كلمة المرور</Label>
                   <div className="relative flex items-center">
                      <div className="absolute right-4 text-slate-400 group-focus-within:text-primary transition-colors"><Lock className="w-5 h-5" /></div>
-                      <Input disabled={isLoading} {...form3.register("password")} type="password" placeholder="••••••••" dir="ltr" className="h-14 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 focus:bg-white dark:focus:bg-slate-900 pl-4 pr-12 text-lg font-bold text-slate-900 dark:text-white placeholder:text-slate-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full" />
+                      <Input disabled={isLoading} {...form3.register("password")} type="password" placeholder="••••••••" dir="ltr" className="h-14 bg-[var(--muted)] border-[var(--border)] focus:bg-[var(--card)] pl-4 pr-12 text-lg font-bold text-[var(--foreground)] placeholder:text-slate-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full" />
                   </div>
                   {form3.formState.errors.password && <p className="text-sm font-bold text-rose-500 mt-1">{String(form3.formState.errors.password.message)}</p>}
                </div>
@@ -527,7 +527,7 @@ export function RegisterForm() {
                   <Label className="text-slate-700 font-bold ml-1">تأكيد كلمة المرور</Label>
                   <div className="relative flex items-center">
                      <div className="absolute right-4 text-slate-400 group-focus-within:text-primary transition-colors"><Lock className="w-5 h-5" /></div>
-                      <Input disabled={isLoading} {...form3.register("confirmPassword")} type="password" placeholder="••••••••" dir="ltr" className="h-14 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-800 focus:bg-white dark:focus:bg-slate-900 pl-4 pr-12 text-lg font-bold text-slate-900 dark:text-white placeholder:text-slate-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full" />
+                      <Input disabled={isLoading} {...form3.register("confirmPassword")} type="password" placeholder="••••••••" dir="ltr" className="h-14 bg-[var(--muted)] border-[var(--border)] focus:bg-[var(--card)] pl-4 pr-12 text-lg font-bold text-[var(--foreground)] placeholder:text-slate-400 rounded-2xl shadow-sm focus:ring-2 focus:ring-primary focus:border-primary w-full" />
                   </div>
                   {form3.formState.errors.confirmPassword && <p className="text-sm font-bold text-rose-500 mt-1">{String(form3.formState.errors.confirmPassword.message)}</p>}
                </div>
@@ -536,13 +536,13 @@ export function RegisterForm() {
                   <label 
                     className={cn(
                       "flex items-start gap-3 p-4 rounded-2xl border-2 transition-all cursor-pointer group",
-                      agreedToPolicies ? "border-primary bg-primary/20" : "border-slate-100 dark:border-slate-800 hover:border-primary"
+                      agreedToPolicies ? "border-primary bg-primary/20" : "border-[var(--border)] hover:border-primary"
                     )}
                   >
                      <div className="pt-0.5">
                         <div className={cn(
                            "w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all",
-                           agreedToPolicies ? "bg-primary border-primary" : "border-slate-300 dark:border-slate-700"
+                           agreedToPolicies ? "bg-primary border-primary" : "border-[var(--border)]"
                         )}>
                            {agreedToPolicies && <Check className="w-3.5 h-3.5 text-white" />}
                         </div>

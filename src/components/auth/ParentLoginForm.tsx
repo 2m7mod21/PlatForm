@@ -74,8 +74,8 @@ export function ParentLoginForm() {
   return (
     <div className="w-full animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out">
       <div className="text-center mb-8 space-y-2">
-          <h1 className="text-4xl font-black text-slate-900 dark:text-white tracking-tight">بوابة ولي الأمر 👋</h1>
-          <p className="text-slate-500 dark:text-slate-400 font-medium">سجل دخولك لمتابعة نشاط ابنك التعليمي</p>
+          <h1 className="text-4xl font-black text-[var(--foreground)] tracking-tight">بوابة ولي الأمر 👋</h1>
+          <p className="text-[var(--muted-foreground)] font-medium">سجل دخولك لمتابعة نشاط ابنك التعليمي</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -91,7 +91,7 @@ export function ParentLoginForm() {
                placeholder="01XXXXXXXXX"
                type="tel"
                dir="ltr"
-               className="h-14 bg-slate-50 border-slate-200 focus:bg-white pl-4 pr-12 text-lg font-bold text-slate-900 placeholder:text-slate-400 rounded-2xl transition-all duration-300 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-right"
+               className="h-14 bg-[var(--muted)] border-slate-200 focus:bg-white pl-4 pr-12 text-lg font-bold text-[var(--foreground)] placeholder:text-slate-400 rounded-2xl transition-all duration-300 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-right"
              />
           </div>
           {errors.phone && (
@@ -111,7 +111,7 @@ export function ParentLoginForm() {
                type="password"
                placeholder="••••••••"
                dir="ltr"
-               className="h-14 bg-slate-50 border-slate-200 focus:bg-white pl-4 pr-12 text-lg font-bold text-slate-900 placeholder:text-slate-400 rounded-2xl transition-all duration-300 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-right"
+               className="h-14 bg-[var(--muted)] border-slate-200 focus:bg-white pl-4 pr-12 text-lg font-bold text-[var(--foreground)] placeholder:text-slate-400 rounded-2xl transition-all duration-300 shadow-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-right"
              />
           </div>
           {errors.password && (

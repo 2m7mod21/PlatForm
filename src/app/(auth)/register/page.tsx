@@ -8,12 +8,12 @@ export default function RegisterPage() {
     <div className="flex min-h-screen bg-white dark:bg-slate-950 font-sans rtl">
       
       {/* Form Side */}
-      <div className="w-full lg:w-1/2 flex flex-col p-4 sm:p-8 lg:p-16 relative overflow-y-auto z-10 bg-white dark:bg-slate-900 shadow-2xl lg:shadow-none">
+      <div className="w-full lg:w-1/2 flex flex-col p-4 sm:p-8 lg:p-16 relative overflow-y-auto z-10 bg-[var(--card)] shadow-2xl lg:shadow-none">
          {/* Mobile Logo */}
          <div className="flex lg:hidden flex-col items-center justify-center gap-4 mb-8 sm:mb-12 shrink-0">
             <Image src="/logo.png" alt="منصة عيون الصقر" width={80} height={80} className="object-contain" />
             <div className="text-center">
-               <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tighter"><Link href="/">منصة عيون الصقر</Link></h2>
+               <h2 className="text-2xl font-black text-[var(--foreground)] tracking-tighter"><Link href="/">منصة عيون الصقر</Link></h2>
                <p className="text-sm font-bold text-primary mt-1">مسعود شوقي</p>
             </div>
          </div>

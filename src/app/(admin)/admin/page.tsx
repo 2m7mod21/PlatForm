@@ -284,7 +284,7 @@ export default function AdminDashboardPage() {
       dir="rtl"
     >
       {/* Hero Welcome Section */}
-      <motion.div variants={item} className="relative overflow-hidden rounded-2xl bg-white dark:bg-slate-900 px-6 py-8 text-slate-900 dark:text-white border border-slate-200/60 dark:border-slate-800 shadow-sm">
+      <motion.div variants={item} className="relative overflow-hidden rounded-2xl bg-[var(--card)] px-6 py-8 text-[var(--foreground)] border border-slate-200/60 dark:border-slate-800 shadow-sm">
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden opacity-5 pointer-events-none">
           <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[100%] bg-primary blur-[100px] rounded-full" />
         </div>
@@ -301,19 +301,19 @@ export default function AdminDashboardPage() {
             <h1 className="text-2xl font-extrabold tracking-tight leading-tight">
              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary">لوحة التحكم </span>
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium max-w-xl">
+            <p className="text-[var(--muted-foreground)] text-sm font-medium max-w-xl">
               يدير المسؤول هنا تسجيلات الطلاب، المحتوى التعليمي، والتقارير المالية والتقنية للمنصة.
             </p>
           </div>
           
           <div className="flex flex-wrap gap-3">
-             <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-700/50 p-3 rounded-xl flex items-center gap-3">
+             <div className="bg-[var(--muted)] border border-slate-200/50 dark:border-slate-700/50 p-3 rounded-xl flex items-center gap-3">
                 <div className="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 flex items-center justify-center">
                    <ShieldCheck className="w-4.5 h-4.5" />
                 </div>
                 <div className="text-right">
                    <p className="text-[8px] uppercase font-bold text-slate-400 tracking-wider">حالة النظام</p>
-                   <p className="text-xs font-bold text-slate-900 dark:text-white leading-none mt-0.5">متصل ومؤمن</p>
+                   <p className="text-xs font-bold text-[var(--foreground)] leading-none mt-0.5">متصل ومؤمن</p>
                 </div>
              </div>
           </div>
@@ -327,7 +327,7 @@ export default function AdminDashboardPage() {
             key={idx} 
             variants={item}
             whileHover={{ y: -3 }}
-            className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-sm relative overflow-hidden group transition-all"
+            className="bg-[var(--card)] p-5 rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-sm relative overflow-hidden group transition-all"
           >
             <div className={`absolute top-0 right-0 w-20 h-20 ${stat.bg} blur-[40px] opacity-0 group-hover:opacity-100 transition-opacity`} />
             
@@ -345,8 +345,8 @@ export default function AdminDashboardPage() {
             </div>
             
             <div className="relative z-10 space-y-0.5 text-right">
-              <h3 className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{stat.value}</h3>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{stat.label}</p>
+              <h3 className="text-2xl font-bold text-[var(--foreground)] tabular-nums">{stat.value}</h3>
+              <p className="text-xs font-semibold text-[var(--muted-foreground)]">{stat.label}</p>
             </div>
             
             <div className="mt-4 flex items-center gap-2 text-[9px] font-bold uppercase tracking-wider relative z-10 flex-row-reverse">
@@ -370,10 +370,10 @@ export default function AdminDashboardPage() {
             { label: "متوسط الدخل الشهري", val: Math.round(platformStats.monthlyRevenue).toLocaleString(), color: "text-emerald-600", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
             { label: "طلاب نشطون اليوم", val: platformStats.activeStudentsToday, color: "text-amber-600", bg: "bg-amber-50 dark:bg-amber-900/20" },
           ].map((inf, i) => (
-            <motion.div key={i} variants={item} className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <motion.div key={i} variants={item} className="bg-[var(--card)] p-4 rounded-xl border border-[var(--border)] flex items-center justify-between">
               <div className="text-right">
                 <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">{inf.label}</p>
-                <div className="text-sm font-black text-slate-900 dark:text-white tabular-nums">{inf.val}</div>
+                <div className="text-sm font-black text-[var(--foreground)] tabular-nums">{inf.val}</div>
               </div>
               <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs", inf.bg, inf.color)}>
                 {i === 3 ? <Zap className="w-4 h-4" /> : <Activity className="w-4 h-4" />}
@@ -386,7 +386,7 @@ export default function AdminDashboardPage() {
       <div className="grid lg:grid-cols-3 gap-8">
          <motion.div variants={item} className="lg:col-span-2 space-y-5">
             <div className="flex items-center justify-between flex-row-reverse">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
                 طلبات انضمام معلقة
                 <span className="bg-rose-600 text-white text-[9px] px-2 py-0.5 rounded-full font-bold uppercase">جديد</span>
               </h2>
@@ -396,7 +396,7 @@ export default function AdminDashboardPage() {
               </Link>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div className="bg-[var(--card)] rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-sm overflow-hidden">
                <div className="overflow-x-auto no-scrollbar">
                   <table className="w-full text-xs text-right" dir="rtl">
                      <thead className="bg-slate-50/50 dark:bg-slate-800/40 text-slate-400 border-b border-slate-200/50 dark:border-slate-800">
@@ -407,7 +407,7 @@ export default function AdminDashboardPage() {
                            <th className="px-6 py-4 font-bold uppercase tracking-wider text-center">الإجراء</th>
                         </tr>
                      </thead>
-                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
+                     <tbody className="divide-y divide-[var(--border)]/60 font-medium">
                         {recentStudents.map((student) => (
                            <tr key={student.id} className="hover:bg-slate-50/40 dark:hover:bg-slate-800/40 transition-colors">
                               <td className="px-6 py-4">
@@ -426,7 +426,7 @@ export default function AdminDashboardPage() {
                                    {student.grade_level || student.grade || 'غير محدد'}
                                  </span>
                               </td>
-                              <td className="px-5 py-4 text-slate-500 dark:text-slate-400 tabular-nums">
+                              <td className="px-5 py-4 text-[var(--muted-foreground)] tabular-nums">
                                 {new Date(student.created_at).toLocaleDateString('ar-EG')}
                               </td>
                               <td className="px-6 py-4 text-center">
@@ -456,36 +456,36 @@ export default function AdminDashboardPage() {
          <motion.div variants={item} className="space-y-6">
             <AdminPerformanceCard />
             <div className="flex justify-between items-center flex-row-reverse">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">إجراءات سريعة</h2>
+              <h2 className="text-lg font-bold text-[var(--foreground)]">إجراءات سريعة</h2>
             </div>
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-sm p-5 space-y-2.5">
-               <Link href="/admin/courses" className="w-full text-right p-4 rounded-xl border border-slate-100 dark:border-slate-800/50 hover:border-primary/50 hover:bg-primary/20 dark:hover:bg-primary/5 transition-all flex items-center justify-between group">
+            <div className="bg-[var(--card)] rounded-2xl border border-slate-200/60 dark:border-slate-800 shadow-sm p-5 space-y-2.5">
+               <Link href="/admin/courses" className="w-full text-right p-4 rounded-xl border border-[var(--border)]/50 hover:border-primary/50 hover:bg-primary/20 dark:hover:bg-primary/5 transition-all flex items-center justify-between group">
                   <div className="flex items-center gap-3">
                      <div className="w-9 h-9 rounded-xl bg-primary text-primary flex items-center justify-center shadow-sm">
                         <BookOpen className="w-4.5 h-4.5" />
                      </div>
                      <div className="flex flex-col">
-                       <span className="font-bold text-slate-900 dark:text-white group-hover:text-primary text-sm">إدارة الكورسات</span>
+                       <span className="font-bold text-[var(--foreground)] group-hover:text-primary text-sm">إدارة الكورسات</span>
                        <span className="text-[9px] text-slate-400 font-semibold uppercase tracking-wider">تعديل المنهج الدراسي</span>
                      </div>
                   </div>
                   <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-primary transition-colors" />
                </Link>
                
-               <Link href="/admin/quizzes" className="w-full text-right p-4 rounded-xl border border-slate-100 dark:border-slate-800/50 hover:border-purple-100 dark:hover:border-purple-900 hover:bg-purple-50/40 dark:hover:bg-purple-950/20 transition-all flex items-center justify-between group">
+               <Link href="/admin/quizzes" className="w-full text-right p-4 rounded-xl border border-[var(--border)]/50 hover:border-purple-100 dark:hover:border-purple-900 hover:bg-purple-50/40 dark:hover:bg-purple-950/20 transition-all flex items-center justify-between group">
                   <div className="flex items-center gap-3">
                      <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 flex items-center justify-center shadow-sm">
                         <Info className="w-4.5 h-4.5" />
                      </div>
                      <div className="flex flex-col">
-                       <span className="font-bold text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-400 text-sm">بنك الأسئلة</span>
+                       <span className="font-bold text-[var(--foreground)] group-hover:text-purple-700 dark:group-hover:text-purple-400 text-sm">بنك الأسئلة</span>
                        <span className="text-[9px] text-slate-400 font-semibold uppercase tracking-wider">بناء الاختبارات</span>
                      </div>
                   </div>
                   <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-purple-500 transition-colors" />
                </Link>
  
-               <Link href="/admin/payments" className="w-full text-right p-4 rounded-xl border border-slate-100 dark:border-slate-800/50 hover:border-emerald-100 dark:hover:border-emerald-900 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-all flex items-center justify-between group">
+               <Link href="/admin/payments" className="w-full text-right p-4 rounded-xl border border-[var(--border)]/50 hover:border-emerald-100 dark:hover:border-emerald-900 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-all flex items-center justify-between group">
                   <div className="flex items-center gap-3">
                      <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-sm relative">
                         <CheckCircle className="w-4.5 h-4.5" />
@@ -494,7 +494,7 @@ export default function AdminDashboardPage() {
                         )}
                      </div>
                      <div className="flex flex-col">
-                       <span className="font-bold text-slate-900 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 text-sm">إدارة التحويلات</span>
+                       <span className="font-bold text-[var(--foreground)] group-hover:text-emerald-700 dark:group-hover:text-emerald-400 text-sm">إدارة التحويلات</span>
                        <span className="text-[9px] text-slate-400 font-semibold uppercase tracking-wider">مراجعة المحافظ الإلكترونية</span>
                      </div>
                   </div>

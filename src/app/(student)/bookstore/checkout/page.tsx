@@ -295,7 +295,7 @@ export default function BookstoreCheckoutPage() {
             </div>
 
             <div className="space-y-4">
-               <h2 className="text-4xl font-black text-slate-900 dark:text-white tracking-tighter uppercase">تم استلام طلبك بنجاح! 📦🎉</h2>
+               <h2 className="text-4xl font-black text-[var(--foreground)] tracking-tighter uppercase">تم استلام طلبك بنجاح! 📦🎉</h2>
                <p className="text-slate-500 font-bold text-lg leading-relaxed max-w-lg mx-auto">
                   {paymentMethod === 'platform_wallet' 
                     ? 'تم تأكيد الدفع من محفظتك بنجاح وبدأنا بتجهيز شحنتك المكونة من مكتبتنا المميزة. سيتم التواصل معك قريباً للتوصيل.'
@@ -337,7 +337,7 @@ export default function BookstoreCheckoutPage() {
                <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground" />
             </button>
             <div>
-               <h1 className="text-sm font-black text-slate-900 dark:text-white leading-none">إتمام الطلب</h1>
+               <h1 className="text-sm font-black text-[var(--foreground)] leading-none">إتمام الطلب</h1>
                <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest leading-none">خطوات بسيطة لوصول كتبك</p>
             </div>
           </div>
@@ -360,13 +360,13 @@ export default function BookstoreCheckoutPage() {
                                 <div className={cn(
                                    "w-7 h-7 md:w-8 md:h-8 rounded-lg flex items-center justify-center text-[10px] md:text-xs font-black transition-all",
                                    currentStep === step.id ? "bg-primary text-primary shadow-lg shadow-primary" : 
-                                   currentStep > step.id ? "bg-primary text-primary" : "bg-white dark:bg-slate-900 text-slate-300 border border-slate-100 dark:border-slate-800"
+                                   currentStep > step.id ? "bg-primary text-primary" : "bg-[var(--card)] text-slate-300 border border-[var(--border)]"
                                 )}>
                                    {currentStep > step.id ? <Check className="w-4 h-4" /> : step.id}
                                 </div>
                                 <span className={cn(
                                    "text-[10px] md:text-[11px] font-black uppercase tracking-widest leading-none hidden xs:inline",
-                                   currentStep === step.id ? "text-slate-900 dark:text-white" : "text-slate-300"
+                                   currentStep === step.id ? "text-[var(--foreground)]" : "text-slate-300"
                                 )}>{step.name}</span>
                              </div>
                              {idx < steps.length - 1 && <ChevronLeft className="w-3 h-3 text-slate-200 shrink-0 mx-1 md:mx-2" />}
@@ -384,7 +384,7 @@ export default function BookstoreCheckoutPage() {
                                  <h2 className="text-2xl font-black text-foreground tracking-tight">بيانات الشحن والتوصيل 📍</h2>
                                  <p className="text-sm font-bold text-muted-foreground leading-relaxed">أدخل تفاصيل العنوان والاتصال لنتمكن من توصيل الطلب إليك بسلام وسرعة.</p>
                               </div>
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-100 dark:border-slate-800/50 mt-4">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-[var(--border)]/50 mt-4">
                                  <div className="space-y-1.5 pt-4">
                                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">الاسم بالكامل *</label>
                                     <div className="relative">
@@ -402,7 +402,7 @@ export default function BookstoreCheckoutPage() {
                                  <div className="space-y-1.5 pt-4 md:col-span-2">
                                     <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">المحافظة *</label>
                                     <Select value={deliveryForm.governorate} onValueChange={v => setDeliveryForm(prev => ({...prev, governorate: v}))}>
-                                       <SelectTrigger className="h-12  rounded-xl text-xs font-bold border-slate-200 dark:border-slate-800 focus:ring-[#2D1F7B]/20">
+                                       <SelectTrigger className="h-12  rounded-xl text-xs font-bold border-[var(--border)] focus:ring-[#2D1F7B]/20">
                                           <SelectValue placeholder="اختر المحافظة" />
                                        </SelectTrigger>
                                        <SelectContent className="rtl max-h-56" style={{backgroundColor: "#0f172b"}}>
@@ -434,10 +434,10 @@ export default function BookstoreCheckoutPage() {
                         {currentStep === 2 && (
                            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="space-y-8">
                               <div className="space-y-2">
-                                 <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">طريقة الدفع 💸</h2>
+                                 <h2 className="text-2xl font-black text-[var(--foreground)] tracking-tight">طريقة الدفع 💸</h2>
                                  <p className="text-sm font-bold text-slate-400 leading-relaxed">كيف تود سداد قيمة هذا الطلب؟ اختر الوسيلة الأنسب لك.</p>
                               </div>
-                              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-2 border-t border-slate-100 dark:border-slate-800/50 mt-4">
+                              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-2 border-t border-[var(--border)]/50 mt-4">
                                  {storeSettings.enabled_payment_methods?.includes('cod') && (
                                    <div onClick={() => setPaymentMethod('cod')} className={cn("relative p-6 mt-4 rounded-[2rem] border-2 transition-all duration-300 group cursor-pointer", paymentMethod === 'cod' ? "border-[#2D1F7B] bg-[#2D1F7B]/5 shadow-lg" : "border-card-border bg-background hover:border-[#2D1F7B]/40")}>
                                       <div className="flex flex-col items-center gap-4 text-center">
@@ -445,7 +445,7 @@ export default function BookstoreCheckoutPage() {
                                             <Banknote className="w-6 h-6" />
                                          </div>
                                          <div>
-                                            <h3 className="font-black text-slate-900 dark:text-white text-base leading-none">الدفع عند الاستلام</h3>
+                                            <h3 className="font-black text-[var(--foreground)] text-base leading-none">الدفع عند الاستلام</h3>
                                             <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-2 leading-none">COD</p>
                                          </div>
                                       </div>
@@ -459,7 +459,7 @@ export default function BookstoreCheckoutPage() {
                                              <Wallet className="w-6 h-6" />
                                           </div>
                                           <div>
-                                             <h3 className="font-black text-slate-900 dark:text-white text-base leading-none">محفظة المنصة</h3>
+                                             <h3 className="font-black text-[var(--foreground)] text-base leading-none">محفظة المنصة</h3>
                                              <p className="text-[9px] font-black text-emerald-600 uppercase tracking-widest mt-2 leading-none">متاح: {walletBalance} ج.م</p>
                                           </div>
                                        </div>
@@ -473,7 +473,7 @@ export default function BookstoreCheckoutPage() {
                                             <Smartphone className="w-6 h-6" />
                                          </div>
                                          <div>
-                                            <h3 className="font-black text-slate-900 dark:text-white text-base leading-none">فودافون كاش</h3>
+                                            <h3 className="font-black text-[var(--foreground)] text-base leading-none">فودافون كاش</h3>
                                             <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-2 leading-none">تحويل وإرفاق إيصال</p>
                                          </div>
                                       </div>
@@ -509,11 +509,11 @@ export default function BookstoreCheckoutPage() {
                                        <div className="space-y-4 flex flex-col justify-center">
                                           <div className="space-y-2">
                                              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 leading-none">اسمك في المحفظة</label>
-                                             <Input value={walletForm.senderName} onChange={e => setWalletForm({...walletForm, senderName: e.target.value})} className="h-12 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 font-bold text-slate-900 dark:text-white" placeholder="الاسم ثلاثي" />
+                                             <Input value={walletForm.senderName} onChange={e => setWalletForm({...walletForm, senderName: e.target.value})} className="h-12 rounded-xl bg-[var(--card)] border border-[var(--border)] font-bold text-[var(--foreground)]" placeholder="الاسم ثلاثي" />
                                           </div>
                                           <div className="space-y-2">
                                              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-2 leading-none">الرقم المحول منه</label>
-                                             <Input value={walletForm.senderPhone} onChange={e => setWalletForm({...walletForm, senderPhone: e.target.value})} className="h-12 rounded-xl bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 font-bold tracking-widest text-slate-900 dark:text-white" placeholder="01XXX..." dir="ltr" />
+                                             <Input value={walletForm.senderPhone} onChange={e => setWalletForm({...walletForm, senderPhone: e.target.value})} className="h-12 rounded-xl bg-[var(--card)] border border-[var(--border)] font-bold tracking-widest text-[var(--foreground)]" placeholder="01XXX..." dir="ltr" />
                                           </div>
                                        </div>
                                     </div>
@@ -523,7 +523,7 @@ export default function BookstoreCheckoutPage() {
                                           onClick={() => fileInputRef.current?.click()}
                                           className={cn(
                                              "relative border-2 border-dashed rounded-2xl p-6 md:p-8 transition-all text-center group cursor-pointer",
-                                             walletForm.screenshot ? "border-emerald-500 bg-emerald-50/10" : "border-slate-200 dark:border-slate-700 hover:bg-slate-50/50 hover:border-[#2D1F7B]"
+                                             walletForm.screenshot ? "border-emerald-500 bg-emerald-50/10" : "border-[var(--border)] hover:bg-slate-50/50 hover:border-[#2D1F7B]"
                                           )}
                                        >
                                           <input 
@@ -551,7 +551,7 @@ export default function BookstoreCheckoutPage() {
                                      <CheckCircle2 className="w-10 h-10" />
                                   </div>
                                   <div className="space-y-2">
-                                     <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter uppercase">تأكيد نهائي للطلب ✅</h2>
+                                     <h2 className="text-3xl font-black text-[var(--foreground)] tracking-tighter uppercase">تأكيد نهائي للطلب ✅</h2>
                                      <p className="text-sm font-bold text-slate-500 max-w-sm mx-auto leading-relaxed">يرجى التأكد من المنتجات والعنوان قبل تأكيد إرسال الطلب بشكل نهائي.</p>
                                   </div>
 
@@ -559,13 +559,13 @@ export default function BookstoreCheckoutPage() {
                                      <label 
                                        className={cn(
                                          "flex items-start gap-3 p-4 rounded-2xl border-2 transition-all cursor-pointer group",
-                                         agreedToPolicies ? "border-[#2D1F7B] bg-[#2D1F7B]/5" : "border-slate-100 dark:border-slate-800 hover:border-[#2D1F7B]/40"
+                                         agreedToPolicies ? "border-[#2D1F7B] bg-[#2D1F7B]/5" : "border-[var(--border)] hover:border-[#2D1F7B]/40"
                                        )}
                                      >
                                         <div className="pt-0.5">
                                            <div className={cn(
                                               "w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all",
-                                              agreedToPolicies ? "bg-[#2D1F7B] border-[#2D1F7B]" : "border-slate-300 dark:border-slate-700"
+                                              agreedToPolicies ? "bg-[#2D1F7B] border-[#2D1F7B]" : "border-[var(--border)]"
                                            )}>
                                               {agreedToPolicies && <Check className="w-3.5 h-3.5 text-white" />}
                                            </div>
@@ -588,7 +588,7 @@ export default function BookstoreCheckoutPage() {
                      </AnimatePresence>
                   </div>
 
-                  <div className="px-8 pb-10 flex flex-col md:flex-row gap-3 border-t border-slate-100 dark:border-slate-800/50 pt-8">
+                  <div className="px-8 pb-10 flex flex-col md:flex-row gap-3 border-t border-[var(--border)]/50 pt-8">
                      {currentStep > 1 && (
                         <Button onClick={prevStep} variant="ghost" className="h-14 px-8 rounded-2xl font-black text-xs text-slate-400 uppercase tracking-widest leading-none">السابق</Button>
                      )}
@@ -604,13 +604,13 @@ export default function BookstoreCheckoutPage() {
             </div>
 
             <div className="lg:col-span-4 space-y-6">
-               <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-[2rem] shadow-sm p-6 space-y-6">
-                  <h3 className="font-black text-lg text-slate-900 dark:text-white tracking-tight flex items-center gap-2"><ShoppingCart className="w-4 h-4 text-slate-400" /> سلة المشتريات</h3>
+               <div className="bg-[var(--card)] border border-[var(--border)] rounded-[2rem] shadow-sm p-6 space-y-6">
+                  <h3 className="font-black text-lg text-[var(--foreground)] tracking-tight flex items-center gap-2"><ShoppingCart className="w-4 h-4 text-slate-400" /> سلة المشتريات</h3>
                   
                   <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2">
                      <AnimatePresence>
                         {cartItems.map(item => (
-                           <motion.div key={item.bookId} layout initial={{opacity:0, scale:0.95}} animate={{opacity:1, scale:1}} exit={{opacity:0, scale:0.95}} className="flex gap-3 p-3 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800 group relative">
+                           <motion.div key={item.bookId} layout initial={{opacity:0, scale:0.95}} animate={{opacity:1, scale:1}} exit={{opacity:0, scale:0.95}} className="flex gap-3 p-3 bg-[var(--muted)] rounded-2xl border border-[var(--border)] group relative">
                               <div className="w-16 h-[5rem] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0 relative">
                                  {item.cover_image_url ? (
                                     <Image src={item.cover_image_url} width={64} height={80} className="w-full h-full object-cover group-hover:scale-105 transition-transform" alt={item.title} />
@@ -619,7 +619,7 @@ export default function BookstoreCheckoutPage() {
                                  )}
                               </div>
                               <div className="flex-1 min-w-0 flex flex-col pt-1">
-                                 <h4 className="font-black text-[11px] text-slate-800 dark:text-white leading-tight line-clamp-2 pr-4">{item.title}</h4>
+                                 <h4 className="font-black text-[11px] text-[var(--foreground)] leading-tight line-clamp-2 pr-4">{item.title}</h4>
                                  <div className="mt-auto flex items-center justify-between">
                                     <p className="text-sm font-black text-[#2D1F7B]">{item.price} ج.م</p>
                                     <div className="flex items-center gap-1.5 bg-background dark:bg-slate-900 rounded-lg p-1 border border-card-border shadow-sm">
@@ -637,12 +637,12 @@ export default function BookstoreCheckoutPage() {
                      </AnimatePresence>
                   </div>
                   
-                  <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-                     <div className="flex justify-between items-center text-xs font-bold text-slate-400"><span>إجمالي عدد الكتب</span><span className="font-black text-slate-900 dark:text-white">{cartItems.reduce((sum,i)=>sum+i.quantity, 0)}</span></div>
-                     <div className="flex justify-between items-center text-xs font-bold text-slate-400"><span>تكلفة المشتريات</span><span className="font-black text-slate-900 dark:text-white">{getTotalPrice()} ج.م</span></div>
+                  <div className="space-y-4 pt-4 border-t border-[var(--border)]">
+                     <div className="flex justify-between items-center text-xs font-bold text-slate-400"><span>إجمالي عدد الكتب</span><span className="font-black text-[var(--foreground)]">{cartItems.reduce((sum,i)=>sum+i.quantity, 0)}</span></div>
+                     <div className="flex justify-between items-center text-xs font-bold text-slate-400"><span>تكلفة المشتريات</span><span className="font-black text-[var(--foreground)]">{getTotalPrice()} ج.م</span></div>
                      <div className="flex justify-between items-center text-xs font-bold text-slate-400"><span>التوصيل</span><span className="font-black text-[#2D1F7B]">{storeSettings.shipping_cost} ج.م</span></div>
 
-                     <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                     <div className="space-y-3 pt-3 border-t border-[var(--border)]">
                         <div className="flex gap-2">
                            <Input placeholder="كود الخصم (إن وجد)" value={promoCode} onChange={e => setPromoCode(e.target.value)} className="h-10 text-[10px] font-black border-card-border bg-background rounded-xl text-foreground" />
                            <Button onClick={applyPromoCode} disabled={isApplyingPromo} className="h-10 bg-slate-900 dark:bg-slate-800 hover:bg-black text-white px-4 rounded-xl font-black text-[10px]">تطبيق</Button>
@@ -656,7 +656,7 @@ export default function BookstoreCheckoutPage() {
                         </AnimatePresence>
                      </div>
 
-                     <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                     <div className="pt-4 mt-4 border-t border-[var(--border)] flex justify-between items-center">
                         <div><span className="text-[10px] font-black text-slate-400 uppercase tracking-widest block leading-none mb-2">الإجمالي النهائي</span><div className="text-3xl font-black text-primary tracking-tighter tabular-nums leading-none">{finalPrice}</div></div><div className="text-[10px] font-black text-slate-400/50 uppercase tracking-widest rotate-90 origin-right whitespace-nowrap leading-none">جنية مصري</div>
                      </div>
                   </div>

@@ -129,7 +129,7 @@ export default function TakeExamPage() {
           <AlertCircle className="w-10 h-10 text-rose-500" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white">{error}</h2>
+          <h2 className="text-2xl font-black text-[var(--foreground)]">{error}</h2>
           <p className="text-slate-400 font-bold">يرجى العودة والمحاولة مجدداً</p>
         </div>
         <Button asChild className="h-12 px-8 rounded-2xl bg-primary hover:opacity-90 text-primary font-black">
@@ -163,7 +163,7 @@ export default function TakeExamPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-[2.5rem] shadow-2xl border border-slate-100 dark:border-slate-800 overflow-hidden"
+          className="w-full max-w-lg bg-[var(--card)] rounded-[2.5rem] shadow-2xl border border-[var(--border)] overflow-hidden"
         >
           {/* Top accent */}
           <div
@@ -178,14 +178,14 @@ export default function TakeExamPage() {
             <div
               className={cn(
                 "w-20 h-20 mx-auto rounded-[1.5rem] flex items-center justify-center",
-                isPassing ? "bg-amber-50 dark:bg-amber-500/10" : "bg-slate-50 dark:bg-slate-800",
+                isPassing ? "bg-amber-50 dark:bg-amber-500/10" : "bg-[var(--muted)]",
               )}
             >
               <Trophy className={cn("w-10 h-10", isPassing ? "text-amber-500" : "text-slate-300")} />
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-2xl font-black text-slate-900 dark:text-white">
+              <h1 className="text-2xl font-black text-[var(--foreground)]">
                 {quiz?.title_ar || quiz?.title || "الاختبار"}
               </h1>
               <span className="inline-flex items-center gap-2 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 px-4 py-1.5 rounded-full text-sm font-black border border-amber-100 dark:border-amber-500/20">
@@ -196,7 +196,7 @@ export default function TakeExamPage() {
 
             {/* Score grid */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700">
+              <div className="bg-[var(--muted)] p-4 rounded-2xl border border-[var(--border)]">
                 <BarChart3 className="w-5 h-5 text-indigo-500 mb-1 mx-auto" />
                 <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">الدرجة</p>
                 <p className="text-xl font-black">
@@ -204,15 +204,15 @@ export default function TakeExamPage() {
                   <span className="text-xs text-slate-300"> / {maxScore}</span>
                 </p>
               </div>
-              <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700">
+              <div className="bg-[var(--muted)] p-4 rounded-2xl border border-[var(--border)]">
                 <Award className="w-5 h-5 text-purple-500 mb-1 mx-auto" />
                 <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">النسبة</p>
-                <p className="text-xl font-black text-slate-900 dark:text-white">{percent}%</p>
+                <p className="text-xl font-black text-[var(--foreground)]">{percent}%</p>
               </div>
-              <div className="bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700">
+              <div className="bg-[var(--muted)] p-4 rounded-2xl border border-[var(--border)]">
                 <Sparkles className="w-5 h-5 text-amber-500 mb-1 mx-auto" />
                 <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">التقدير</p>
-                <p className="text-base font-black text-slate-900 dark:text-white">{grade}</p>
+                <p className="text-base font-black text-[var(--foreground)]">{grade}</p>
               </div>
             </div>
 
@@ -258,11 +258,11 @@ export default function TakeExamPage() {
   if (!quiz || questions.length === 0) {
     return (
       <div className="min-h-[80vh] flex flex-col items-center justify-center gap-6 text-center p-6">
-        <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-3xl flex items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-700">
+        <div className="w-20 h-20 bg-[var(--muted)] rounded-3xl flex items-center justify-center border-2 border-dashed border-[var(--border)]">
           <AlertCircle className="w-10 h-10 text-slate-300" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white">
+          <h2 className="text-2xl font-black text-[var(--foreground)]">
             لا توجد أسئلة في هذا الاختبار
           </h2>
           <p className="text-slate-400 font-bold">يرجى التواصل مع المسؤول</p>

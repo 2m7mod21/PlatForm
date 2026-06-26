@@ -141,7 +141,7 @@ export default async function QuestionDetailPage({
                 {(authorProfile?.full_name || "س")[0]}
               </div>
               <div className="text-right">
-                <h3 className="text-base font-black text-slate-900 dark:text-white">{authorProfile?.full_name || "طالب"}</h3>
+                <h3 className="text-base font-black text-[var(--foreground)]">{authorProfile?.full_name || "طالب"}</h3>
                 <p className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
                   طرح السؤال في {categoryRecord?.name || "المنتدى"}
                 </p>
@@ -154,7 +154,7 @@ export default async function QuestionDetailPage({
           </div>
 
           {!hideTitle ? (
-            <h1 className="text-right text-2xl font-black leading-tight text-slate-900 dark:text-white md:text-3xl">
+            <h1 className="text-right text-2xl font-black leading-tight text-[var(--foreground)] md:text-3xl">
               {normalizedQuestion.title}
             </h1>
           ) : null}
@@ -174,7 +174,7 @@ export default async function QuestionDetailPage({
 
         <div className="space-y-6">
           <div className="flex items-center justify-between px-4 flex-row-reverse">
-            <h2 className="flex flex-row-reverse items-center gap-2.5 text-lg font-black text-slate-900 dark:text-white">
+            <h2 className="flex flex-row-reverse items-center gap-2.5 text-lg font-black text-[var(--foreground)]">
               <MessageSquare className="h-5.5 w-5.5 text-indigo-600" />
               الردود ({answerRows.length})
             </h2>
@@ -232,7 +232,7 @@ export default async function QuestionDetailPage({
             ) : (
               <div className="rounded-3xl border border-dashed border-card-border bg-card p-10 text-center shadow-card-shadow">
                 <ShieldCheck className="mx-auto mb-4 h-10 w-10 text-slate-300" />
-                <h3 className="mb-2 text-xl font-black text-slate-900 dark:text-white">السؤال قيد المراجعة</h3>
+                <h3 className="mb-2 text-xl font-black text-[var(--foreground)]">السؤال قيد المراجعة</h3>
                 <p className="text-sm font-bold text-slate-500">
                   سيظهر الرد هنا فور إضافته من الإدارة، وستصلك تنبيهات بذلك داخل حسابك.
                 </p>

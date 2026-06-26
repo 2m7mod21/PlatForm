@@ -125,13 +125,13 @@ export default function PrivacyPage() {
       <div className="max-w-4xl mx-auto space-y-16 relative z-10">
         
         {/* Header Section */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8 pb-12 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-8 pb-12 border-b border-[var(--border)]">
            <div className="flex items-center gap-6 flex-col md:flex-row text-center md:text-right">
               <div className="w-20 h-20 rounded-[2.5rem] bg-primary flex items-center justify-center text-primary shadow-2xl shadow-primary/40 rotate-6 hover:rotate-0 transition-transform duration-500">
                 <ShieldCheck className="w-12 h-12" />
               </div>
               <div className="space-y-2">
-                <h1 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tighter">
+                <h1 className="text-4xl md:text-5xl font-black text-[var(--foreground)] tracking-tighter">
                   {isRTL ? privacyContent.title_ar : privacyContent.title_en}
                 </h1>
                 <p className="text-primary dark:text-primary font-black text-sm uppercase tracking-[0.2em]">
@@ -140,7 +140,7 @@ export default function PrivacyPage() {
               </div>
            </div>
            
-           <Button asChild variant="outline" className="h-14 px-8 rounded-2xl border-slate-200 dark:border-slate-800 font-black hover:bg-white dark:hover:bg-slate-900 shadow-sm">
+           <Button asChild variant="outline" className="h-14 px-8 rounded-2xl border-[var(--border)] font-black hover:bg-white dark:hover:bg-slate-900 shadow-sm">
               <Link href="/">
                  {isRTL ? "العودة للرئيسية" : "Back Home"}
                  <ArrowRight className="w-5 h-5 ml-3 rtl:rotate-180" />
@@ -157,14 +157,14 @@ export default function PrivacyPage() {
                whileInView={{ opacity: 1, y: 0 }}
                viewport={{ once: true }}
                transition={{ delay: idx * 0.05 }}
-               className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-10 shadow-xl shadow-indigo-500/[0.02] border border-slate-100 dark:border-slate-800 group hover:border-indigo-500/30 transition-all duration-500"
+               className="bg-[var(--card)] rounded-[2.5rem] p-10 shadow-xl shadow-indigo-500/[0.02] border border-[var(--border)] group hover:border-indigo-500/30 transition-all duration-500"
              >
                 <div className="flex items-start gap-6 flex-col md:flex-row">
                    <div className="w-14 h-14 rounded-2xl bg-primary dark:bg-primary/20 flex items-center justify-center text-primary dark:text-primary border border-primary/10 dark:border-white/5 shrink-0 group-hover:scale-110 transition-transform">
                       <section.icon className="w-7 h-7" />
                    </div>
                    <div className="space-y-4 flex-1">
-                      <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                      <h2 className="text-2xl font-black text-[var(--foreground)] tracking-tight">
                          {isRTL ? section.title_ar : section.title_en}
                       </h2>
                       <div 

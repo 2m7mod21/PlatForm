@@ -364,13 +364,13 @@ export function ExamPlayer({
   return (
     <div className="flex-1 bg-[#F8FAFC] dark:bg-slate-950 flex flex-col rtl relative overflow-hidden" dir="rtl">
       {/* ── Header ── */}
-      <header className="sticky top-0 z-50 bg-white dark:bg-slate-900 supports-[backdrop-filter]:bg-white/85 supports-[backdrop-filter]:backdrop-blur-md border-b border-slate-100 dark:border-slate-800 h-16 flex items-center px-4 md:px-6 justify-between gap-4 shadow-sm shrink-0">
+      <header className="sticky top-0 z-50 bg-[var(--card)] supports-[backdrop-filter]:bg-white/85 supports-[backdrop-filter]:backdrop-blur-md border-b border-[var(--border)] h-16 flex items-center px-4 md:px-6 justify-between gap-4 shadow-sm shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-blue-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/20">
             <BookOpen className="w-5 h-5 text-white" />
           </div>
           <div className="min-w-0 text-right">
-            <h1 className="text-xs font-black text-slate-900 dark:text-white leading-tight truncate max-w-[150px] md:max-w-sm">
+            <h1 className="text-xs font-black text-[var(--foreground)] leading-tight truncate max-w-[150px] md:max-w-sm">
               {quizInfo?.title || propsTitle}
             </h1>
             <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest leading-none mt-1">
@@ -390,12 +390,12 @@ export function ExamPlayer({
               "flex items-center gap-2 px-4 py-2 rounded-xl font-black text-xs tabular-nums border",
               timeLeft < 120
                 ? "bg-rose-50 dark:bg-rose-500/10 text-rose-600 border-rose-100 dark:border-rose-500/20 animate-pulse"
-                : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-white border-slate-100 dark:border-slate-700",
+                : "bg-[var(--muted)] text-slate-700 dark:text-white border-[var(--border)]",
             )}>
             <Clock className="w-4 h-4" />
             {formatTime(timeLeft)}
           </div>
-          <button onClick={() => setShowSidebar(true)} className="w-9 h-9 lg:hidden rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">
+          <button onClick={() => setShowSidebar(true)} className="w-9 h-9 lg:hidden rounded-xl bg-[var(--muted)] border border-[var(--border)] flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">
             <Eye className="w-4 h-4" />
           </button>
         </div>
@@ -411,7 +411,7 @@ export function ExamPlayer({
         {/* Desktop Sidebar Navigator */}
         <aside className="hidden lg:flex w-80 flex-col gap-6 bg-white dark:bg-[#0B1120] supports-[backdrop-filter]:bg-white/60 supports-[backdrop-filter]:dark:bg-[#0B1120]/60 supports-[backdrop-filter]:backdrop-blur-xl rounded-[2.5rem] border border-white/50 dark:border-slate-800/50 shadow-2xl shadow-slate-200/40 dark:shadow-none p-6 self-start sticky top-24 shrink-0">
           <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-800/60 pb-4">
-            <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-tight">خريطة الأسئلة</h3>
+            <h3 className="text-sm font-black text-[var(--foreground)] tracking-tight">خريطة الأسئلة</h3>
             <span className="text-[10px] font-black bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 px-2 py-1 rounded-lg">
               {questions.length} أسئلة
             </span>
@@ -428,7 +428,7 @@ export function ExamPlayer({
                     ? "bg-gradient-to-br from-blue-500 to-blue-600 border-blue-500 text-white shadow-lg shadow-blue-500/30"
                     : answers[q.id]
                     ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
-                    : "bg-white dark:bg-slate-800/50 border-slate-200 dark:border-slate-700/60 text-slate-500 dark:text-slate-400 hover:border-blue-300 dark:hover:border-slate-500 hover:bg-blue-50 dark:hover:bg-slate-800",
+                    : "bg-[var(--card)]/50 border-[var(--border)]/60 text-[var(--muted-foreground)] hover:border-blue-300 dark:hover:border-slate-500 hover:bg-blue-50 dark:hover:bg-slate-800",
                 )}
               >
                 {i + 1}
@@ -441,7 +441,7 @@ export function ExamPlayer({
             ))}
           </div>
 
-          <div className="bg-slate-50 dark:bg-slate-800/40 p-4 rounded-2xl space-y-3 text-[11px] font-bold text-slate-500 dark:text-slate-400 mt-2">
+          <div className="bg-[var(--muted)] p-4 rounded-2xl space-y-3 text-[11px] font-bold text-[var(--muted-foreground)] mt-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-3.5 h-3.5 rounded-md bg-blue-500 shadow-sm shadow-blue-500/40" />
@@ -454,7 +454,7 @@ export function ExamPlayer({
             </div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-3.5 h-3.5 rounded-md border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
+                <div className="w-3.5 h-3.5 rounded-md border-2 border-[var(--border)] bg-[var(--card)]" />
                 <span>لم تتم الإجابة</span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -484,7 +484,7 @@ export function ExamPlayer({
               
               {/* Question header */}
               <div className="p-6 md:p-10 space-y-8">
-              <div className="flex items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800/60 pb-6">
+              <div className="flex items-center justify-between gap-4 border-b border-[var(--border)]/60 pb-6">
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-black text-2xl shadow-xl shadow-blue-500/30 flex-shrink-0">
                     {currentIdx + 1}
@@ -498,7 +498,7 @@ export function ExamPlayer({
                       )}>
                       {currentQ.type === "mcq" ? "اختيار من متعدد" : currentQ.type === "true_false" ? "صواب / خطأ" : "سؤال مقالي"}
                     </span>
-                    <div className="flex items-center gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center gap-2 text-[11px] font-bold text-[var(--muted-foreground)]">
                       <Award className="w-3.5 h-3.5" />
                       {currentQ.points} درجات
                     </div>
@@ -510,7 +510,7 @@ export function ExamPlayer({
                     "w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300", 
                     flagged[currentQ.id] 
                       ? "bg-amber-100 text-amber-600 shadow-inner" 
-                      : "bg-slate-50 dark:bg-slate-800/50 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300"
+                      : "bg-[var(--muted)] text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300"
                   )} 
                   title="وضع علامة للمراجعة"
                 >
@@ -518,13 +518,13 @@ export function ExamPlayer({
                 </button>
               </div>
 
-              <h2 className="text-xl md:text-2xl lg:text-3xl font-black text-slate-800 dark:text-white leading-[1.6] text-right break-words">
+              <h2 className="text-xl md:text-2xl lg:text-3xl font-black text-[var(--foreground)] leading-[1.6] text-right break-words">
                 {currentQ.prompt_ar}
               </h2>
 
               {currentQ.image_url && (
                 <div 
-                  className="rounded-3xl overflow-hidden border-4 border-slate-50 dark:border-slate-800/50 bg-white dark:bg-slate-900 shadow-sm cursor-pointer group relative w-fit max-w-full"
+                  className="rounded-3xl overflow-hidden border-4 border-slate-50 dark:border-slate-800/50 bg-[var(--card)] shadow-sm cursor-pointer group relative w-fit max-w-full"
                   onClick={() => setExpandedImage(currentQ.image_url!)}
                 >
                   <Image
@@ -553,7 +553,7 @@ export function ExamPlayer({
                           "group w-full flex items-center gap-5 p-5 rounded-2xl border-2 text-right transition-all duration-300 relative overflow-hidden",
                           isSelected 
                             ? "bg-blue-50/80 dark:bg-blue-500/10 border-blue-500 text-blue-900 dark:text-blue-100 shadow-md shadow-blue-500/10" 
-                            : "bg-white dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:border-blue-400/60 hover:bg-slate-50 dark:hover:bg-slate-800/60",
+                            : "bg-[var(--card)]/40 border-[var(--border)]/60 text-slate-700 dark:text-slate-300 hover:border-blue-400/60 hover:bg-slate-50 dark:hover:bg-slate-800/60",
                         )}>
                         <div className={cn(
                           "w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all duration-300",
@@ -580,7 +580,7 @@ export function ExamPlayer({
                           "flex flex-col items-center gap-4 py-8 rounded-[2rem] border-2 font-black text-xl transition-all duration-300",
                           isSelected 
                             ? (color === "emerald" ? "bg-emerald-600 border-emerald-500 text-white shadow-xl shadow-emerald-600/20" : "bg-rose-600 border-rose-500 text-white shadow-xl shadow-rose-600/20") 
-                            : "bg-white dark:bg-slate-800/40 border-slate-200 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600",
+                            : "bg-[var(--card)]/40 border-[var(--border)]/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600",
                         )}>
                         <Icon className={cn("w-14 h-14", isSelected ? "text-white" : (color === "emerald" ? "text-emerald-500" : "text-rose-500"))} />
                         <span>{label}</span>
@@ -591,7 +591,7 @@ export function ExamPlayer({
               )}
 
               {currentQ.type === "essay" && (
-                <Textarea placeholder="اكتب إجابتك التفصيلية هنا... (سيتم تقييمها يدوياً)" className="min-h-[200px] text-base md:text-lg font-bold p-6 rounded-3xl border-2 border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/40 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 leading-relaxed resize-none transition-all shadow-inner" value={answers[currentQ.id] || ""} onChange={(e) => setAnswer(e.target.value)} />
+                <Textarea placeholder="اكتب إجابتك التفصيلية هنا... (سيتم تقييمها يدوياً)" className="min-h-[200px] text-base md:text-lg font-bold p-6 rounded-3xl border-2 border-[var(--border)]/60 bg-[var(--card)]/40 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 leading-relaxed resize-none transition-all shadow-inner" value={answers[currentQ.id] || ""} onChange={(e) => setAnswer(e.target.value)} />
               )}
             </div>
 
@@ -627,9 +627,9 @@ export function ExamPlayer({
         {showReview && (
           <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-slate-950/70 backdrop-blur-md" onClick={() => setShowReview(false)} />
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative w-full max-w-lg bg-[var(--card)] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
               <div className="p-6 border-b border-white/5 flex items-center justify-between">
-                <h2 className="text-lg font-black text-slate-900 dark:text-white">ملخص الاختبار</h2>
+                <h2 className="text-lg font-black text-[var(--foreground)]">ملخص الاختبار</h2>
                 <button onClick={() => setShowReview(false)} className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-500 transition-colors"><X className="w-4 h-4" /></button>
               </div>
 

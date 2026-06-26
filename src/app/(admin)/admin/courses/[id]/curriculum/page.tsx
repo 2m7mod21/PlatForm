@@ -353,7 +353,7 @@ export default function CurriculumAdminPage() {
       dir="rtl"
     >
       {/* Dynamic Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md p-3 sm:p-2 rounded-2xl border border-slate-200 dark:border-slate-800 sticky top-4 z-50">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md p-3 sm:p-2 rounded-2xl border border-[var(--border)] sticky top-4 z-50">
         <div className="flex items-center gap-2 px-1 sm:px-3 text-slate-500 font-bold text-[11px] uppercase tracking-wider">
           <Link
             href="/admin/courses"
@@ -362,7 +362,7 @@ export default function CurriculumAdminPage() {
             الكورسات
           </Link>
           <ChevronRight className="w-3 h-3 text-slate-400" />
-          <span className="text-slate-900 dark:text-white truncate max-w-[200px]">
+          <span className="text-[var(--foreground)] truncate max-w-[200px]">
             {course?.title || "تعديل المنهج"}
           </span>
         </div>
@@ -422,7 +422,7 @@ export default function CurriculumAdminPage() {
         >
           <div
             className={cn(
-              "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-[2.5rem] shadow-sm relative overflow-hidden transition-all duration-500",
+              "bg-[var(--card)] border border-[var(--border)] rounded-[2.5rem] shadow-sm relative overflow-hidden transition-all duration-500",
               viewMode === "relaxed" ? "p-10" : "p-6"
             )}
           >
@@ -442,7 +442,7 @@ export default function CurriculumAdminPage() {
                 <div>
                   <h1
                     className={cn(
-                      "font-black text-slate-900 dark:text-white leading-tight transition-all",
+                      "font-black text-[var(--foreground)] leading-tight transition-all",
                       viewMode === "relaxed" ? "text-3xl" : "text-xl"
                     )}
                   >
@@ -455,7 +455,7 @@ export default function CurriculumAdminPage() {
               </div>
 
               <div className="flex gap-4">
-                <div className="flex-1 bg-slate-50 dark:bg-slate-800/50 p-5 rounded-3xl border border-slate-100 dark:border-slate-800 text-center shadow-inner">
+                <div className="flex-1 bg-[var(--muted)] p-5 rounded-3xl border border-[var(--border)] text-center shadow-inner">
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
                     المحاضرات
                   </p>
@@ -463,7 +463,7 @@ export default function CurriculumAdminPage() {
                     {lessons.length}
                   </p>
                 </div>
-                <div className="flex-1 bg-slate-50 dark:bg-slate-800/50 p-5 rounded-3xl border border-slate-100 dark:border-slate-800 text-center shadow-inner">
+                <div className="flex-1 bg-[var(--muted)] p-5 rounded-3xl border border-[var(--border)] text-center shadow-inner">
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
                     المحتويات
                   </p>
@@ -500,11 +500,11 @@ export default function CurriculumAdminPage() {
           )}
         >
           {lessons.length === 0 ? (
-             <div className="py-24 text-center bg-white dark:bg-slate-900 rounded-[3rem] border-2 border-dashed border-slate-200 dark:border-slate-800">
+             <div className="py-24 text-center bg-[var(--card)] rounded-[3rem] border-2 border-dashed border-[var(--border)]">
                 <div className="w-24 h-24 bg-primary dark:bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 text-primary">
                    <Layout className="w-10 h-10" />
                 </div>
-                <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">لا توجد محاضرات بعد</h3>
+                <h3 className="text-xl font-black text-[var(--foreground)] mb-2">لا توجد محاضرات بعد</h3>
                 <p className="text-slate-500 font-medium max-w-sm mx-auto">ابدأ بإضافة أول محاضرة لبناء منهجك التعليمي وتقسيمه إلى وحدات منظمة.</p>
              </div>
           ) : (
@@ -520,10 +520,10 @@ export default function CurriculumAdminPage() {
                   value={lesson}
                   transition={{ type: "tween", duration: 0 }}
                   className={cn(
-                    "bg-white dark:bg-slate-900 rounded-[2rem] border transition-all duration-300 overflow-hidden",
+                    "bg-[var(--card)] rounded-[2rem] border transition-all duration-300 overflow-hidden",
                     expandedLessons[lesson.id]
                       ? "border-primary shadow-xl shadow-primary ring-4 ring-primary/20 dark:border-primary/50"
-                      : "border-slate-100 dark:border-slate-800"
+                      : "border-[var(--border)]"
                   )}
                 >
                   <div
@@ -554,7 +554,7 @@ export default function CurriculumAdminPage() {
                       <div className="truncate">
                         <h3
                           className={cn(
-                            "font-black text-slate-900 dark:text-white truncate tracking-tight transition-all",
+                            "font-black text-[var(--foreground)] truncate tracking-tight transition-all",
                             viewMode === "relaxed" ? "text-2xl" : "text-lg"
                           )}
                         >
@@ -570,7 +570,7 @@ export default function CurriculumAdminPage() {
                              </span>
                            )}
                            {!lesson.resources_pdf_url && (
-                             <span className="text-slate-400 text-[10px] font-black flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                             <span className="text-slate-400 text-[10px] font-black flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-lg border border-[var(--border)]">
                                <AlertCircle size={12} /> لا توجد مصادر
                              </span>
                            )}
@@ -622,7 +622,7 @@ export default function CurriculumAdminPage() {
                         <Trash2 className="w-5 h-5" />
                       </Button>
                       <div className="w-px h-8 bg-slate-200 dark:bg-slate-700 mx-1 hidden md:block" />
-                      <div className="text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 w-10 h-10 rounded-xl items-center justify-center shadow-sm hidden md:flex transition-transform">
+                      <div className="text-slate-400 bg-[var(--card)] border border-[var(--border)] w-10 h-10 rounded-xl items-center justify-center shadow-sm hidden md:flex transition-transform">
                         {expandedLessons[lesson.id] ? (
                           <ChevronUp className="w-5 h-5" />
                         ) : (
@@ -635,7 +635,7 @@ export default function CurriculumAdminPage() {
                   {expandedLessons[lesson.id] && (
                       <div
                         className={cn(
-                          "border-t border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/50",
+                          "border-t border-[var(--border)] bg-slate-50/30 dark:bg-slate-900/50",
                           viewMode === "relaxed"
                             ? "px-8 pb-8 pt-6"
                             : "px-6 pb-6 pt-4"
@@ -643,7 +643,7 @@ export default function CurriculumAdminPage() {
                       >
                         <div className="space-y-3">
                           {lesson.content_items?.length === 0 ? (
-                            <div className="text-center py-10 bg-white/50 dark:bg-slate-950/50 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-[2rem]">
+                            <div className="text-center py-10 bg-white/50 dark:bg-slate-950/50 border-2 border-dashed border-[var(--border)] rounded-[2rem]">
                               <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-full inline-block">
                                 لا يوجد محتوى. انقر على "أضف محتوى" للبدء بالبناء!
                               </p>
@@ -663,7 +663,7 @@ export default function CurriculumAdminPage() {
                                   value={item}
                                   transition={{ type: "tween", duration: 0 }}
                                   className={cn(
-                                    "flex items-center justify-between bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-3xl group hover:border-primary/50 shadow-sm hover:shadow-lg hover:shadow-primary/5 transition-all",
+                                    "flex items-center justify-between bg-white dark:bg-slate-950 border border-[var(--border)] rounded-3xl group hover:border-primary/50 shadow-sm hover:shadow-lg hover:shadow-primary/5 transition-all",
                                     viewMode === "relaxed" ? "p-6" : "p-4"
                                   )}
                                 >
@@ -695,7 +695,7 @@ export default function CurriculumAdminPage() {
                                     <div className="flex-1 w-full min-w-0">
                                       <p
                                         className={cn(
-                                          "font-black text-slate-800 dark:text-white transition-all truncate",
+                                          "font-black text-[var(--foreground)] transition-all truncate",
                                           viewMode === "relaxed"
                                             ? "text-lg"
                                             : "text-[13px]"
@@ -796,7 +796,7 @@ export default function CurriculumAdminPage() {
               <div className="w-16 h-16 rounded-2xl bg-primary dark:bg-primary/20 text-primary flex items-center justify-center mb-4">
                  <Layout className="w-8 h-8" />
               </div>
-              <DialogTitle className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+              <DialogTitle className="text-3xl font-black text-[var(--foreground)] tracking-tight">
                 بناء فصل دراسي
               </DialogTitle>
               <DialogDescription className="font-bold text-slate-500 text-base mt-2">
@@ -810,7 +810,7 @@ export default function CurriculumAdminPage() {
                   value={lessonTitle}
                   onChange={(e) => setLessonTitle(e.target.value)}
                   placeholder="مثال: الباب الأول - مقدمة شاملة"
-                  className="h-16 rounded-[1.5rem] border-2 border-slate-200 dark:border-slate-800 px-6 text-lg font-bold focus:ring-4 focus:ring-primary/10 focus:border-primary w-full bg-slate-50 dark:bg-slate-900"
+                  className="h-16 rounded-[1.5rem] border-2 border-[var(--border)] px-6 text-lg font-bold focus:ring-4 focus:ring-primary/10 focus:border-primary w-full bg-[var(--muted)]"
                 />
               </div>
               
@@ -822,7 +822,7 @@ export default function CurriculumAdminPage() {
                   onKeyDown={(e) => { if(e.key === 'Enter') handleAddLesson(); }}
                   dir="ltr"
                   placeholder="https://..."
-                  className="h-16 rounded-[1.5rem] border-2 border-slate-200 dark:border-slate-800 px-6 text-lg font-bold focus:ring-4 focus:ring-primary/10 focus:border-primary w-full bg-slate-50 dark:bg-slate-900"
+                  className="h-16 rounded-[1.5rem] border-2 border-[var(--border)] px-6 text-lg font-bold focus:ring-4 focus:ring-primary/10 focus:border-primary w-full bg-[var(--muted)]"
                 />
                 <p className="text-[10px] font-bold text-slate-400 mt-1">اختياري. ستظهر ملفات المذكرة كخيار للتحميل لجميع طلاب هذه المحاضرة.</p>
               </div>
@@ -850,7 +850,7 @@ export default function CurriculumAdminPage() {
               <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 flex items-center justify-center mb-4">
                  <PlusCircle className="w-8 h-8" />
               </div>
-              <DialogTitle className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+              <DialogTitle className="text-3xl font-black text-[var(--foreground)] tracking-tight">
                 إضافة محتوى تعليمي
               </DialogTitle>
               <DialogDescription className="font-bold text-slate-500 text-base mt-2">
@@ -873,12 +873,12 @@ export default function CurriculumAdminPage() {
                         ? type === "quiz"
                           ? "bg-amber-500 text-white border-transparent shadow-xl shadow-amber-500/20 scale-[1.02]"
                           : "bg-primary text-primary border-transparent shadow-xl shadow-primary scale-[1.02]"
-                        : "bg-slate-50 dark:bg-slate-900/50 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 border-slate-100 hover:border-primary dark:border-slate-800 dark:hover:border-primary/50"
+                        : "bg-[var(--muted)]/50 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 border-slate-100 hover:border-primary dark:border-slate-800 dark:hover:border-primary/50"
                     )}
                   >
                     <div className={cn(
                        "w-12 h-12 rounded-2xl flex items-center justify-center transition-colors",
-                       contentForm.content_type === type ? "bg-white/20 text-white" : "bg-white dark:bg-slate-800 text-slate-500 group-hover:text-primary shadow-sm"
+                       contentForm.content_type === type ? "bg-white/20 text-white" : "bg-[var(--card)] text-slate-500 group-hover:text-primary shadow-sm"
                     )}>
                       {type === "video" ? (
                         <Video className="w-6 h-6" />
@@ -905,7 +905,7 @@ export default function CurriculumAdminPage() {
                     onChange={(e) =>
                       setContentForm({ ...contentForm, title: e.target.value })
                     }
-                    className="h-16 rounded-[1.5rem] border-2 border-slate-200 dark:border-slate-800 px-6 font-bold text-lg focus:border-indigo-600 bg-slate-50 dark:bg-slate-900"
+                    className="h-16 rounded-[1.5rem] border-2 border-[var(--border)] px-6 font-bold text-lg focus:border-indigo-600 bg-[var(--muted)]"
                     placeholder="مثال: مقدمة عن اللغة العربية..."
                   />
                 </div>
@@ -925,7 +925,7 @@ export default function CurriculumAdminPage() {
                             video_url: e.target.value,
                           })
                         }
-                        className="h-14 rounded-2xl border-rose-200 focus:border-rose-500 px-6 bg-white dark:bg-slate-900"
+                        className="h-14 rounded-2xl border-rose-200 focus:border-rose-500 px-6 bg-[var(--card)]"
                         dir="ltr"
                         placeholder="https://www.youtube.com/watch?v=..."
                       />
@@ -935,11 +935,11 @@ export default function CurriculumAdminPage() {
                     </div>
 
                     {/* ── View Limit Controls ── */}
-                    <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-2xl border border-rose-100 dark:border-rose-900/30">
+                    <div className="flex items-center justify-between p-4 bg-[var(--card)] rounded-2xl border border-rose-100 dark:border-rose-900/30">
                       <div className="flex items-center gap-2">
                         <Eye className="w-4 h-4 text-rose-500" />
                         <div>
-                          <p className="font-black text-sm text-slate-900 dark:text-white">تفعيل حد المشاهدات</p>
+                          <p className="font-black text-sm text-[var(--foreground)]">تفعيل حد المشاهدات</p>
                           <p className="text-[10px] font-bold text-slate-400">تحديد الحد الأقصى لمرات مشاهدة الطالب</p>
                         </div>
                       </div>
@@ -968,7 +968,7 @@ export default function CurriculumAdminPage() {
                           max={100}
                           value={contentForm.max_views ?? ""}
                           onChange={(e) => setContentForm({ ...contentForm, max_views: Number(e.target.value) || null })}
-                          className="h-12 rounded-2xl border-rose-200 focus:border-rose-500 px-4 bg-white dark:bg-slate-900 font-bold"
+                          className="h-12 rounded-2xl border-rose-200 focus:border-rose-500 px-4 bg-[var(--card)] font-bold"
                           placeholder="مثال: 3"
                         />
                         <p className="text-[10px] font-bold text-rose-400">
@@ -978,11 +978,11 @@ export default function CurriculumAdminPage() {
                     )}
 
                     {/* ── إلزامي ── */}
-                    <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-2xl border border-orange-100 dark:border-orange-900/30">
+                    <div className="flex items-center justify-between p-4 bg-[var(--card)] rounded-2xl border border-orange-100 dark:border-orange-900/30">
                       <div className="flex items-center gap-2">
                         <Lock className="w-4 h-4 text-orange-500" />
                         <div>
-                          <p className="font-black text-sm text-slate-900 dark:text-white">محتوى إلزامي</p>
+                          <p className="font-black text-sm text-[var(--foreground)]">محتوى إلزامي</p>
                           <p className="text-[10px] font-bold text-slate-400">يُحسب في التقدم الإجباري للطالب</p>
                         </div>
                       </div>
@@ -1001,11 +1001,11 @@ export default function CurriculumAdminPage() {
                     </div>
 
                     {/* ── معاينة مجانية ── */}
-                    <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-2xl border border-emerald-100 dark:border-emerald-900/30">
+                    <div className="flex items-center justify-between p-4 bg-[var(--card)] rounded-2xl border border-emerald-100 dark:border-emerald-900/30">
                       <div className="flex items-center gap-2">
                         <Eye className="w-4 h-4 text-emerald-500" />
                         <div>
-                          <p className="font-black text-sm text-slate-900 dark:text-white">معاينة مجانية</p>
+                          <p className="font-black text-sm text-[var(--foreground)]">معاينة مجانية</p>
                           <p className="text-[10px] font-bold text-slate-400">متاح للمشاهدة بدون اشتراك</p>
                         </div>
                       </div>
@@ -1038,7 +1038,7 @@ export default function CurriculumAdminPage() {
                             pdf_url: e.target.value,
                           })
                         }
-                        className="h-14 rounded-2xl border-sky-200 focus:border-sky-500 px-6 bg-white dark:bg-slate-900"
+                        className="h-14 rounded-2xl border-sky-200 focus:border-sky-500 px-6 bg-[var(--card)]"
                         dir="ltr"
                         placeholder="https://..."
                     />
@@ -1066,12 +1066,12 @@ export default function CurriculumAdminPage() {
                               "w-full flex items-center gap-3 p-3 rounded-2xl border-2 text-right transition-all",
                               contentForm.quiz_id === q.id
                                 ? "border-amber-500 bg-amber-50 dark:bg-amber-500/10"
-                                : "border-slate-100 dark:border-slate-800 hover:border-amber-200"
+                                : "border-[var(--border)] hover:border-amber-200"
                             )}
                           >
                             <BrainCircuit className={cn("w-5 h-5 shrink-0", contentForm.quiz_id === q.id ? "text-amber-500" : "text-slate-300")} />
                             <div className="flex-1 min-w-0">
-                              <p className="font-black text-sm text-slate-900 dark:text-white truncate">{q.title_ar || q.title}</p>
+                              <p className="font-black text-sm text-[var(--foreground)] truncate">{q.title_ar || q.title}</p>
                               <p className="text-[10px] font-bold text-slate-400">{q.duration_minutes} دقيقة • نجاح {q.passing_score}%</p>
                             </div>
                             {contentForm.quiz_id === q.id && <CheckCircle2 className="w-4 h-4 text-amber-500 shrink-0" />}
@@ -1081,11 +1081,11 @@ export default function CurriculumAdminPage() {
                     )}
 
                     {/* Mandatory toggle */}
-                    <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-2xl border border-amber-100 dark:border-amber-800/30">
+                    <div className="flex items-center justify-between p-4 bg-[var(--card)] rounded-2xl border border-amber-100 dark:border-amber-800/30">
                       <div className="flex items-center gap-2">
                         <ShieldCheck className="w-4 h-4 text-red-500" />
                         <div>
-                          <p className="font-black text-sm text-slate-900 dark:text-white">اختبار إلزامي</p>
+                          <p className="font-black text-sm text-[var(--foreground)]">اختبار إلزامي</p>
                           <p className="text-[10px] font-bold text-slate-400">لا يمكن تخطيه — يجب المحاولة للمتابعة</p>
                         </div>
                       </div>
@@ -1139,7 +1139,7 @@ export default function CurriculumAdminPage() {
               <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 flex items-center justify-center mb-4">
                 <Settings2 className="w-8 h-8" />
               </div>
-              <DialogTitle className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+              <DialogTitle className="text-3xl font-black text-[var(--foreground)] tracking-tight">
                 تعديل الدرس
               </DialogTitle>
               <DialogDescription className="font-bold text-slate-500 text-base mt-2">
@@ -1154,7 +1154,7 @@ export default function CurriculumAdminPage() {
                 <Input
                   value={editContentForm.title}
                   onChange={(e) => setEditContentForm({ ...editContentForm, title: e.target.value })}
-                  className="h-14 rounded-2xl border-2 border-slate-200 dark:border-slate-800 px-6 font-bold text-base focus:border-blue-500 bg-slate-50 dark:bg-slate-900"
+                  className="h-14 rounded-2xl border-2 border-[var(--border)] px-6 font-bold text-base focus:border-blue-500 bg-[var(--muted)]"
                   placeholder="عنوان الدرس..."
                 />
               </div>
@@ -1167,7 +1167,7 @@ export default function CurriculumAdminPage() {
                     <Input
                       value={editContentForm.video_url}
                       onChange={(e) => setEditContentForm({ ...editContentForm, video_url: e.target.value })}
-                      className="h-12 rounded-2xl border-rose-200 focus:border-rose-500 px-6 bg-white dark:bg-slate-900"
+                      className="h-12 rounded-2xl border-rose-200 focus:border-rose-500 px-6 bg-[var(--card)]"
                       dir="ltr"
                       placeholder="https://www.youtube.com/watch?v=..."
                     />
@@ -1177,11 +1177,11 @@ export default function CurriculumAdminPage() {
                   </div>
 
                   {/* View Limit Controls */}
-                  <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-2xl border border-rose-100 dark:border-rose-900/30">
+                  <div className="flex items-center justify-between p-4 bg-[var(--card)] rounded-2xl border border-rose-100 dark:border-rose-900/30">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-rose-500" />
                       <div>
-                        <p className="font-black text-sm text-slate-900 dark:text-white">تفعيل حد المشاهدات</p>
+                        <p className="font-black text-sm text-[var(--foreground)]">تفعيل حد المشاهدات</p>
                         <p className="text-[10px] font-bold text-slate-400">تحديد الحد الأقصى لمرات مشاهدة الطالب</p>
                       </div>
                     </div>
@@ -1208,7 +1208,7 @@ export default function CurriculumAdminPage() {
                         max={100}
                         value={editContentForm.max_views ?? ""}
                         onChange={(e) => setEditContentForm({ ...editContentForm, max_views: Number(e.target.value) || null })}
-                        className="h-12 rounded-2xl border-rose-200 focus:border-rose-500 px-4 bg-white dark:bg-slate-900 font-bold"
+                        className="h-12 rounded-2xl border-rose-200 focus:border-rose-500 px-4 bg-[var(--card)] font-bold"
                         placeholder="مثال: 3"
                       />
                       <p className="text-[10px] font-bold text-rose-400">⚠ المشاهدة تُحسب عند مشاهدة 40% أو أكثر</p>
@@ -1216,11 +1216,11 @@ export default function CurriculumAdminPage() {
                   )}
 
                   {/* Mandatory */}
-                  <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-2xl border border-orange-100 dark:border-orange-900/30">
+                  <div className="flex items-center justify-between p-4 bg-[var(--card)] rounded-2xl border border-orange-100 dark:border-orange-900/30">
                     <div className="flex items-center gap-2">
                       <Lock className="w-4 h-4 text-orange-500" />
                       <div>
-                        <p className="font-black text-sm text-slate-900 dark:text-white">محتوى إلزامي</p>
+                        <p className="font-black text-sm text-[var(--foreground)]">محتوى إلزامي</p>
                         <p className="text-[10px] font-bold text-slate-400">يُحسب في التقدم الإجباري</p>
                       </div>
                     </div>
@@ -1239,11 +1239,11 @@ export default function CurriculumAdminPage() {
                   </div>
 
                   {/* Free Preview */}
-                  <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-2xl border border-emerald-100 dark:border-emerald-900/30">
+                  <div className="flex items-center justify-between p-4 bg-[var(--card)] rounded-2xl border border-emerald-100 dark:border-emerald-900/30">
                     <div className="flex items-center gap-2">
                       <Eye className="w-4 h-4 text-emerald-500" />
                       <div>
-                        <p className="font-black text-sm text-slate-900 dark:text-white">معاينة مجانية</p>
+                        <p className="font-black text-sm text-[var(--foreground)]">معاينة مجانية</p>
                         <p className="text-[10px] font-bold text-slate-400">متاح للمشاهدة بدون اشتراك</p>
                       </div>
                     </div>
@@ -1270,7 +1270,7 @@ export default function CurriculumAdminPage() {
                   <Input
                     value={editContentForm.pdf_url}
                     onChange={(e) => setEditContentForm({ ...editContentForm, pdf_url: e.target.value })}
-                    className="h-12 rounded-2xl border-sky-200 focus:border-sky-500 px-6 bg-white dark:bg-slate-900"
+                    className="h-12 rounded-2xl border-sky-200 focus:border-sky-500 px-6 bg-[var(--card)]"
                     dir="ltr"
                     placeholder="https://..."
                   />
@@ -1283,7 +1283,7 @@ export default function CurriculumAdminPage() {
                   <div className="flex items-center gap-3">
                     <BrainCircuit className="w-5 h-5 text-amber-500" />
                     <div>
-                      <p className="font-black text-sm text-slate-900 dark:text-white">الاختبار المرتبط</p>
+                      <p className="font-black text-sm text-[var(--foreground)]">الاختبار المرتبط</p>
                       <p className="text-[10px] font-bold text-slate-400">لتغيير الاختبار، احذف هذا الدرس وأضف واحداً جديداً</p>
                     </div>
                   </div>

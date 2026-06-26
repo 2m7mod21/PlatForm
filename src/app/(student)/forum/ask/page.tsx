@@ -78,8 +78,8 @@ export default function AskQuestionPage() {
               <ArrowRight className="h-3.5 w-3.5 rotate-180" />
               العودة للمنتدى
             </Link>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white">اكتب سؤالك مباشرة</h1>
-            <p className="mt-2 text-sm font-medium text-slate-500 dark:text-slate-400">
+            <h1 className="text-3xl font-black text-[var(--foreground)]">اكتب سؤالك مباشرة</h1>
+            <p className="mt-2 text-sm font-medium text-[var(--muted-foreground)]">
               اكتب السؤال كما هو، وسيظهر للطلاب من نفس صفك مع رد الإدارة داخل القائمة نفسها.
             </p>
           </div>

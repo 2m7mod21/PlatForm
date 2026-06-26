@@ -92,14 +92,14 @@ export default function AdminGradingPage() {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-center justify-between pb-6 border-b border-slate-200 dark:border-slate-800"
+        className="flex items-center justify-between pb-6 border-b border-[var(--border)]"
       >
         <div className="flex items-center gap-4">
           <div className="w-14 h-14 bg-amber-50 dark:bg-amber-500/10 rounded-2xl border border-amber-100 dark:border-amber-500/20 flex items-center justify-center">
             <FileText className="w-7 h-7 text-amber-600" />
           </div>
           <div>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white">تصحيح الأسئلة المقالية</h1>
+            <h1 className="text-3xl font-black text-[var(--foreground)]">تصحيح الأسئلة المقالية</h1>
             <p className="text-slate-500 font-bold">تصحيح إجابات الطلاب للأسئلة المفتوحة</p>
           </div>
         </div>
@@ -121,13 +121,13 @@ export default function AdminGradingPage() {
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="flex flex-col items-center justify-center min-h-[40vh] gap-6 text-center bg-white dark:bg-slate-900 rounded-[3rem] border-2 border-dashed border-slate-200 dark:border-slate-800 p-16"
+          className="flex flex-col items-center justify-center min-h-[40vh] gap-6 text-center bg-[var(--card)] rounded-[3rem] border-2 border-dashed border-[var(--border)] p-16"
         >
           <div className="w-20 h-20 bg-emerald-50 dark:bg-emerald-500/10 rounded-full flex items-center justify-center">
             <CheckCircle2 className="w-10 h-10 text-emerald-500" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-2xl font-black text-slate-900 dark:text-white">لا توجد أسئلة بانتظار التصحيح</h2>
+            <h2 className="text-2xl font-black text-[var(--foreground)]">لا توجد أسئلة بانتظار التصحيح</h2>
             <p className="text-slate-400 font-bold">جميع الاختبارات تمت مراجعتها 🎉</p>
           </div>
         </motion.div>
@@ -143,7 +143,7 @@ export default function AdminGradingPage() {
               <motion.div
                 key={attempt.id}
                 layout
-                className="bg-white dark:bg-slate-900 rounded-[2rem] border-2 border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden"
+                className="bg-[var(--card)] rounded-[2rem] border-2 border-[var(--border)] shadow-sm overflow-hidden"
               >
                 {/* Card header */}
                 <button
@@ -157,7 +157,7 @@ export default function AdminGradingPage() {
                     </div>
                     <div className="text-right">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <h3 className="font-black text-slate-900 dark:text-white">{studentName}</h3>
+                        <h3 className="font-black text-[var(--foreground)]">{studentName}</h3>
                         <span className="text-[9px] font-black text-amber-600 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-100 dark:border-amber-500/20 uppercase">
                           {essayQs.length} مقالي بانتظار
                         </span>
@@ -196,7 +196,7 @@ export default function AdminGradingPage() {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      className="border-t border-slate-100 dark:border-slate-800 overflow-hidden"
+                      className="border-t border-[var(--border)] overflow-hidden"
                     >
                       <div className="p-6 space-y-6">
                         {essayQs.map((q) => {
@@ -208,7 +208,7 @@ export default function AdminGradingPage() {
                           return (
                             <div
                               key={q.questionId}
-                              className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-700 p-5 space-y-4"
+                              className="bg-[var(--muted)] rounded-2xl border border-[var(--border)] p-5 space-y-4"
                             >
                               <div className="flex items-start gap-3">
                                 <span className="text-[9px] font-black text-amber-600 bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20 px-2.5 py-1 rounded-lg uppercase tracking-wider flex-shrink-0">
@@ -221,14 +221,14 @@ export default function AdminGradingPage() {
                                       <Clock className="w-3 h-3" /> استغرق {q.timeSpent} ثانية
                                     </span>
                                   </p>
-                                  <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-4 font-bold text-sm text-slate-800 dark:text-slate-300 leading-relaxed whitespace-pre-wrap min-h-[80px]">
+                                  <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 font-bold text-sm text-slate-800 dark:text-slate-300 leading-relaxed whitespace-pre-wrap min-h-[80px]">
                                     {q.answer}
                                   </div>
                                 </div>
                               </div>
 
                               {/* Grading */}
-                              <div className="flex items-center gap-4 pt-2 border-t border-slate-100 dark:border-slate-700">
+                              <div className="flex items-center gap-4 pt-2 border-t border-[var(--border)]">
                                 <div className="flex items-center gap-3">
                                   <label className="text-[10px] font-black text-slate-400 uppercase">الدرجة</label>
                                   <input
@@ -238,7 +238,7 @@ export default function AdminGradingPage() {
                                     onChange={(e) =>
                                       setPointsMap((prev) => ({ ...prev, [key]: +e.target.value }))
                                     }
-                                    className="w-20 h-10 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 text-center font-black text-base text-slate-900 dark:text-white outline-none focus:border-primary"
+                                    className="w-20 h-10 rounded-xl bg-[var(--card)] border-2 border-[var(--border)] text-center font-black text-base text-[var(--foreground)] outline-none focus:border-primary"
                                   />
                                 </div>
                                 <Button

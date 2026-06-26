@@ -20,23 +20,14 @@ export function ThemeToggle() {
 
   const toggleTheme = () => {
     const nextTheme = isDark ? "light" : "dark";
-    
-    // Add transition class
+
+    // Add transition class for smooth color animation
     document.documentElement.classList.add("theme-transition");
-    
-    // Force set theme on next-themes
+
+    // Let next-themes manage the DOM — it is the single source of truth
     setTheme(nextTheme);
-    
-    // Manual backup to guarantee immediate change
-    if (nextTheme === "dark") {
-      document.documentElement.classList.add("dark");
-      document.documentElement.setAttribute("data-theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      document.documentElement.setAttribute("data-theme", "light");
-    }
-    
-    // Remove transition class after animation
+
+    // Remove transition class after animation completes
     setTimeout(() => {
       document.documentElement.classList.remove("theme-transition");
     }, 500);
@@ -47,7 +38,7 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={toggleTheme}
-      className="relative w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-800 overflow-hidden"
+      className="relative w-10 h-10 rounded-xl bg-[var(--muted)] hover:bg-[var(--accent)] transition-all border border-[var(--border)] overflow-hidden"
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
