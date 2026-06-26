@@ -188,18 +188,18 @@ export function AdminSidebar() {
         <div className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[30%] bg-primary/10 blur-[80px] rounded-full pointer-events-none" />
 
         <div className="relative p-8 border-b border-white/5 flex flex-col gap-6">
-           <div className="flex items-center justify-between">
-              <Link href="/admin" className="flex items-center gap-3 group">
-                 <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/40 group-hover:scale-110 transition-transform duration-300">
-                   <LayoutDashboard className="w-5 h-5" />
-                 </div>
-                 <div className="flex flex-col">
-                   <span className="text-xl font-black text-white leading-tight tracking-tight uppercase">Dashboard</span>
-                   <span className="text-[10px] text-primary font-bold uppercase tracking-widest leading-none">Admin Panel</span>
-                 </div>
-              </Link>
-              <ThemeToggle />
-           </div>
+            <div className="flex items-center justify-between">
+               <Link href="/admin" className="flex items-center gap-3 group transition-transform hover:scale-105 active:scale-95">
+                  <div className="relative w-16 h-16 rounded-2xl bg-white flex items-center justify-center shadow-lg shadow-primary/20 overflow-hidden">
+                    <img src="/logo.png" alt="Logo" className="w-full h-full object-contain p-1.5" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-xl font-black text-white leading-tight tracking-tight uppercase">المسؤول</span>
+                    <span className="text-[10px] text-primary font-bold uppercase tracking-widest leading-none">Admin Control</span>
+                  </div>
+               </Link>
+               <ThemeToggle />
+            </div>
 
            {/* Quick Search & Notifications */}
            <div className="flex items-center gap-2">

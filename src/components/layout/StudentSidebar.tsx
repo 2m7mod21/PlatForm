@@ -106,11 +106,16 @@ export function StudentSidebar() {
         isOpen ? "translate-x-0" : (isRTL ? "translate-x-full lg:translate-x-0" : "-translate-x-full lg:translate-x-0")
       )}>
         {/* Logo Section */}
-        <div className={cn("p-8 pb-4 flex flex-col items-center overflow-hidden transition-all duration-500", isPlatformSidebarCollapsed && "p-4")}>
-          <div className="flex flex-col items-center gap-2 group cursor-default">
-            <div className="relative text-[var(--foreground)] dark:text-white flex flex-col items-center select-none overflow-hidden transition-all duration-300">
-              <span className={cn("text-[34px] font-black leading-tight drop-shadow-xl tracking-normal transition-all duration-500", isPlatformSidebarCollapsed && "text-[18px]")}>مستر</span>
-              <span className={cn("text-[28px] font-black leading-none -mt-2 drop-shadow-lg transition-all duration-500", isPlatformSidebarCollapsed && "text-[14px] -mt-1")}>مسعود شوقي</span>
+        <Link href="/dashboard" className={cn("p-8 pb-4 flex flex-col items-center overflow-hidden transition-all duration-500", isPlatformSidebarCollapsed && "p-4")}>
+          <div className="flex flex-col items-center gap-2 group cursor-pointer transition-transform hover:scale-105 active:scale-95">
+            <div className="relative flex flex-col items-center select-none overflow-hidden transition-all duration-300">
+               <Image 
+                 src="/logo.png" 
+                 alt="منصة عيون الصقر" 
+                 width={isPlatformSidebarCollapsed ? 48 : 160} 
+                 height={isPlatformSidebarCollapsed ? 48 : 160} 
+                 className="object-contain transition-all duration-500 rounded-2xl shadow-xl shadow-primary/10"
+               />
             </div>
             {!isPlatformSidebarCollapsed && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center">
@@ -121,7 +126,7 @@ export function StudentSidebar() {
               </motion.div>
             )}
           </div>
-        </div>
+        </Link>
 
         {/* Navigation Items */}
         <div className="flex-1 overflow-y-auto px-4 py-4 custom-scrollbar space-y-2">
