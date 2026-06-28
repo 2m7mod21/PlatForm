@@ -167,7 +167,8 @@ export function ExamPlayer({
 
   // ── Submit ─────────────────────────────────────────────────────────────
   const handleSubmit = useCallback(async () => {
-    if (submittedRef.current || isSubmitting) return;
+    // Use ref as the main guard — NOT isSubmitting state (which causes re-render loops)
+    if (submittedRef.current) return;
     submittedRef.current = true;
     setIsSubmitting(true);
 
@@ -199,11 +200,10 @@ export function ExamPlayer({
         clearClientCache(buildScopedCacheKey("exam_results", user.id));
       }
 
-      // Cleanup persistence
-      await clearExamProgressAction(quizId);
+      // Fire-and-forget: clear Redis progress without blocking redirect
+      clearExamProgressAction(quizId).catch(() => {});
 
-
-      // Redirect to results
+      // Redirect immediately to results
       router.push(
         `/quizzes/${quizId}/results${result.attemptId ? `?attemptId=${result.attemptId}` : ""}`,
       );
@@ -213,7 +213,9 @@ export function ExamPlayer({
       submittedRef.current = false;
       setIsSubmitting(false);
     }
-  }, [quizId, answers, isSubmitting, router, onComplete, captureCurrentQuestionTime, user?.id]);
+  // removed isSubmitting from deps intentionally — submittedRef.current is the guard
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quizId, answers, router, onComplete, captureCurrentQuestionTime, user?.id]);
 
   useEffect(() => {
     if (loading || questions.length === 0) return;
@@ -223,7 +225,7 @@ export function ExamPlayer({
         const isLocked = await isExamLockedAction(quizId);
         if (isLocked) {
             isLockedRef.current = true;
-            if (!submittedRef.current && !isSubmitting) {
+            if (!submittedRef.current) {
                 toast.error("لقد قمت بمغادرة الاختبار مسبقاً وتم إغلاقه.");
                 handleSubmit();
             }
@@ -245,9 +247,12 @@ export function ExamPlayer({
 
     initPersistence();
 
-    // 3. Setup Timer Interval
+    // 3. Setup Timer Interval — stable interval, reads submittedRef directly (no re-mounts)
     const timerId = setInterval(() => {
-      if (submittedRef.current) return;
+      if (submittedRef.current) {
+        clearInterval(timerId);
+        return;
+      }
       setTimeLeft(prev => {
           if (prev <= 1) {
               clearInterval(timerId);
@@ -262,7 +267,9 @@ export function ExamPlayer({
     }, 1000);
 
     return () => clearInterval(timerId);
-  }, [loading, questions.length, quizId, quizInfo?.duration, propsDuration, handleSubmit, isSubmitting]);
+  // handleSubmit is stable (no isSubmitting dep) — safe to include
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, questions.length, quizId, quizInfo?.duration, propsDuration, handleSubmit]);
 
   // --- Automatic Periodic Save ---
   useEffect(() => {

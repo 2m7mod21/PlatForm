@@ -14,7 +14,8 @@ import { readClientCache, writeClientCache, buildScopedCacheKey } from "@/lib/cl
 import { getExamResultsAction, ExamResultsPayload, ExamResultRow, invalidateExamResultsCache } from "@/app/actions/exam-results";
 import { RefreshCw } from "lucide-react";
 
-const RESULTS_SWR_TTL_MS = 60 * 1000; // 60s polling
+// SWR window: 24 hours — cache is invalidated by events (quiz submission)
+const RESULTS_SWR_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function ExamResultsPageClient({ initialData }: { initialData: ExamResultsPayload | null }) {
   const { profile } = useAuth();
@@ -67,14 +68,6 @@ export function ExamResultsPageClient({ initialData }: { initialData: ExamResult
       }
       void fetchResults(!cached.data);
     }
-
-    const intervalId = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void fetchResults(true);
-      }
-    }, RESULTS_SWR_TTL_MS);
-
-    return () => clearInterval(intervalId);
   }, [profile, initialData, fetchResults, cacheKey]);
 
   const filtered = attempts.filter((a) => {

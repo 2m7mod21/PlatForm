@@ -23,8 +23,8 @@ import { getMyCoursesDataAction } from "@/app/actions/my-courses";
 import { buildScopedCacheKey, readClientCache, writeClientCache } from "@/lib/client-cache";
 import type { EnrolledCourse, MyCoursesCachePayload } from "@/lib/student-course-types";
 
-// SWR stale threshold (5 minutes)
-const MY_COURSES_SWR_TTL_MS = 5 * 60 * 1000;
+// SWR stale threshold (24 hours)
+const MY_COURSES_SWR_TTL_MS = 24 * 60 * 60 * 1000;
 
 type ProgressRow = {
   course_id: string;

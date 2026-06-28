@@ -43,7 +43,7 @@ const PROTECTED_PATHS = [
 const ADMIN_PATHS = ["/admin"];
 
 // Routes that authenticated users should NOT access
-const AUTH_ONLY_PATHS = ["/login", "/register", "/admin-login"];
+const AUTH_ONLY_PATHS = ["/login", "/register"];
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -83,7 +83,7 @@ export function middleware(req: NextRequest) {
 
   // Redirect unauthenticated users from protected paths
   const isProtected = PROTECTED_PATHS.some((p) => pathname.startsWith(p));
-  const isAdmin = ADMIN_PATHS.some((p) => pathname.startsWith(p));
+  const isAdmin = ADMIN_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   if ((isProtected || isAdmin) && !hasSession) {
     const loginUrl = isAdmin

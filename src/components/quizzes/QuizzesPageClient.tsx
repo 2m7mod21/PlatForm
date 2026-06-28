@@ -20,7 +20,8 @@ import { readClientCache, writeClientCache, buildScopedCacheKey } from "@/lib/cl
 import { getQuizzesDataAction, QuizzesPayload, QuizItem, invalidateQuizzesCache } from "@/app/actions/quizzes-data";
 import { RefreshCw } from "lucide-react";
 
-const QUIZZES_SWR_TTL_MS = 60 * 1000; // 60s polling
+// SWR window: 24 hours — cache is invalidated by events (quiz submission, admin edits)
+const QUIZZES_SWR_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function QuizzesPageClient({ initialData }: { initialData: QuizzesPayload | null }) {
   const { profile } = useAuth();
@@ -67,14 +68,6 @@ export function QuizzesPageClient({ initialData }: { initialData: QuizzesPayload
       }
       void fetchQuizzes(!cached.data);
     }
-
-    const intervalId = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void fetchQuizzes(true);
-      }
-    }, QUIZZES_SWR_TTL_MS);
-
-    return () => clearInterval(intervalId);
   }, [profile, initialData, fetchQuizzes, cacheKey]);
 
   // Keep original logic where we might filter out taken exams depending on requirements,

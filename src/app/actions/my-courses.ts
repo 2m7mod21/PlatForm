@@ -6,8 +6,8 @@ import type { MyCoursesCachePayload } from "@/lib/student-course-types";
 
 // Long TTL: 24 hours in Redis — invalidated explicitly on course add/delete/purchase
 const MY_COURSES_REDIS_TTL = 86400;
-// SWR threshold: data older than 5 minutes triggers background refresh on the client
-const MY_COURSES_SWR_TTL_MS = 5 * 60 * 1000;
+// SWR threshold: data older than 24 hours triggers background refresh on the client
+const MY_COURSES_SWR_TTL_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Returns the Redis key for a student's My Courses cache.

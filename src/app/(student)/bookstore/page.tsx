@@ -2,7 +2,7 @@ import BookstorePageClient from "@/components/bookstore/BookstorePageClient";
 import { createPublicClient } from "@/lib/supabase/public";
 import { redis, buildCacheKey, DEFAULT_CACHE_TTL } from "@/lib/redis";
 
-export const revalidate = 3600; // 1 hour
+export const revalidate = 86400; // 24 hours — rely on event-driven invalidation
 
 interface Book {
   id: string;
@@ -28,7 +28,7 @@ interface BookstoreCachePayload {
 
 async function getInitialBookstoreData(): Promise<BookstoreCachePayload> {
   const cacheKey = buildCacheKey("public", "bookstore", "initial");
-  const STALE_AFTER = 60; // 1 minute freshness window
+  const STALE_AFTER = 86400; // 24 hours freshness window — invalidated by admin events
 
   if (redis) {
     try {
@@ -74,7 +74,7 @@ async function getFreshBooksAndCache(cacheKey: string): Promise<BookstoreCachePa
 
   if (redis) {
     try {
-      await redis.set(cacheKey, result, { ex: DEFAULT_CACHE_TTL });
+      await redis.set(cacheKey, result, { ex: 86400 }); // 24 hours TTL
       console.log("✅ Bookstore Redis cache updated");
     } catch (err) {
       console.error("Redis set error in Bookstore:", err);
