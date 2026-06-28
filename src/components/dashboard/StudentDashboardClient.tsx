@@ -338,9 +338,13 @@ export default function StudentDashboardClient({
 
     // Only fetch fresh data if:
     // 1. No data at all (nothing cached and no server data)
-    // 2. Cache is older than 2 minutes (stale)
-    const cacheAgeMs = cached.updatedAt ? Date.now() - cached.updatedAt : Infinity;
-    const shouldFetch = !bestData || cacheAgeMs > 60 * 1000; // Fetch if older than 60 seconds
+    // 2. Cache is older than 60 seconds (stale)
+    let shouldFetch = !bestData;
+    if (bestData) {
+      const ageMs = cached.updatedAt ? (Date.now() - cached.updatedAt) : (Date.now() - (bestData.fetchedAt || 0));
+      shouldFetch = ageMs > 60 * 1000; // Fetch if older than 60 seconds
+    }
+
     if (shouldFetch) {
       void fetchDashboardData();
     } else {

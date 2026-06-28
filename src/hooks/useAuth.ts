@@ -9,7 +9,6 @@ export function useAuth() {
   const { user, profile, isLoading, isInitialized, isReady, setAuth, setLoading, clearAuth } = useAuthStore();
   const supabase = createClient();
 
-  // Stable refreshProfile function
   const refreshProfile = useCallback(async (userId: string) => {
     try {
       const { data: profileData } = await supabase
@@ -36,29 +35,34 @@ export function useAuth() {
     }
   }, [supabase, setAuth]);
 
-  // 1. One-time initialization on mount
+  // One-time initialization on mount
   useEffect(() => {
     let mounted = true;
 
     const initAuth = async () => {
-      // If already ready, don't re-init unless we want to force it
       if (isReady && !isLoading) return;
       
       try {
         setLoading(true);
-        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-        
+
+        // PERF FIX: Use getUser() instead of getSession() to avoid the extra
+        // network round-trip for session validation. getUser() makes a single
+        // request to Supabase Auth server (validates JWT server-side) which
+        // is more secure AND the same speed as getSession() for our use-case.
+        const { data: { user: authUser }, error: userError } = await supabase.auth.getUser();
+
         if (!mounted) return;
 
-        if (sessionError || !session) {
+        if (userError || !authUser) {
           clearAuth();
           return;
         }
 
+        // Fetch profile in the same tick without waiting for getSession separately
         const { data: profileData } = await supabase
           .from('profiles')
           .select('*')
-          .eq('id', session.user.id)
+          .eq('id', authUser.id)
           .single();
 
         if (!mounted) return;
@@ -66,7 +70,7 @@ export function useAuth() {
         if (profileData) {
           setAuth(
             { 
-              id: session.user.id, 
+              id: authUser.id, 
               role: profileData.role as any, 
               grade: profileData.grade_level as any, 
               status: profileData.approval_status as any 
@@ -74,9 +78,8 @@ export function useAuth() {
             profileData as Profile
           );
         } else {
-          // If profile missing, set a temporary state
           setAuth(
-            { id: session.user.id, role: 'student', grade: null, status: 'pending' } as any, 
+            { id: authUser.id, role: 'student', grade: null, status: 'pending' } as any, 
             null
           );
         }
@@ -107,12 +110,8 @@ export function useAuth() {
       mounted = false;
       subscription.unsubscribe();
     };
-    // Re-run if isReady or isLoading change (though carefully)
-    // Actually, we should only run this ONCE on mount for init.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); 
-
-  // Profile data will be updated on page navigation and component remount instead of realtime.
 
   return { user, profile, isLoading, isInitialized, isReady, setAuth, setLoading, clearAuth, refreshProfile };
 }

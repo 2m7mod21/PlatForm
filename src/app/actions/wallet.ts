@@ -58,8 +58,8 @@ export async function getWalletDataAction(): Promise<WalletCachePayload | null> 
 
   // Fetch transactions
   const [paymentsResult, walletTxResult] = await Promise.all([
-    supabase.from("payments").select("*").eq("user_id", user.id),
-    supabase.from("wallet_transactions").select("*").eq("user_id", user.id)
+    supabase.from("payments").select("id, amount_egp, status, created_at, metadata").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100),
+    supabase.from("wallet_transactions").select("id, amount, type, description, created_at, metadata").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100)
   ]);
 
   const payments = paymentsResult.data || [];

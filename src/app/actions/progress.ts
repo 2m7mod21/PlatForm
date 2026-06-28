@@ -75,7 +75,7 @@ export async function getProgressDataAction(): Promise<ProgressPayload | null> {
     { data: recentLessons },
     { data: certsRes }
   ] = await Promise.all([
-    supabase.from('student_sessions').select('created_at, started_at, duration_minutes').eq('student_id', user.id).order('created_at', { ascending: false }),
+    supabase.from('student_sessions').select('created_at, duration_minutes').eq('student_id', user.id).order('created_at', { ascending: false }),
     supabase.from('video_views').select('created_at, content_id, content:lesson_contents(title, lesson:lessons(course_id, title, course:courses(title)))').eq('student_id', user.id).order('created_at', { ascending: false }),
     supabase.from('enrollments').select('course_id, progress_percent, course:courses(title, subject, thumbnail_url)').eq('student_id', user.id),
     supabase.from('student_course_progress').select('course_id, completed_contents, total_contents').eq('student_id', user.id),
@@ -161,7 +161,7 @@ export async function getProgressDataAction(): Promise<ProgressPayload | null> {
       at: q.submitted_at
     });
   });
-  activityTimeline.sort((a, b) => new Date(b.at).getTime() - new Date(a).getTime());
+  activityTimeline.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 
   const lastWatched = videoViews?.[0];
 

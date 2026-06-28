@@ -30,7 +30,6 @@ export async function getProfileDataAction(): Promise<ProfileDataPayload | null>
     try {
       const cached = await redis.get<ProfileDataPayload>(cacheKey);
       if (cached) {
-        console.log(`🚀 [Redis] Profile data cache HIT for student: ${user.id}`);
         return cached;
       }
     } catch (err) {
@@ -38,17 +37,16 @@ export async function getProfileDataAction(): Promise<ProfileDataPayload | null>
     }
   }
 
-  console.log(`📡 [Supabase] Profile data cache MISS for student: ${user.id}. Fetching...`);
-
   const { data: profile } = await supabase.from("profiles").select("grade_level").eq("id", user.id).single();
 
+  // PERF FIX: Merged two separate notification queries into one using .or()
+  // Reduced from 6 parallel queries to 5.
   const [
     enrollData,
     payData,
     walletData,
     certData,
-    directNotifs,
-    announcementNotifs
+    notifsResult,
   ] = await Promise.all([
     supabase
       .from('enrollments')
@@ -57,45 +55,43 @@ export async function getProfileDataAction(): Promise<ProfileDataPayload | null>
       .order('enrolled_at', { ascending: false }),
     supabase
       .from('payments')
-      .select('*')
+      .select('id, amount_egp, status, created_at, metadata')
       .eq('user_id', user.id)
-      .order('created_at', { ascending: false }),
+      .order('created_at', { ascending: false })
+      .limit(50),
     supabase
       .from('wallet_transactions')
       .select('id, amount, type, description, created_at')
       .eq('user_id', user.id)
-      .order('created_at', { ascending: false }),
+      .order('created_at', { ascending: false })
+      .limit(50),
     supabase
       .from('certificates')
       .select('id, issued_at, course:courses(title)')
       .eq('student_id', user.id),
+    // Fetch direct notifications + global announcements in ONE query
     supabase
       .from('notifications')
-      .select('id, type, title_ar, body_ar, action_url, created_at, metadata')
-      .eq('user_id', user.id)
+      .select('id, type, title_ar, body_ar, action_url, created_at, metadata, user_id')
+      .or(`user_id.eq.${user.id},and(user_id.is.null,type.eq.announcement)`)
       .order('created_at', { ascending: false })
-      .limit(20),
-    supabase
-      .from('notifications')
-      .select('id, type, title_ar, body_ar, action_url, created_at, metadata')
-      .is('user_id', null)
-      .eq('type', 'announcement')
-      .order('created_at', { ascending: false })
-      .limit(20)
+      .limit(40),
   ]);
 
-  const visibleAnnouncements = (announcementNotifs.data || []).filter((item: any) => {
+  // Filter announcements by grade level on the application side
+  const visibleNotifications = (notifsResult.data || []).filter((item: any) => {
+    if (item.user_id) return true; // direct notification — always show
     const gradeTarget = item.metadata?.grade_level;
     return !gradeTarget || gradeTarget === profile?.grade_level;
   });
 
-  const realNotifications = [...(directNotifs.data || []), ...visibleAnnouncements].map((item: any) => ({
+  const realNotifications = visibleNotifications.map((item: any) => ({
     id: item.id,
     type: item.type,
     title: item.title_ar,
     body: item.body_ar || 'بدون تفاصيل إضافية',
     date: item.created_at,
-    iconKey: item.type, // Map on client
+    iconKey: item.type,
     actionUrl: item.action_url || null,
   }));
 
@@ -136,7 +132,6 @@ export async function getProfileDataAction(): Promise<ProfileDataPayload | null>
 
   if (redis) {
     try {
-      // Cache for 24 hours
       await redis.set(cacheKey, payload, { ex: 86400 });
     } catch (err) {
       console.error("[Redis] Profile data write error:", err);
@@ -151,7 +146,6 @@ export async function invalidateProfileCache(userId: string) {
   try {
     const cacheKey = await buildProfileKey(userId);
     await redis.del(cacheKey);
-    console.log(`🗑️ Invalidated profile data cache for student: ${userId}`);
     revalidatePath("/profile");
   } catch (error) {
     console.error("Profile data cache invalidation error:", error);

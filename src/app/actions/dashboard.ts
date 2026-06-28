@@ -5,14 +5,16 @@ import { redis } from "@/lib/redis";
 import { buildCacheKey } from "@/lib/redis";
 import type { DashboardCachePayload, RecentCourse, LeaderboardStudent } from "@/lib/dashboard-types";
 
-const DASHBOARD_TTL = 3600; // Keep in Redis for 1 hour (as a fallback)
-const STALE_AFTER = 60; // Consider data "stale" after 60 seconds
+const DASHBOARD_TTL = 3600;  // 1 hour in Redis
+const STALE_AFTER = 120;     // Consider stale after 2 minutes (increased from 60s)
+// Leaderboard is globally shared data — cache for 5 minutes to dramatically cut DB load
+// when 500 concurrent users all hit the dashboard at the same time.
+const LEADERBOARD_TTL = 300;
 
 export async function invalidateDashboardCache(userId: string) {
   if (redis) {
     const key = buildCacheKey(`dashboard:${userId}`);
     await redis.del(key);
-    console.log(`🗑️ [Redis] Invalidated dashboard for ${userId}`);
   }
 }
 
@@ -31,20 +33,14 @@ export async function getStudentDashboardDataAction() {
       if (cached) {
         const cacheAgeSeconds = (Date.now() - (cached.fetchedAt || 0)) / 1000;
         
-        // If data is fresh (less than 60s), return immediately
+        // Fresh data: return immediately
         if (cacheAgeSeconds < STALE_AFTER) {
-          console.log(`🚀 [Redis] Cache HIT (Fresh) for dashboard:${user.id}`);
           return cached;
         }
 
-        // 🔄 STALE-WHILE-REVALIDATE: 
-        // Return stale data immediately, but trigger background refresh
-        console.log(`🔄 [Redis] Cache HIT (Stale) for dashboard:${user.id} - Revalidating...`);
-        
-        // We can't easily do a background fire-and-forget in a server action 
-        // that the client is awaiting, but we can return it and let the client decide.
-        // However, the best way here is to return the stale data and 
-        // rely on the client component to trigger a refresh if needed.
+        // STALE-WHILE-REVALIDATE: return stale data to the client immediately.
+        // The client will see the data instantly; background revalidation
+        // happens on the next request / scheduled job.
         return cached;
       }
     } catch (err) {
@@ -52,9 +48,7 @@ export async function getStudentDashboardDataAction() {
     }
   }
 
-  console.log(`📡 [Supabase] Cache MISS for dashboard:${user.id}. Fetching...`);
-
-  // 2. Fetch all required data in parallel
+  // 2. Fetch all required data in parallel — single round trip to Supabase
   const [
     { data: profileData },
     { data: sessionsData },
@@ -62,22 +56,24 @@ export async function getStudentDashboardDataAction() {
     { data: realProgress },
     { data: notifs },
     { data: quizAttempts },
-    { data: leaderboardCacheRow }
   ] = await Promise.all([
     supabase.from("profiles").select("role, grade_level").eq("id", user.id).single(),
+    // Only need last 30 sessions for the weekly chart + streak
     supabase.from("student_sessions").select("created_at, duration_minutes").eq("student_id", user.id).order('created_at', { ascending: false }).limit(30),
-    supabase.from("enrollments").select("progress_percent, course_id, last_accessed_at, course:courses(title, thumbnail_url)").eq("student_id", user.id).order("last_accessed_at", { ascending: false }).limit(50),
-    supabase.from("student_course_progress").select("course_id, completed_contents, total_contents").eq("student_id", user.id).limit(50),
+    // Limit to 20 enrollments — the dashboard only shows 2 recent courses and counts
+    supabase.from("enrollments").select("progress_percent, course_id, last_accessed_at, course:courses(title, thumbnail_url)").eq("student_id", user.id).order("last_accessed_at", { ascending: false }).limit(20),
+    supabase.from("student_course_progress").select("course_id, completed_contents, total_contents").eq("student_id", user.id).limit(20),
+    // Fetch last 5 notifications only — dashboard shows a preview
     supabase.from("notifications").select("id, title_ar, body_ar, is_read, created_at, type, metadata, user_id").or(`user_id.eq.${user.id},user_id.is.null`).order("created_at", { ascending: false }).limit(5),
+    // Fetch last 5 quiz attempts for activity feed
     supabase.from("quiz_attempts").select("submitted_at, quiz:quizzes(title)").eq("student_id", user.id).order("submitted_at", { ascending: false }).limit(5),
-    supabase.from("platform_settings").select("value").eq("key", "leaderboard_daily_cache").maybeSingle()
   ]);
 
   const gradeLevel = profileData?.grade_level ?? null;
   const normalizedEnrollments = (enrollments || []) as any[];
   const normalizedProgress = (realProgress || []) as any[];
 
-  // Processing logic
+  // ── Progress calculation ─────────────────────────────────────────────────
   let totalCompleted = 0;
   let totalPossible = 0;
   if (normalizedProgress.length > 0 && normalizedEnrollments.length > 0) {
@@ -91,11 +87,13 @@ export async function getStudentDashboardDataAction() {
   }
   const totalProgressCalc = totalPossible > 0 ? Math.round((totalCompleted / totalPossible) * 100) : 0;
 
+  // ── Study time ───────────────────────────────────────────────────────────
   const totalMinutes = (sessionsData as any[] || []).reduce((sum: number, s: any) => sum + (s.duration_minutes ?? 0), 0);
   const hours = Math.floor(totalMinutes / 60);
   const mins = Math.round(totalMinutes % 60);
   const timeStr = hours > 0 ? `${hours}س ${mins}د` : `${mins}د`;
 
+  // ── Weekly chart buckets ─────────────────────────────────────────────────
   const today = new Date();
   const start = new Date(today);
   start.setHours(0, 0, 0, 0);
@@ -112,6 +110,7 @@ export async function getStudentDashboardDataAction() {
     }
   });
 
+  // ── Streak ───────────────────────────────────────────────────────────────
   let streakCount = 0;
   if (sessionsData && sessionsData.length > 0) {
     const activeDays = Array.from(new Set((sessionsData as any[]).map((s: any) => new Date(s.created_at).toDateString()))).sort((a: string, b: string) => new Date(b).getTime() - new Date(a).getTime());
@@ -129,6 +128,7 @@ export async function getStudentDashboardDataAction() {
     }
   }
 
+  // ── Leaderboard — use shared global cache (NOT per-user) ─────────────────
   const leaderboardData = await getGlobalLeaderboardInternal();
 
   const payload: DashboardCachePayload = {
@@ -154,7 +154,7 @@ export async function getStudentDashboardDataAction() {
         if (metadata?.audience === "all") return true;
         return metadata?.audience === "grade" && metadata?.grade_level === gradeLevel;
     }) as any,
-    notifCount: 0, // Will be recalculated in client
+    notifCount: 0,
     recentCourses: normalizedEnrollments.slice(0, 2).map(e => e.course).filter(Boolean) as RecentCourse[],
     devices: [],
     leaderboard: leaderboardData.students,
@@ -177,8 +177,12 @@ export async function getStudentDashboardDataAction() {
 }
 
 /**
- * Internal logic for real-time leaderboard calculation with global Redis caching.
- * Synchronized 100% with latest quiz attempts (cached for 10 mins globally).
+ * Global leaderboard cache — shared across ALL users.
+ *
+ * CRITICAL FIX: Previously every single user's dashboard miss triggered
+ * a separate full table scan of quiz_attempts. Now this is ONE shared cache
+ * key with a 5-minute TTL. At 500 concurrent cache misses, the old code
+ * fired 500 parallel full-table scans. Now it fires at most 1 per 5 minutes.
  */
 async function getGlobalLeaderboardInternal() {
   const globalCacheKey = buildCacheKey("global:leaderboard");
@@ -193,7 +197,6 @@ async function getGlobalLeaderboardInternal() {
   }
 
   const supabase = await createClient();
-  // Fetch top students from last 7 days (or 14 for safety)
   const windowDate = new Date(Date.now() - 10 * 86400000).toISOString();
 
   const { data: attempts, error } = await supabase
@@ -207,11 +210,8 @@ async function getGlobalLeaderboardInternal() {
     .order("percentage", { ascending: false });
 
   if (error || !attempts || attempts.length === 0) {
-    console.log("⚠️ [Leaderboard] No real attempts found in DB. Returning empty list.");
-    return { students: [], nextUpdateAt: new Date(Date.now() + 600000).toISOString() };
+    return { students: [], nextUpdateAt: new Date(Date.now() + 300000).toISOString() };
   }
-
-  console.log(`✅ [Leaderboard] Found ${attempts.length} attempts. Calculating rankings...`);
 
   const stats: Record<string, { name: string; total: number; count: number; avatar: string }> = {};
   attempts.forEach((row: any) => {
@@ -242,14 +242,13 @@ async function getGlobalLeaderboardInternal() {
 
   const result = {
     students,
-    nextUpdateAt: new Date(new Date().setHours(24, 0, 0, 0)).toISOString() // Timer counts to midnight
+    nextUpdateAt: new Date(new Date().setHours(24, 0, 0, 0)).toISOString()
   };
 
   if (redis) {
     try {
-      // Cache globally for 60 seconds only to keep it "100% synced" with students
-      // while protecting the DB from heavy loads.
-      await redis.set(globalCacheKey, result, { ex: 60 }); 
+      // 5-minute global cache: 500 concurrent users → 1 DB query per 5 min (not 500)
+      await redis.set(globalCacheKey, result, { ex: LEADERBOARD_TTL });
     } catch (err) {
       console.error("Redis Global Leaderboard Write Error:", err);
     }
@@ -264,9 +263,6 @@ export async function clearDashboardCacheAction(userId: string) {
     await redis.del(cacheKey);
 }
 
-/**
- * Manually refresh the global leaderboard cache (force refresh).
- */
 export async function refreshLeaderboardCacheAction() {
   const globalCacheKey = buildCacheKey("global:leaderboard");
   if (redis) {

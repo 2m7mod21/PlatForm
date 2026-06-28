@@ -275,7 +275,13 @@ async function verifyAdmin() {
 
   if (!user) throw new Error("Unauthorized");
 
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  // Use admin client for profile lookup — bypasses RLS, avoids extra auth round-trip
+  const admin = createAdminClient();
+  const { data: profile } = await admin
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
 
   if (!profile || !["admin", "super_admin"].includes(profile.role)) {
     throw new Error("Unauthorized: Admin access required");

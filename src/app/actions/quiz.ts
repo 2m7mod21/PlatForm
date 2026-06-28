@@ -227,55 +227,53 @@ export async function submitExamAction(
   revalidatePath(`/exam-results`);
   revalidatePath(`/quizzes/${quizId}/results`);
 
-  // Auto-mark as completed in lesson_progress if part of a course
+  // ── 6. Fetch lesson_contents ONCE — used for both progress + cache invalidation ──
+  let uniqueCourseIds: string[] = [];
   try {
     const { data: contents } = await admin
       .from('lesson_contents')
       .select('id, lesson_id, lessons!inner(course_id)')
       .eq('quiz_id', quizId);
-    
+
     if (contents && contents.length > 0) {
-      for (const content of contents) {
-        await admin
-          .from('lesson_progress')
-          .upsert({
-            student_id: user.id,
-            lesson_id: content.lesson_id,
-            content_id: content.id,
-            completed_at: new Date().toISOString()
-          }, { onConflict: 'student_id, content_id' });
-          
-        // Revalidate specifically for this course
-        if (content.lessons && (content.lessons as any).course_id) {
-          revalidatePath(`/courses/${(content.lessons as any).course_id}/learn`);
-        }
-      }
+      // Mark lesson progress for each linked content item
+      await Promise.all(
+        contents.map((content) =>
+          admin
+            .from('lesson_progress')
+            .upsert(
+              {
+                student_id: user.id,
+                lesson_id: content.lesson_id,
+                content_id: content.id,
+                completed_at: new Date().toISOString(),
+              },
+              { onConflict: 'student_id, content_id' }
+            )
+        )
+      );
+
+      const courseIds = contents
+        .map((c: any) => c.lessons?.course_id)
+        .filter(Boolean) as string[];
+      uniqueCourseIds = Array.from(new Set(courseIds));
+
+      uniqueCourseIds.forEach((courseId) =>
+        revalidatePath(`/courses/${courseId}/learn`)
+      );
     }
   } catch (err) {
     console.error("[EXAM] Progress update error:", err);
   }
 
-  // ── 6. Invalidate Caches ────────────────────────────────────────────────
+  // ── 7. Invalidate caches in parallel ────────────────────────────────────
   try {
     const { invalidateCourseLearnCache } = await import("./course-learn");
-    
-    // We need to fetch contents again if we want to be sure, or just move this logic up.
-    // Let's fetch it here to be safe and avoid scope issues.
-    const { data: contentsForCache } = await admin
-      .from('lesson_contents')
-      .select('lessons!inner(course_id)')
-      .eq('quiz_id', quizId);
-
-    const courseIds = (contentsForCache || [])
-      .map((c: any) => c.lessons?.course_id)
-      .filter(Boolean);
-    const uniqueCourseIds = Array.from(new Set(courseIds)) as string[];
-
     await Promise.all([
       invalidateQuizzesCache(user.id),
       invalidateExamResultsCache(user.id),
       invalidateProgressCache(user.id),
-      ...uniqueCourseIds.map(cid => invalidateCourseLearnCache(user.id, cid))
+      ...uniqueCourseIds.map((cid) => invalidateCourseLearnCache(user.id, cid)),
     ]);
   } catch (err) {
     console.error("[EXAM] Cache invalidation error:", err);

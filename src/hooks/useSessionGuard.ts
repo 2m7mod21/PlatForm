@@ -7,76 +7,75 @@ import { toast } from "sonner";
 /**
  * useSessionGuard
  *
- * Opens a Server-Sent Events connection to /api/auth/session-watch.
- * If the server reports that this session has been superseded by a newer login
- * (another device just signed in), the hook:
- *   1. Calls supabase.auth.signOut() to clear the local Supabase session.
- *   2. Calls DELETE /api/auth/session to clear the HttpOnly cookie.
- *   3. Shows a notification toast.
+ * Polls the stateless /api/auth/session-watch endpoint every 40 seconds.
+ * If another device logs in and invalidates this session's token:
+ *   1. Signs out of local Supabase.
+ *   2. Deletes the active HttpOnly session cookie.
+ *   3. Prompts the user with a toast message.
  *   4. Redirects to /login.
  *
- * This provides real-time single-active-session enforcement with a ~15 second
- * detection latency (the SSE poll interval).
- *
- * Place this hook inside any layout that wraps authenticated pages
- * (e.g. the student layout or a shared AuthGuard component).
+ * Polling prevents holding active open connections in Next.js which blocks serverless slots under load.
  */
 export function useSessionGuard(userId?: string | null) {
-  const eventSourceRef = useRef<EventSource | null>(null);
   const lockedOutRef = useRef(false);
 
   useEffect(() => {
     if (!userId) return;
 
-    // Only attach one listener at a time
-    if (eventSourceRef.current) return;
-
-    const es = new EventSource("/api/auth/session-watch");
-    eventSourceRef.current = es;
-
-    es.onmessage = async (event) => {
+    const checkSession = async () => {
+      if (lockedOutRef.current) return;
       try {
-        const payload = JSON.parse(event.data) as { event: string };
-
-        if (payload.event === "kicked" && !lockedOutRef.current) {
-          lockedOutRef.current = true;
-          es.close();
-          eventSourceRef.current = null;
-
-          // Sign out from Supabase locally
-          const supabase = createClient();
-          await supabase.auth.signOut();
-
-          // Clear the HttpOnly session cookie via our API route
-          await fetch("/api/auth/session", { method: "DELETE" });
-
-          // Show the required informational toast
-          toast.error(
-            "تم تسجيل الدخول إلى حسابك على جهاز آخر. تم تسجيل خروجك تلقائياً.",
-            {
-              duration: 8000,
-              id: "session-kicked",
-            }
-          );
-
-          // Redirect to login — use replace so back button won't return here
-          window.location.replace("/login?reason=session_conflict");
+        const res = await fetch("/api/auth/session-watch");
+        if (res.status === 401) {
+          // Token deleted or session expired
+          await performKick();
+          return;
         }
-      } catch {
-        // Ignore unparseable messages
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.kicked) {
+            await performKick();
+          }
+        }
+      } catch (err) {
+        console.warn("[SessionGuard] Session check failed, ignoring error.", err);
       }
     };
 
-    es.onerror = () => {
-      // EventSource automatically reconnects on network errors.
-      // If it fails permanently the user just stays logged in until next
-      // hard login — acceptable, no false logouts.
-      console.warn("[SessionGuard] SSE connection error – will retry.");
+    const performKick = async () => {
+      if (lockedOutRef.current) return;
+      lockedOutRef.current = true;
+
+      // Sign out from Supabase locally
+      const supabase = createClient();
+      await supabase.auth.signOut();
+
+      // Clear the HttpOnly session cookie via our API route
+      await fetch("/api/auth/session", { method: "DELETE" });
+
+      // Show the required informational toast
+      toast.error(
+        "تم تسجيل الدخول إلى حسابك على جهاز آخر. تم تسجيل خروجك تلقائياً.",
+        {
+          duration: 8000,
+          id: "session-kicked",
+        }
+      );
+
+      // Redirect to login — use replace so back button won't return here
+      window.location.replace("/login?reason=session_conflict");
     };
 
+    // Perform an initial check in 5 seconds
+    const initialCheck = setTimeout(checkSession, 5000);
+
+    // Poll every 40 seconds (saves database load and fits standard serverless constraints)
+    const intervalId = setInterval(checkSession, 40000);
+
     return () => {
-      es.close();
-      eventSourceRef.current = null;
+      clearTimeout(initialCheck);
+      clearInterval(intervalId);
     };
   }, [userId]);
 }

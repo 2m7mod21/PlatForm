@@ -132,22 +132,27 @@ export async function getForumFeedAction(
   }
 
   const questionIds = normalizedRows.map(q => q.id);
-  const userIds = [...new Set(normalizedRows.map(q => q.user_id).filter(Boolean))] as string[];
+  const questionUserIds = [...new Set(normalizedRows.map(q => q.user_id).filter(Boolean))] as string[];
 
-  const [{ data: answers }, { data: votes }, { data: profilesData }] = await Promise.all([
+  // Fetch answers AND votes in parallel first so we know answer authors too
+  const [{ data: answers }, { data: votes }] = await Promise.all([
     supabase.from("forum_answers").select("id, question_id, content, created_at, is_accepted, user_id").in("question_id", questionIds).order("is_accepted", { ascending: false }).order("created_at", { ascending: false }),
     supabase.from("forum_votes").select("question_id, user_id, vote_type").in("question_id", questionIds),
-    userIds.length > 0 ? supabase.from("profiles").select("id, full_name, grade_level, role, avatar_url").in("id", userIds) : Promise.resolve({ data: [] })
   ]);
 
+  // Collect ALL unique user IDs from both questions and answers in one set
   const answerRows = (answers || []) as any[];
   const answerUserIds = [...new Set(answerRows.map(a => a.user_id).filter(Boolean))] as string[];
-  const { data: answerProfilesData } = answerUserIds.length > 0 
-    ? await supabase.from("profiles").select("id, full_name, role, avatar_url").in("id", answerUserIds) 
+  const allUserIds = [...new Set([...questionUserIds, ...answerUserIds])];
+
+  // Fetch ALL profiles in ONE query instead of two sequential queries
+  const { data: allProfilesData } = allUserIds.length > 0
+    ? await supabase.from("profiles").select("id, full_name, grade_level, role, avatar_url").in("id", allUserIds)
     : { data: [] };
 
-  const profileMap = new Map((profilesData || []).map((p: any) => [p.id, p]));
-  const answerProfileMap = new Map((answerProfilesData || []).map((p: any) => [p.id, p]));
+  const profileMap = new Map((allProfilesData || []).map((p: any) => [p.id, p]));
+  // Answer profiles reuse the same map — no second query needed
+  const answerProfileMap = profileMap;
   const categoryMap = new Map((categoriesData || []).map((c: any) => [c.id, c]));
 
   const answersByQuestion = new Map<string, any[]>();

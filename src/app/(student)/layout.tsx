@@ -47,16 +47,13 @@ export default function StudentLayout({
   useDeviceTracker(user?.id);
 
   if (!isReady || authLoading) {
+    // Lightweight inline skeleton — avoids full-page spinner blocking interaction
     return (
-       <div className="fixed inset-0 bg-white dark:bg-[#020617] z-[100] flex flex-col items-center justify-center gap-6 animate-in fade-in duration-500 rtl" dir="rtl">
+       <div className="fixed inset-0 bg-white dark:bg-[#020617] z-[100] flex flex-col items-center justify-center gap-6 animate-in fade-in duration-300 rtl" dir="rtl">
           <div className="relative">
-             <div className="w-20 h-20 border-4 border-primary border-t-primary rounded-full animate-spin" />
-             <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-primary" />
+             <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
-          <div className="text-center space-y-2">
-             <h2 className="text-3xl font-black text-[var(--foreground)] tracking-tighter">أكاديمية مستر مسعود شوقي</h2>
-             <p className="text-slate-400 font-bold text-sm">جاري تهيئة بيئتك التعليمية...</p>
-          </div>
+          <p className="text-slate-400 font-bold text-sm animate-pulse">جاري تهيئة بيئتك التعليمية...</p>
        </div>
     );
   }
