@@ -344,7 +344,7 @@ export default function AdminBooksPage() {
         {activeTab === "books" && (
           <Button
             onClick={handleOpenAddBook}
-            className="h-12 px-6 rounded-2xl bg-primary hover:opacity-90 shadow-xl shadow-primary/20 gap-2 font-black transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="h-12 px-6 rounded-2xl bg-primary hover:opacity-90 shadow-sm gap-2 font-black transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
             <PlusCircle className="w-5 h-5" /> إضافة كتاب
           </Button>
@@ -867,7 +867,7 @@ export default function AdminBooksPage() {
       {/* ========== BOOK ADD/EDIT DIALOG ========== */}
       <Dialog open={bookDialogOpen} onOpenChange={setBookDialogOpen}>
         <DialogContent className="max-w-3xl p-0 overflow-hidden border-none shadow-2xl rounded-2xl bg-white dark:bg-slate-950 rtl">
-          <div className="h-1.5 bg-primary shadow-sm shadow-primary/50" />
+          <div className="h-1.5 bg-primary shadow-sm" />
           <div className="p-6">
             <DialogHeader className="mb-5 items-start">
               <DialogTitle className="text-2xl font-black text-[var(--foreground)] tracking-tight">

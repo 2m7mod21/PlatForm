@@ -121,7 +121,7 @@ export default function AdminSettingsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-3xl font-black text-[var(--foreground)] flex items-center gap-3">
-            <div className="p-2 bg-primary text-primary rounded-2xl shadow-lg shadow-primary/20">
+            <div className="p-2 bg-primary/10 text-primary rounded-2xl shadow-sm">
               <Settings className="w-8 h-8" />
             </div>
             إعدادات المنصة
@@ -134,7 +134,7 @@ export default function AdminSettingsPage() {
         <Button 
           onClick={handleSave} 
           disabled={saving}
-          className="h-14 px-8 bg-primary hover:opacity-90 text-primary font-black rounded-2xl shadow-xl shadow-primary/20 transition-all hover:scale-105 active:scale-95 gap-3 border-none"
+          className="h-14 px-8 bg-primary hover:opacity-90 text-white font-black rounded-2xl shadow-sm transition-all hover:scale-105 active:scale-95 gap-3 border-none"
         >
           {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
           حفظ التغييرات
@@ -151,7 +151,7 @@ export default function AdminSettingsPage() {
               className={cn(
                 "w-full flex items-center gap-3 px-6 py-4 rounded-2xl font-bold text-sm transition-all duration-300 text-right",
                 activeTab === tab.id 
-                  ? "bg-primary text-primary shadow-lg shadow-primary/20 translate-x-1" 
+                  ? "bg-primary text-white shadow-sm translate-x-1" 
                   : "bg-[var(--card)] text-[var(--muted-foreground)] hover:bg-slate-50 dark:hover:bg-slate-800 border border-[var(--border)]"
               )}
             >

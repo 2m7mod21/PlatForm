@@ -93,6 +93,17 @@ export function middleware(req: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  // ── Maintenance Mode ──────────────────────────────────────────────────────
+  // Set by savePlatformSettings server action via the `platform_maintenance` cookie.
+  // Admins (paths starting with /admin) are always allowed through.
+  const isMaintenancePage = pathname === "/maintenance";
+  const isMaintenanceOn = !!req.cookies.get("platform_maintenance");
+
+  if (isMaintenanceOn && !isAdmin && !isMaintenancePage) {
+    return NextResponse.redirect(new URL("/maintenance", req.url));
+  }
+  // ──────────────────────────────────────────────────────────────────────────
+
   return NextResponse.next();
 }
 

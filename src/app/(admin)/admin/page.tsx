@@ -268,7 +268,7 @@ export default function AdminDashboardPage() {
     return (
       <div className="min-h-[50vh] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-           <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin shadow-xl shadow-primary" />
+           <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin shadow-sm" />
            <p className="font-bold text-slate-500 animate-pulse">جاري تحميل بيانات لوحة التحكم...</p>
         </div>
       </div>
@@ -503,7 +503,7 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Quick Status Bar */}
-            <div className="bg-primary dark:bg-primary/20 rounded-2xl p-6 text-primary overflow-hidden relative group shadow-lg shadow-primary">
+            <div className="bg-primary dark:bg-primary/20 rounded-2xl p-6 text-primary overflow-hidden relative group shadow-sm">
                <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 blur-2xl group-hover:scale-150 transition-transform duration-700" />
                <h3 className="text-[9px] font-bold uppercase tracking-widest text-primary/80 mb-4 relative z-10 flex items-center gap-2 flex-row-reverse">
                  <Activity className="w-3.5 h-3.5 text-primary" />

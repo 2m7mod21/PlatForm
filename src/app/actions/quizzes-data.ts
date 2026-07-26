@@ -103,7 +103,7 @@ export async function getQuizzesDataAction(): Promise<QuizzesPayload | null> {
       .in("quiz_id", qData.map((q: any) => q.id)),
     supabase
       .from("quiz_attempts")
-      .select("id, quiz_id, total_score, max_score, percentage, is_passing")
+      .select("id, quiz_id, total_score, max_score, percentage")
       .eq("student_id", profile.id)
       .in("quiz_id", qData.map((q: any) => q.id)),
   ]);
@@ -122,6 +122,19 @@ export async function getQuizzesDataAction(): Promise<QuizzesPayload | null> {
   const merged: QuizItem[] = (qData || [])
     .map((q: any) => {
       const ps = q.passing_score || 50;
+      const attempt = attemptMap[q.id] || null;
+
+      let effort = null;
+      if (attempt) {
+        effort = {
+          id: attempt.id,
+          total_score: attempt.total_score || 0,
+          max_score: attempt.max_score || 0,
+          percentage: attempt.percentage || 0,
+          is_passing: (attempt.percentage || 0) >= ps,
+        };
+      }
+
       return {
         id: q.id,
         title_ar: q.title_ar,
@@ -132,11 +145,9 @@ export async function getQuizzesDataAction(): Promise<QuizzesPayload | null> {
         status: q.status,
         course_id: q.course_id,
         questionsCount: countMap[q.id] || 0,
-        attempt: attemptMap[q.id] || null,
+        attempt: effort,
       };
-    })
-    // Filter out quizzes that already have an attempt
-    .filter((q) => !q.attempt);
+    });
 
   const payload: QuizzesPayload = {
     quizzes: merged,

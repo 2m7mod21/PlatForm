@@ -88,6 +88,7 @@ export function ExamPlayer({
   const [questions, setQuestions] = useState<ExamQuestion[]>(propsQuestions || []);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const answersRef = useRef<Record<string, string>>({}); // stable ref so handleSubmit doesn't re-create on every answer change
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
   const [timeLeft, setTimeLeft] = useState((propsDuration || 30) * 60);
   const [warnings, setWarnings] = useState(0);
@@ -177,7 +178,8 @@ export function ExamPlayer({
     const total_time_seconds = Math.floor((Date.now() - startTimeRef.current) / 1000);
 
     try {
-      const result = await submitExamAction(quizId, answers, {
+      // Use answersRef.current so this callback is stable and doesn't depend on `answers` state
+      const result = await submitExamAction(quizId, answersRef.current, {
         total_time_seconds,
         time_per_question: timeSpentPerQuestion.current
       });
@@ -213,10 +215,13 @@ export function ExamPlayer({
       submittedRef.current = false;
       setIsSubmitting(false);
     }
-  // removed isSubmitting from deps intentionally — submittedRef.current is the guard
+  // answersRef.current is read at call-time, so `answers` is NOT a dep — this callback is now stable
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quizId, answers, router, onComplete, captureCurrentQuestionTime, user?.id]);
+  }, [quizId, router, onComplete, captureCurrentQuestionTime, user?.id]);
 
+  // ── Effect 1: Init persistence ONCE when questions are ready ──────────────
+  // This runs only once (or when quizId changes). It must NOT re-run on answer
+  // changes, which is why `answers` and `handleSubmit` are deliberately excluded.
   useEffect(() => {
     if (loading || questions.length === 0) return;
 
@@ -236,9 +241,10 @@ export function ExamPlayer({
         const saved = await getExamProgressAction(quizId);
         if (saved) {
             setAnswers(saved.answers);
+            answersRef.current = saved.answers;
             setTimeLeft(saved.timeLeft);
         } else {
-            // First time starting - set initial time
+            // First time starting — set initial time
             const durationSeconds = (quizInfo?.duration || propsDuration || 30) * 60;
             setTimeLeft(durationSeconds);
             await saveExamProgressAction(quizId, {}, durationSeconds);
@@ -246,8 +252,15 @@ export function ExamPlayer({
     }
 
     initPersistence();
+  // handleSubmit is stable (no `answers` dep). quizInfo?.duration & propsDuration
+  // don't change mid-exam. This effect intentionally runs only on mount/quizId change.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, questions.length, quizId]);
 
-    // 3. Setup Timer Interval — stable interval, reads submittedRef directly (no re-mounts)
+  // ── Effect 2: Timer — runs once, never re-mounts on answer changes ─────────
+  useEffect(() => {
+    if (loading || questions.length === 0) return;
+
     const timerId = setInterval(() => {
       if (submittedRef.current) {
         clearInterval(timerId);
@@ -267,19 +280,20 @@ export function ExamPlayer({
     }, 1000);
 
     return () => clearInterval(timerId);
-  // handleSubmit is stable (no isSubmitting dep) — safe to include
+  // handleSubmit is now stable (no `answers` dep) — safe to include without re-mounts
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, questions.length, quizId, quizInfo?.duration, propsDuration, handleSubmit]);
+  }, [loading, questions.length, quizId, handleSubmit]);
 
-  // --- Automatic Periodic Save ---
+  // ── Effect 3: Periodic save (debounced) — uses answersRef to avoid issues ──
   useEffect(() => {
     if (loading || questions.length === 0 || isSubmitting || submittedRef.current) return;
     
     const saveToRedis = async () => {
-        await saveExamProgressAction(quizId, answers, timeLeft);
+        // Use answersRef.current so we always save the latest answers
+        await saveExamProgressAction(quizId, answersRef.current, timeLeft);
     };
 
-    const debounce = setTimeout(saveToRedis, 5000); // Save every 5 seconds of inactivity
+    const debounce = setTimeout(saveToRedis, 5000);
     return () => clearTimeout(debounce);
   }, [answers, timeLeft, quizId, loading, questions.length, isSubmitting]);
 
@@ -324,7 +338,11 @@ export function ExamPlayer({
   // ── Answer helpers ─────────────────────────────────────────────────────
   const setAnswer = (val: string) => {
     if (!currentQ) return;
-    setAnswers((prev) => ({ ...prev, [currentQ.id]: val }));
+    setAnswers((prev) => {
+      const next = { ...prev, [currentQ.id]: val };
+      answersRef.current = next;
+      return next;
+    });
   };
 
   const toggleFlag = () => {
@@ -342,45 +360,26 @@ export function ExamPlayer({
 
   if (loading) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center p-20 bg-[#080B14]">
-        <Loader2 className="w-10 h-10 animate-spin text-blue-500 mb-4" />
-        <p className="text-white font-black text-[10px] animate-pulse tracking-widest uppercase">جاري تحميل الاختبار...</p>
-      </div>
-    );
-  }
-
-  if (questions.length === 0) {
-    return (
-      <div className="flex-1 flex flex-col items-center justify-center p-20 bg-[#080B14] text-center">
-        <AlertTriangle className="w-12 h-12 text-amber-500 mb-6" />
-        <h2 className="text-xl font-black text-white mb-2">لا توجد أسئلة مضافة</h2>
-        <p className="text-slate-400 text-xs font-bold leading-relaxed">يرجى التواصل مع الإدارة للتأكد من مراجعة هذا الاختبار.</p>
-      </div>
-    );
-  }
-
-  if (isSubmitting) {
-    return (
-      <div className="flex-1 flex flex-col items-center justify-center p-20 bg-[#080B14]">
-        <Loader2 className="w-10 h-10 animate-spin text-blue-500 mb-4" />
-        <p className="text-white font-black text-[10px] animate-pulse tracking-widest uppercase">جاري تسليم وتصحيح الاختبار...</p>
+      <div className="flex-1 flex flex-col items-center justify-center p-20 bg-[var(--background)]">
+        <Loader2 className="w-10 h-10 animate-spin text-blue-600 mb-4" />
+        <p className="text-[var(--foreground)] font-black text-xs animate-pulse tracking-widest uppercase">جاري تحميل الاختبار...</p>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 bg-[#F8FAFC] dark:bg-slate-950 flex flex-col rtl relative overflow-hidden" dir="rtl">
+    <div className="flex-1 bg-[var(--background)] flex flex-col rtl relative overflow-hidden" dir="rtl">
       {/* ── Header ── */}
-      <header className="sticky top-0 z-50 bg-[var(--card)] supports-[backdrop-filter]:bg-white/85 supports-[backdrop-filter]:backdrop-blur-md border-b border-[var(--border)] h-16 flex items-center px-4 md:px-6 justify-between gap-4 shadow-sm shrink-0">
+      <header className="sticky top-0 z-50 bg-[var(--card)] supports-[backdrop-filter]:bg-[var(--card)]/85 supports-[backdrop-filter]:backdrop-blur-md border-b border-[var(--border)] h-16 flex items-center px-4 md:px-6 justify-between gap-4 shadow-sm shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-blue-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/20">
+          <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-600/20">
             <BookOpen className="w-5 h-5 text-white" />
           </div>
           <div className="min-w-0 text-right">
             <h1 className="text-xs font-black text-[var(--foreground)] leading-tight truncate max-w-[150px] md:max-w-sm">
               {quizInfo?.title || propsTitle}
             </h1>
-            <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest leading-none mt-1">
+            <p className="text-[9px] text-[var(--muted-foreground)] font-black uppercase tracking-widest leading-none mt-1">
               سؤال {currentIdx + 1} من {questions.length}
             </p>
           </div>
@@ -394,30 +393,30 @@ export function ExamPlayer({
             </div>
           )}
           <div className={cn(
-              "flex items-center gap-2 px-4 py-2 rounded-xl font-black text-xs tabular-nums border",
+              "flex items-center gap-2 px-4 py-2 rounded-xl font-black text-xs tabular-nums border transition-colors",
               timeLeft < 120
                 ? "bg-rose-50 dark:bg-rose-500/10 text-rose-600 border-rose-100 dark:border-rose-500/20 animate-pulse"
-                : "bg-[var(--muted)] text-slate-700 dark:text-white border-[var(--border)]",
+                : "bg-[var(--muted)] text-[var(--foreground)] border-[var(--border)]",
             )}>
             <Clock className="w-4 h-4" />
             {formatTime(timeLeft)}
           </div>
-          <button onClick={() => setShowSidebar(true)} className="w-9 h-9 lg:hidden rounded-xl bg-[var(--muted)] border border-[var(--border)] flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors">
+          <button onClick={() => setShowSidebar(true)} className="w-9 h-9 lg:hidden rounded-xl bg-[var(--muted)] border border-[var(--border)] flex items-center justify-center text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">
             <Eye className="w-4 h-4" />
           </button>
         </div>
       </header>
 
       {/* ── Progress bar ── */}
-      <div className="h-1 bg-slate-100 dark:bg-slate-800 shrink-0">
-        <motion.div animate={{ width: `${progress}%` }} className="h-full bg-blue-500 transition-all duration-300" />
+      <div className="h-1 bg-[var(--muted)] shrink-0">
+        <motion.div animate={{ width: `${progress}%` }} className="h-full bg-blue-600 transition-all duration-300" />
       </div>
 
       {/* ── Main content ── */}
       <div className="flex-1 w-full max-w-[2000px] mx-auto flex flex-col lg:flex-row gap-8 px-4 md:px-8 lg:px-12 py-4 md:py-10 overflow-y-auto no-scrollbar min-h-[85vh]">
         {/* Desktop Sidebar Navigator */}
-        <aside className="hidden lg:flex w-80 flex-col gap-6 bg-white dark:bg-[#0B1120] supports-[backdrop-filter]:bg-white/60 supports-[backdrop-filter]:dark:bg-[#0B1120]/60 supports-[backdrop-filter]:backdrop-blur-xl rounded-[2.5rem] border border-white/50 dark:border-slate-800/50 shadow-2xl shadow-slate-200/40 dark:shadow-none p-6 self-start sticky top-24 shrink-0">
-          <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-800/60 pb-4">
+        <aside className="hidden lg:flex w-80 flex-col gap-6 bg-[var(--card)] rounded-[2.5rem] border border-[var(--border)] shadow-xl p-6 self-start sticky top-24 shrink-0">
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
             <h3 className="text-sm font-black text-[var(--foreground)] tracking-tight">خريطة الأسئلة</h3>
             <span className="text-[10px] font-black bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 px-2 py-1 rounded-lg">
               {questions.length} أسئلة
@@ -432,15 +431,15 @@ export function ExamPlayer({
                 className={cn(
                   "aspect-square rounded-2xl font-black text-sm border-2 relative transition-all duration-300 hover:scale-105 flex items-center justify-center",
                   currentIdx === i
-                    ? "bg-gradient-to-br from-blue-500 to-blue-600 border-blue-500 text-white shadow-lg shadow-blue-500/30"
+                    ? "bg-gradient-to-br from-blue-600 to-blue-700 border-blue-600 text-white shadow-lg shadow-blue-600/30"
                     : answers[q.id]
-                    ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
-                    : "bg-[var(--card)]/50 border-[var(--border)]/60 text-[var(--muted-foreground)] hover:border-blue-300 dark:hover:border-slate-500 hover:bg-blue-50 dark:hover:bg-slate-800",
+                    ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
+                    : "bg-[var(--muted)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-blue-400 hover:bg-[var(--accent)]",
                 )}
               >
                 {i + 1}
                 {flagged[q.id] && (
-                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 flex items-center justify-center bg-amber-500 border-2 border-white dark:border-[#0B1120] rounded-full shadow-sm">
+                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 flex items-center justify-center bg-amber-500 border-2 border-[var(--card)] rounded-full shadow-sm">
                     <Flag className="w-2.5 h-2.5 text-white" />
                   </span>
                 )}
@@ -451,11 +450,11 @@ export function ExamPlayer({
           <div className="bg-[var(--muted)] p-4 rounded-2xl space-y-3 text-[11px] font-bold text-[var(--muted-foreground)] mt-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-3.5 h-3.5 rounded-md bg-blue-500 shadow-sm shadow-blue-500/40" />
+                <div className="w-3.5 h-3.5 rounded-md bg-blue-600 shadow-sm shadow-blue-600/40" />
                 <span>السؤال الحالي</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <div className="w-3.5 h-3.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 border border-emerald-200 dark:border-emerald-500/30" />
+                <div className="w-3.5 h-3.5 rounded-md bg-emerald-100 dark:bg-emerald-500/20 border border-emerald-300 dark:border-emerald-500/30" />
                 <span>تمت الإجابة</span>
               </div>
             </div>
@@ -471,7 +470,7 @@ export function ExamPlayer({
             </div>
           </div>
           
-          <Button onClick={() => setShowReview(true)} className="w-full h-14 mt-auto rounded-2xl bg-slate-900 dark:bg-blue-600 hover:opacity-90 text-white font-black text-sm shadow-xl shadow-slate-900/10 dark:shadow-blue-600/20 transition-all active:scale-[0.98]">
+          <Button onClick={() => setShowReview(true)} className="w-full h-14 mt-auto rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm shadow-xl shadow-blue-650 transition-all active:scale-[0.98]">
             مراجعة وتسليم
           </Button>
         </aside>
@@ -485,15 +484,15 @@ export function ExamPlayer({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -16 }}
               transition={{ duration: 0.2 }}
-              className="bg-white/80 dark:bg-[#0B1120]/80 backdrop-blur-xl rounded-[2.5rem] border border-white/50 dark:border-slate-800/50 shadow-2xl shadow-slate-200/30 dark:shadow-none overflow-hidden relative"
+              className="bg-[var(--card)] rounded-[2.5rem] border border-[var(--border)] shadow-xl overflow-hidden relative"
             >
-              <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 opacity-80" />
+              <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 opacity-80" />
               
               {/* Question header */}
               <div className="p-6 md:p-10 space-y-8">
-              <div className="flex items-center justify-between gap-4 border-b border-[var(--border)]/60 pb-6">
+              <div className="flex items-center justify-between gap-4 border-b border-[var(--border)] pb-6">
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center font-black text-2xl shadow-xl shadow-blue-500/30 flex-shrink-0">
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-black text-2xl shadow-xl shadow-blue-600/30 flex-shrink-0">
                     {currentIdx + 1}
                   </div>
                   <div>
@@ -516,8 +515,8 @@ export function ExamPlayer({
                   className={cn(
                     "w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-300", 
                     flagged[currentQ.id] 
-                      ? "bg-amber-100 text-amber-600 shadow-inner" 
-                      : "bg-[var(--muted)] text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-600 dark:hover:text-slate-300"
+                      ? "bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400 shadow-inner" 
+                      : "bg-[var(--muted)] text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
                   )} 
                   title="وضع علامة للمراجعة"
                 >
@@ -531,7 +530,7 @@ export function ExamPlayer({
 
               {currentQ.image_url && (
                 <div 
-                  className="rounded-3xl overflow-hidden border-4 border-slate-50 dark:border-slate-800/50 bg-[var(--card)] shadow-sm cursor-pointer group relative w-fit max-w-full"
+                  className="rounded-3xl overflow-hidden border-4 border-[var(--border)] bg-[var(--card)] shadow-sm cursor-pointer group relative w-fit max-w-full"
                   onClick={() => setExpandedImage(currentQ.image_url!)}
                 >
                   <Image
@@ -559,11 +558,11 @@ export function ExamPlayer({
                       <button key={idx} onClick={() => setAnswer(optText)} className={cn(
                           "group w-full flex items-center gap-5 p-5 rounded-2xl border-2 text-right transition-all duration-300 relative overflow-hidden",
                           isSelected 
-                            ? "bg-blue-50/80 dark:bg-blue-500/10 border-blue-500 text-blue-900 dark:text-blue-100 shadow-md shadow-blue-500/10" 
-                            : "bg-[var(--card)]/40 border-[var(--border)]/60 text-slate-700 dark:text-slate-300 hover:border-blue-400/60 hover:bg-slate-50 dark:hover:bg-slate-800/60",
+                            ? "bg-blue-50 dark:bg-blue-500/10 border-blue-500 text-blue-900 dark:text-blue-100 shadow-md shadow-blue-500/10" 
+                            : "bg-[var(--muted)] border-[var(--border)] text-[var(--foreground)] hover:border-blue-400 hover:bg-[var(--accent)]",
                         )}>
                         <div className={cn(
-                          "w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all duration-300",
+                          "w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all duration-305",
                           isSelected ? "border-blue-500 bg-blue-500" : "border-slate-300 dark:border-slate-600 group-hover:border-blue-400"
                         )}>
                           {isSelected && <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-2.5 h-2.5 rounded-full bg-white" />}
@@ -587,7 +586,7 @@ export function ExamPlayer({
                           "flex flex-col items-center gap-4 py-8 rounded-[2rem] border-2 font-black text-xl transition-all duration-300",
                           isSelected 
                             ? (color === "emerald" ? "bg-emerald-600 border-emerald-500 text-white shadow-xl shadow-emerald-600/20" : "bg-rose-600 border-rose-500 text-white shadow-xl shadow-rose-600/20") 
-                            : "bg-[var(--card)]/40 border-[var(--border)]/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-600",
+                            : "bg-[var(--muted)] border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)] hover:border-[var(--muted-foreground)]/30",
                         )}>
                         <Icon className={cn("w-14 h-14", isSelected ? "text-white" : (color === "emerald" ? "text-emerald-500" : "text-rose-500"))} />
                         <span>{label}</span>
@@ -598,24 +597,29 @@ export function ExamPlayer({
               )}
 
               {currentQ.type === "essay" && (
-                <Textarea placeholder="اكتب إجابتك التفصيلية هنا... (سيتم تقييمها يدوياً)" className="min-h-[200px] text-base md:text-lg font-bold p-6 rounded-3xl border-2 border-[var(--border)]/60 bg-[var(--card)]/40 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 leading-relaxed resize-none transition-all shadow-inner" value={answers[currentQ.id] || ""} onChange={(e) => setAnswer(e.target.value)} />
+                <Textarea 
+                  placeholder="اكتب إجابتك التفصيلية هنا... (سيتم تقييمها يدوياً)" 
+                  className="min-h-[200px] text-base md:text-lg font-bold p-6 rounded-3xl border-2 border-[var(--border)] bg-[var(--muted)] focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 leading-relaxed resize-none transition-all shadow-inner text-[var(--foreground)]" 
+                  value={answers[currentQ.id] || ""} 
+                  onChange={(e) => setAnswer(e.target.value)} 
+                />
               )}
             </div>
 
-            <div className="px-6 md:px-10 py-6 bg-slate-50/80 dark:bg-slate-800/50 border-t border-slate-200/60 dark:border-slate-800/60 flex items-center justify-between gap-4 shrink-0 rounded-b-[2.5rem]">
-              <Button variant="outline" onClick={() => goTo(currentIdx - 1)} disabled={currentIdx === 0} className="h-12 px-6 rounded-2xl font-black text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/20 disabled:opacity-0 border-2 gap-2 transition-all">
+            <div className="px-6 md:px-10 py-6 bg-[var(--muted)] border-t border-[var(--border)] flex items-center justify-between gap-4 shrink-0 rounded-b-[2.5rem]">
+              <Button variant="outline" onClick={() => goTo(currentIdx - 1)} disabled={currentIdx === 0} className="h-12 px-6 rounded-2xl font-black text-[var(--foreground)] hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 disabled:opacity-0 border-2 gap-2 transition-all">
                 <ChevronRight className="w-5 h-5" /> السؤال السابق
               </Button>
 
               <div className="hidden md:flex flex-1 max-w-xs mx-auto gap-2 overflow-hidden justify-center items-center">
                 {questions.slice(Math.max(0, currentIdx - 2), Math.min(questions.length, currentIdx + 3)).map((q) => {
                     const actualIdx = questions.indexOf(q);
-                    return <div key={q.id} className={cn("h-2 rounded-full transition-all duration-300", actualIdx === currentIdx ? "w-8 bg-gradient-to-r from-blue-500 to-indigo-500" : (answers[q.id] ? "w-2 bg-emerald-400" : "w-2 bg-slate-200 dark:bg-slate-700"))} />
+                    return <div key={q.id} className={cn("h-2 rounded-full transition-all duration-300", actualIdx === currentIdx ? "w-8 bg-gradient-to-r from-blue-600 to-indigo-600" : (answers[q.id] ? "w-2 bg-emerald-500" : "w-2 bg-[var(--border)]"))} />
                 })}
               </div>
 
               {currentIdx < questions.length - 1 ? (
-                <Button onClick={() => goTo(currentIdx + 1)} className="h-12 px-8 rounded-2xl font-black bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-700 text-white gap-2 transition-all shadow-lg active:scale-95">
+                <Button onClick={() => goTo(currentIdx + 1)} className="h-12 px-8 rounded-2xl font-black bg-blue-600 hover:bg-blue-700 text-white gap-2 transition-all shadow-lg active:scale-95">
                   السؤال التالي <ChevronLeft className="w-5 h-5" />
                 </Button>
               ) : (
@@ -634,32 +638,36 @@ export function ExamPlayer({
         {showReview && (
           <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-slate-950/70 backdrop-blur-md" onClick={() => setShowReview(false)} />
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative w-full max-w-lg bg-[var(--card)] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
-              <div className="p-6 border-b border-white/5 flex items-center justify-between">
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative w-full max-w-lg bg-[var(--card)] border border-[var(--border)] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+              <div className="p-6 border-b border-[var(--border)] flex items-center justify-between">
                 <h2 className="text-lg font-black text-[var(--foreground)]">ملخص الاختبار</h2>
                 <button onClick={() => setShowReview(false)} className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-500 transition-colors"><X className="w-4 h-4" /></button>
               </div>
 
               <div className="p-6 grid grid-cols-3 gap-3 shrink-0">
                 {[
-                  { label: "إجمالي", val: questions.length, color: "text-slate-700", bg: "bg-slate-50" },
-                  { label: "تم حلها", val: answeredCount, color: "text-emerald-600", bg: "bg-emerald-50" },
-                  { label: "متبقية", val: questions.length - answeredCount, color: "text-rose-600", bg: "bg-rose-50" },
+                  { label: "إجمالي", val: questions.length, color: "text-[var(--foreground)]", bg: "bg-[var(--muted)]" },
+                  { label: "تم حلها", val: answeredCount, color: "text-emerald-600", bg: "bg-emerald-50 dark:bg-emerald-500/10" },
+                  { label: "متبقية", val: questions.length - answeredCount, color: "text-rose-600", bg: "bg-rose-50 dark:bg-rose-500/10" },
                 ].map((s) => (
-                  <div key={s.label} className={cn("p-4 rounded-2xl text-center", s.bg)}>
-                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">{s.label}</p>
+                  <div key={s.label} className={cn("p-4 rounded-2xl text-center transition-colors", s.bg)}>
+                    <p className="text-[9px] font-black text-[var(--muted-foreground)] uppercase tracking-widest mb-1">{s.label}</p>
                     <p className={cn("text-xl font-black", s.color)}>{s.val}</p>
                   </div>
                 ))}
               </div>
 
               <div className="px-6 pb-6 flex-1 overflow-y-auto no-scrollbar">
-                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-4">قائمة الأسئلة</p>
+                <p className="text-[9px] font-black text-[var(--muted-foreground)] uppercase tracking-widest mb-4">قائمة الأسئلة</p>
                 <div className="flex flex-wrap gap-2">
                   {questions.map((q, i) => (
                     <button key={q.id} onClick={() => { goTo(i); setShowReview(false); }} className={cn(
                         "w-10 h-10 rounded-xl font-black text-xs border-2 relative transition-all",
-                        currentIdx === i ? "bg-blue-500 border-blue-500 text-white" : (answers[q.id] ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-slate-50 border-slate-100 text-slate-400"),
+                        currentIdx === i 
+                          ? "bg-blue-600 border-blue-600 text-white" 
+                          : answers[q.id] 
+                            ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400" 
+                            : "bg-[var(--muted)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-blue-400",
                       )}>{i + 1}</button>
                   ))}
                 </div>
@@ -667,12 +675,12 @@ export function ExamPlayer({
 
               <div className="p-6 pt-0 shrink-0">
                 {questions.length - answeredCount > 0 && (
-                  <div className="flex items-center gap-2 bg-amber-50 text-amber-700 px-4 py-3 rounded-xl mb-4 border border-amber-100 text-[10px] font-bold">
+                  <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-500/10 text-amber-750 dark:text-amber-400 px-4 py-3 rounded-xl mb-4 border border-amber-200 dark:border-amber-500/20 text-[10px] font-bold">
                     <AlertTriangle className="w-4 h-4 flex-shrink-0" /> لديك {questions.length - answeredCount} سؤال غير مجاب
                   </div>
                 )}
                 <div className="flex items-center gap-3 mt-2">
-                  <Button onClick={() => setShowReview(false)} disabled={isSubmitting} variant="outline" className="flex-1 h-14 rounded-2xl font-black text-sm border-2">
+                  <Button onClick={() => setShowReview(false)} disabled={isSubmitting} variant="outline" className="flex-1 h-14 rounded-2xl font-black text-sm border-2 text-[var(--foreground)] hover:bg-[var(--muted)]">
                     هراجع
                   </Button>
                   <Button onClick={handleSubmit} disabled={isSubmitting} className="flex-[2] h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-sm shadow-lg shadow-blue-600/20 gap-3">
@@ -691,21 +699,25 @@ export function ExamPlayer({
         {showSidebar && (
           <div className="fixed inset-0 z-[200] flex justify-end">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm" onClick={() => setShowSidebar(false)} />
-            <motion.div initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} className="relative w-80 bg-white h-full shadow-2xl p-6 flex flex-col gap-6 overflow-y-auto">
+            <motion.div initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} className="relative w-80 bg-[var(--card)] h-full border-r border-[var(--border)] shadow-2xl p-6 flex flex-col gap-6 overflow-y-auto">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-black text-slate-900">الأسئلة</h3>
-                <button onClick={() => setShowSidebar(false)} className="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 hover:text-rose-500"><X className="w-4 h-4" /></button>
+                <h3 className="text-sm font-black text-[var(--foreground)]">الأسئلة</h3>
+                <button onClick={() => setShowSidebar(false)} className="w-8 h-8 rounded-xl bg-[var(--muted)] flex items-center justify-center text-[var(--muted-foreground)] hover:text-rose-500"><X className="w-4 h-4" /></button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {questions.map((q, i) => (
                   <button key={q.id} onClick={() => { goTo(i); setShowSidebar(false); }} className={cn(
                     "w-11 h-11 rounded-xl font-black text-xs border-2 transition-all",
-                    currentIdx === i ? "bg-blue-500 border-blue-500 text-white" : (answers[q.id] ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-slate-50 border-slate-100 text-slate-400"),
+                    currentIdx === i 
+                      ? "bg-blue-600 border-blue-600 text-white" 
+                      : answers[q.id] 
+                        ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400" 
+                        : "bg-[var(--muted)] border-[var(--border)] text-[var(--muted-foreground)] hover:border-blue-400",
                   )}>{i + 1}</button>
                 ))}
               </div>
               <div className="mt-auto">
-                <Button onClick={() => { setShowSidebar(false); setShowReview(true); }} className="w-full h-12 rounded-xl bg-blue-600 hover:opacity-90 text-white font-black text-xs">مراجعة وتسليم</Button>
+                <Button onClick={() => { setShowSidebar(false); setShowReview(true); }} className="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs">مراجعة وتسليم</Button>
               </div>
             </motion.div>
           </div>
@@ -717,7 +729,7 @@ export function ExamPlayer({
         {expandedImage && (
           <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 md:p-10" onClick={() => setExpandedImage(null)}>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 bg-slate-950/90 backdrop-blur-xl" />
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative z-10 w-full max-w-6xl max-h-full flex items-center justify-center">
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative z-10 w-full max-w-6xl max-h-[85vh] flex items-center justify-center">
               <button 
                 onClick={(e) => { e.stopPropagation(); setExpandedImage(null); }}
                 className="absolute -top-12 right-0 md:-right-12 md:top-0 w-10 h-10 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-rose-500 transition-colors"

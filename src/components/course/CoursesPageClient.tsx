@@ -171,9 +171,10 @@ export default function CoursesPageClient({
     () =>
       courses.filter((course) => {
         const matchesSearch = course.title.toLowerCase().includes(search.toLowerCase());
+        const isPublicCourse = course.grade_level === "عام" || !course.grade_level;
         const matchesGrade = requiredGrade
-          ? course.grade_level === requiredGrade
-          : selectedGrade === "الكل" || course.grade_level === selectedGrade;
+          ? isPublicCourse || course.grade_level === requiredGrade
+          : selectedGrade === "الكل" || isPublicCourse || course.grade_level === selectedGrade;
         return matchesSearch && matchesGrade;
       }),
     [courses, requiredGrade, search, selectedGrade]

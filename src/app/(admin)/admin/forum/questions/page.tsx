@@ -379,7 +379,7 @@ export default function AdminForumQuestions() {
                   type="button"
                   onClick={() => setGradeFilter(grade)}
                   className={`rounded-2xl px-4 py-2 text-xs font-black transition ${
-                    gradeFilter === grade ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" : "bg-white/5 text-[#B3BED8]"
+                    gradeFilter === grade ? "bg-primary text-primary-foreground shadow-sm" : "bg-white/5 text-[#B3BED8]"
                   }`}
                 >
                   {grade === "all" ? "كل الصفوف" : grade}
@@ -538,7 +538,7 @@ export default function AdminForumQuestions() {
                       <button
                         type="button"
                         onClick={() => setExpandedId(isExpanded ? null : question.id)}
-                        className="rounded-2xl bg-primary px-5 py-2 text-xs font-black text-primary-foreground shadow-lg shadow-primary/20 transition hover:opacity-90 active:scale-95"
+                        className="rounded-2xl bg-primary px-5 py-2 text-xs font-black text-primary-foreground shadow-sm transition hover:opacity-90 active:scale-95"
                       >
                         {isExpanded ? "إخفاء الردود" : "عرض الردود والرد الآن"}
                       </button>

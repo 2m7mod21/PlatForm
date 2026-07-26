@@ -169,7 +169,7 @@ export default function StudentProfilePage() {
                   {profile.full_name_ar || profile.full_name}
                 </h1>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black bg-primary text-primary px-2 py-0.5 rounded-full uppercase">
+                  <span className="text-[10px] font-black bg-primary/10 text-primary px-2 py-0.5 rounded-full uppercase">
                     {profile.grade_level}
                   </span>
                   {(profile.approval_status === "approved" || profile.approval_status === "active") ? (

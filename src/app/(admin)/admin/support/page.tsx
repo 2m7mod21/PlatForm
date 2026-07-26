@@ -519,7 +519,7 @@ export default function AdminSupportPage() {
     <div className="h-[calc(100vh-120px)] flex flex-col gap-6 animate-in fade-in duration-700 rtl">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-2">
         <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-xl shadow-primary/20">
+            <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-white shadow-sm">
               <Headphones className="w-6 h-6" />
             </div>
             <div>
@@ -568,7 +568,7 @@ export default function AdminSupportPage() {
                ))}
             </div>
           ) : (
-            <Button onClick={() => { setIsFaqModalOpen(true); setEditingFAQ(null); setFaqForm({ question: "", answer: "", is_active: true }); }} className="w-full sm:w-auto bg-primary hover:opacity-90 text-white font-black rounded-2xl px-6 h-12 shadow-xl shadow-primary/20 gap-2">
+            <Button onClick={() => { setIsFaqModalOpen(true); setEditingFAQ(null); setFaqForm({ question: "", answer: "", is_active: true }); }} className="w-full sm:w-auto bg-primary hover:opacity-90 text-white font-black rounded-2xl px-6 h-12 shadow-sm gap-2">
               <Plus className="w-5 h-5" /> إضافة سؤال جديد
             </Button>
           )}
@@ -613,7 +613,7 @@ export default function AdminSupportPage() {
                         className={cn(
                           "w-full group p-4 rounded-3xl transition-all duration-300 text-right relative overflow-hidden flex flex-col gap-2",
                           selectedTicket?.id === ticket.id 
-                            ? "bg-primary text-primary-foreground shadow-xl shadow-primary/20" 
+                            ? "bg-primary text-primary-foreground shadow-sm" 
                             : "hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
                         )}
                       >
@@ -673,7 +673,7 @@ export default function AdminSupportPage() {
                             <div className={cn(
                               "max-w-[80%] px-5 py-4 rounded-[1.8rem] text-sm font-bold shadow-sm transition-all",
                               isAdmin 
-                                ? "bg-primary text-primary-foreground rounded-br-none shadow-primary/10" 
+                                ? "bg-primary text-primary-foreground rounded-br-none shadow-sm" 
                                 : "bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-bl-none shadow-slate-100/50"
                             )}>
                                {isVoice ? (
@@ -726,7 +726,7 @@ export default function AdminSupportPage() {
                                       <button 
                                         onClick={handleSend} 
                                         disabled={!input.trim() || sending} 
-                                        className="w-11 h-11 rounded-full bg-primary hover:opacity-90 text-primary-foreground shadow-xl shadow-primary/20 flex items-center justify-center transition-all disabled:opacity-50 hover:scale-105 active:scale-95 shrink-0"
+                                        className="w-11 h-11 rounded-full bg-primary hover:opacity-90 text-primary-foreground shadow-sm flex items-center justify-center transition-all disabled:opacity-50 hover:scale-105 active:scale-95 shrink-0"
                                       >
                                          {sending ? <Loader2 className="w-5 h-5 animate-spin text-primary-foreground" /> : <Send className="w-5 h-5 ltr:-rotate-45 rtl:rotate-45 text-primary-foreground" />}
                                       </button>
@@ -753,7 +753,7 @@ export default function AdminSupportPage() {
                           <div>
                              <h4 className="text-xl font-black text-[var(--foreground)] leading-tight">{selectedTicket.student?.full_name}</h4>
                              <div className="flex flex-col gap-1 mt-2">
-                               <span className="text-[10px] font-black text-primary-foreground bg-primary px-3 py-1 rounded-full shadow-lg shadow-primary/10">{selectedTicket.student?.grade_level || "غير محدد"}</span>
+                               <span className="text-[10px] font-black text-primary-foreground bg-primary px-3 py-1 rounded-full shadow-sm">{selectedTicket.student?.grade_level || "غير محدد"}</span>
                                <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">معرف الطالب: #{selectedTicket.student_id.slice(0, 8)}</span>
                              </div>
                           </div>

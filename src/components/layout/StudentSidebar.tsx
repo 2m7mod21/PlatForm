@@ -48,7 +48,7 @@ export function StudentSidebar() {
     { href: "/dashboard", icon: Home, label: isRTL ? "الصفحة الرئيسية" : "Home" },
     { href: "/my-courses", icon: BookOpen, label: isRTL ? "دوراتي" : "My Courses" },
     { href: "/courses", icon: PlayCircle, label: isRTL ? "الدورات التعليمية" : "Courses" },
-    { href: "/quizzes", icon: BrainCircuit, label: isRTL ? "الامتحانات اللي عليا" : "My Exams" },
+    { href: "/quizzes", icon: BrainCircuit, label: isRTL ? "الامتحانات" : "My Exams" },
     { href: "/exam-results", icon: Trophy, label: isRTL ? "نتائج امتحاناتي" : "Exam Results" },
     { href: "/progress", icon: Activity, label: isRTL ? "تقدمي الدراسي" : "My Progress" },
     { href: "/bookstore", icon: BookText, label: isRTL ? "الكـتـب" : "Bookstore" },

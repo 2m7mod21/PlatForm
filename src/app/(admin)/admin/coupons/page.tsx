@@ -113,13 +113,13 @@ export default function AdminCouponsPage() {
             />
           </div>
           <div className="flex items-center gap-3 w-full lg:w-auto">
-            <div className="flex-1 lg:w-32 h-14 bg-primary px-6 rounded-2xl border border-primary/10 flex flex-col justify-center">
+            <div className="flex-1 lg:w-32 h-14 bg-primary/10 px-6 rounded-2xl border border-primary/20 flex flex-col justify-center">
                <p className="text-[9px] font-black text-primary uppercase tracking-widest leading-none mb-1">الإجمالي</p>
                <p className="text-lg font-black text-primary tabular-nums leading-none">{coupons.length}</p>
             </div>
             <button 
               onClick={() => setShowModal(true)}
-              className="h-14 px-8 bg-primary hover:opacity-90 text-primary rounded-2xl font-black flex items-center gap-3 transition-all active:scale-95 shadow-lg shadow-primary shrink-0"
+              className="h-14 px-8 bg-primary hover:opacity-90 text-white rounded-2xl font-black flex items-center gap-3 transition-all active:scale-95 shadow-sm shrink-0"
             >
                إنشاء كوبون <Plus className="w-5 h-5" />
             </button>
@@ -162,7 +162,7 @@ export default function AdminCouponsPage() {
                     </div>
 
                     <div className="col-span-3 space-y-1.5">
-                       <div className={cn("inline-flex items-center gap-2 px-3 py-1.5 rounded-xl font-black text-[11px] uppercase tracking-tighter", coupon.discount_type === 'full_access' ? "bg-emerald-500/10 text-emerald-600" : "bg-primary text-primary")}>
+                       <div className={cn("inline-flex items-center gap-2 px-3 py-1.5 rounded-xl font-black text-[11px] uppercase tracking-tighter", coupon.discount_type === 'full_access' ? "bg-emerald-500/10 text-emerald-600" : "bg-primary/10 text-primary")}>
                           {coupon.discount_type === 'full_access' ? 'تفعيل كامل مجاني' : coupon.discount_type === 'fixed_amount' ? `خصم ${coupon.discount_value} ج.م` : `خصم بقيمة ${coupon.discount_value}%`}
                        </div>
                        <p className="text-[10px] font-bold text-slate-400 line-clamp-1">{coupon.course_id ? courses.find(c => c.id === coupon.course_id)?.title : "عام (كافة دورات المنصة)"}</p>
@@ -211,7 +211,7 @@ export default function AdminCouponsPage() {
                      <Label className="text-[10px] font-black text-slate-500 uppercase tracking-widest mr-2">كود الاشتراك</Label>
                      <div className="relative group">
                         <Input value={formData.code} onChange={(e) => setFormData({...formData, code: e.target.value})} className="h-16 bg-slate-50 dark:bg-white/5 border-2 border-primary/20 rounded-2xl font-black text-center text-2xl tracking-[0.25em] uppercase text-primary" placeholder="SUMMER-CODE" />
-                        <button onClick={generateCode} className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-primary text-primary rounded-xl shadow-lg shadow-primary"><Zap className="w-5 h-5" /></button>
+                        <button onClick={generateCode} className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-primary text-white rounded-xl shadow-sm"><Zap className="w-5 h-5" /></button>
                      </div>
                   </div>
 
@@ -265,7 +265,7 @@ export default function AdminCouponsPage() {
                <Button 
                 onClick={handleCreate} 
                 disabled={isCreating}
-                className="w-full h-18 bg-primary hover:opacity-90 text-primary rounded-[2rem] font-black text-xl shadow-xl shadow-primary active:scale-95 transition-all"
+                className="w-full h-18 bg-primary hover:opacity-90 text-white rounded-[2rem] font-black text-xl shadow-sm active:scale-95 transition-all"
                >
                   {isCreating ? <Loader2 className="w-6 h-6 animate-spin" /> : "إصدار الكود الآن ⚡"}
                </Button>

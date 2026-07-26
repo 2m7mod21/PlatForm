@@ -301,7 +301,7 @@ export default function QuizAttemptsPage() {
                         <td className="px-6 py-4 whitespace-nowrap">
                            <Link
                              href={`/admin/quizzes/${quizId}/attempts/${attempt.id}`}
-                             className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-white rounded-xl text-xs font-black shadow-sm shadow-primary/20 hover:opacity-90 transition-all"
+                             className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-white rounded-xl text-xs font-black shadow-sm hover:opacity-90 transition-all"
                            >
                              <Search className="w-3.5 h-3.5" /> التفاصيل
                            </Link>

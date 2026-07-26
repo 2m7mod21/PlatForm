@@ -340,7 +340,7 @@ export default function CurriculumAdminPage() {
   if (loading)
     return (
       <div className="flex h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin shadow-xl shadow-primary" />
+        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin shadow-sm" />
       </div>
     );
 
@@ -390,7 +390,7 @@ export default function CurriculumAdminPage() {
             <Button
               variant="ghost"
               size="sm"
-              className="rounded-xl h-8 px-3 font-black text-[10px] gap-1.5 hover:bg-primary hover:text-primary dark:hover:bg-primary/10"
+              className="rounded-xl h-8 px-3 font-black text-[10px] gap-1.5 hover:bg-primary hover:text-white dark:hover:bg-primary/10 dark:hover:text-primary"
             >
               <Eye className="w-3.5 h-3.5" /> معاينة
             </Button>
@@ -431,7 +431,7 @@ export default function CurriculumAdminPage() {
               <div className="flex items-center gap-5">
                 <div
                   className={cn(
-                    "rounded-2xl bg-primary text-primary flex items-center justify-center shadow-lg shadow-primary shrink-0 transition-all",
+                    "rounded-2xl bg-primary/10 text-primary flex items-center justify-center shadow-sm shrink-0 transition-all",
                     viewMode === "relaxed" ? "w-16 h-16" : "w-14 h-14"
                   )}
                 >
@@ -479,7 +479,7 @@ export default function CurriculumAdminPage() {
               <Button
                 onClick={() => setIsLessonDialogOpen(true)}
                 className={cn(
-                  "w-full rounded-[1.5rem] bg-primary hover:opacity-90 shadow-xl shadow-primary gap-3 font-black transition-all text-primary",
+                  "w-full rounded-[1.5rem] bg-primary hover:opacity-90 shadow-sm gap-3 font-black transition-all text-white",
                   viewMode === "relaxed" ? "h-16 text-lg" : "h-14 text-sm"
                 )}
               >
@@ -501,7 +501,7 @@ export default function CurriculumAdminPage() {
         >
           {lessons.length === 0 ? (
              <div className="py-24 text-center bg-[var(--card)] rounded-[3rem] border-2 border-dashed border-[var(--border)]">
-                <div className="w-24 h-24 bg-primary dark:bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 text-primary">
+                <div className="w-24 h-24 bg-primary/10 dark:bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6 text-primary">
                    <Layout className="w-10 h-10" />
                 </div>
                 <h3 className="text-xl font-black text-[var(--foreground)] mb-2">لا توجد محاضرات بعد</h3>
@@ -522,7 +522,7 @@ export default function CurriculumAdminPage() {
                   className={cn(
                     "bg-[var(--card)] rounded-[2rem] border transition-all duration-300 overflow-hidden",
                     expandedLessons[lesson.id]
-                      ? "border-primary shadow-xl shadow-primary ring-4 ring-primary/20 dark:border-primary/50"
+                      ? "border-primary shadow-sm ring-4 ring-primary/20 dark:border-primary/50"
                       : "border-[var(--border)]"
                   )}
                 >
@@ -542,7 +542,7 @@ export default function CurriculumAdminPage() {
                         className={cn(
                           "rounded-2xl flex items-center justify-center font-black transition-all shadow-sm shrink-0",
                           expandedLessons[lesson.id]
-                            ? "bg-primary text-primary shadow-primary"
+                            ? "bg-primary text-white shadow-sm"
                             : "bg-slate-100 dark:bg-slate-800 text-slate-500",
                           viewMode === "relaxed"
                             ? "w-16 h-16 text-2xl"
@@ -793,7 +793,7 @@ export default function CurriculumAdminPage() {
           <div className="h-2 bg-primary w-full" />
           <div className="p-6 md:p-10">
             <DialogHeader className="items-start mb-8 text-right">
-              <div className="w-16 h-16 rounded-2xl bg-primary dark:bg-primary/20 text-primary flex items-center justify-center mb-4">
+              <div className="w-16 h-16 rounded-2xl bg-primary/10 dark:bg-primary/20 text-primary flex items-center justify-center mb-4">
                  <Layout className="w-8 h-8" />
               </div>
               <DialogTitle className="text-3xl font-black text-[var(--foreground)] tracking-tight">
@@ -829,7 +829,7 @@ export default function CurriculumAdminPage() {
               <Button
                 onClick={handleAddLesson}
                 disabled={!lessonTitle.trim()}
-                className="w-full h-16 bg-primary hover:opacity-90 rounded-[1.5rem] font-black text-lg text-primary shadow-xl shadow-primary transition-transform active:scale-[0.98] disabled:opacity-50"
+                className="w-full h-16 bg-primary hover:opacity-90 rounded-[1.5rem] font-black text-lg text-white shadow-sm transition-transform active:scale-[0.98] disabled:opacity-50"
               >
                 تثبيت وحدة الفصل
               </Button>
@@ -871,8 +871,8 @@ export default function CurriculumAdminPage() {
                       "p-5 rounded-[2rem] border-2 transition-all flex flex-col items-center gap-3 group",
                       contentForm.content_type === type
                         ? type === "quiz"
-                          ? "bg-amber-500 text-white border-transparent shadow-xl shadow-amber-500/20 scale-[1.02]"
-                          : "bg-primary text-primary border-transparent shadow-xl shadow-primary scale-[1.02]"
+                          ? "bg-amber-500 text-white border-transparent shadow-sm scale-[1.02]"
+                          : "bg-primary text-white border-transparent shadow-sm scale-[1.02]"
                         : "bg-[var(--muted)]/50 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 border-slate-100 hover:border-primary dark:border-slate-800 dark:hover:border-primary/50"
                     )}
                   >

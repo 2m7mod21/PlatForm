@@ -618,7 +618,7 @@ export default function PaymentsDashboardPage() {
                       </div>
                     ) : (
                       <div className="flex flex-col sm:flex-row w-full gap-4 sm:gap-5">
-                        <Button onClick={() => void handleApprove(selected)} className="h-14 sm:h-16 flex-[2] rounded-2xl sm:rounded-[1.8rem] bg-primary text-lg sm:text-xl font-black text-white shadow-2xl shadow-primary/30 hover:opacity-90">
+                        <Button onClick={() => void handleApprove(selected)} className="h-14 sm:h-16 flex-[2] rounded-2xl sm:rounded-[1.8rem] bg-primary text-lg sm:text-xl font-black text-white shadow-sm hover:opacity-90">
                           اعتماد العملية
                         </Button>
                         <Button onClick={() => setIsRejecting(true)} variant="outline" className="h-14 sm:h-16 flex-1 rounded-2xl sm:rounded-[1.8rem] border-2 border-rose-100 text-base sm:text-lg font-black text-rose-600 hover:bg-rose-50">

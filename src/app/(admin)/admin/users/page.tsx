@@ -482,7 +482,7 @@ export default function UsersManagementPage() {
                 className={cn(
                   "px-6 h-12 rounded-xl text-sm font-black whitespace-nowrap transition-all uppercase tracking-wider",
                   statusFilter === filter 
-                    ? "bg-primary text-primary shadow-lg shadow-primary" 
+                    ? "bg-primary text-white shadow-sm" 
                     : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
                 )}
               >
@@ -547,7 +547,7 @@ export default function UsersManagementPage() {
                                 <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-bold">
                                    <Phone className="w-3.5 h-3.5 text-primary" />
                                    <span dir="ltr">{user.phone}</span>
-                                   <span className="text-[10px] bg-primary px-1.5 py-0.5 rounded text-primary uppercase">الطالب</span>
+                                   <span className="text-[10px] bg-primary/10 px-1.5 py-0.5 rounded text-primary uppercase">الطالب</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-[var(--muted-foreground)] font-bold">
                                    <UsersIcon className="w-3.5 h-3.5 text-amber-500" />
@@ -805,7 +805,7 @@ export default function UsersManagementPage() {
                        <div className="space-y-1">
                           <DialogTitle className="text-2xl sm:text-3xl font-black text-[var(--foreground)] tracking-tight">{selectedUser.full_name}</DialogTitle>
                           <div className="flex items-center gap-3">
-                             <span className="bg-primary text-primary px-3 py-1 rounded-lg text-xs font-black uppercase tracking-widest">{selectedUser.grade_level}</span>
+                             <span className="bg-primary/10 text-primary px-3 py-1 rounded-lg text-xs font-black uppercase tracking-widest">{selectedUser.grade_level}</span>
                              <span className="text-slate-400 font-bold text-xs flex items-center gap-1"><IdCard className="w-3.5 h-3.5" /> مراجعة شاملة</span>
                           </div>
                        </div>
@@ -822,7 +822,7 @@ export default function UsersManagementPage() {
                          </Button>
                          {(selectedUser.approval_status === 'pending' || selectedUser.approval_status === 'pending') && (
                             <div className="flex items-center gap-2">
-                               <Button onClick={() => handleApprove(selectedUser.id)} className="bg-emerald-600 hover:bg-emerald-700 font-black px-6 rounded-2xl h-12 shadow-lg shadow-emerald-500/20">تفعيل فوري</Button>
+                               <Button onClick={() => handleApprove(selectedUser.id)} className="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-6 rounded-2xl h-12 shadow-sm">تفعيل فوري</Button>
                                <Button onClick={() => handleReject(selectedUser.id)} variant="outline" className="border-rose-200 text-rose-600 hover:bg-rose-50 font-black px-6 rounded-2xl h-12">رفض</Button>
                             </div>
                          )}
@@ -937,7 +937,7 @@ export default function UsersManagementPage() {
                                      <Button 
                                        onClick={() => handleUpdateWallet(selectedUser.id, selectedUser.wallet_balance, parseFloat(walletAmount))}
                                        disabled={isUpdatingWallet}
-                                       className="bg-emerald-600 hover:bg-emerald-700 h-10 rounded-xl font-black text-[11px] gap-2"
+                                       className="bg-emerald-600 hover:bg-emerald-700 text-white h-10 rounded-xl font-black text-[11px] gap-2"
                                      >
                                         <Plus className="w-3.5 h-3.5" /> إضافة رصيد
                                      </Button>
@@ -1009,7 +1009,7 @@ export default function UsersManagementPage() {
                                   <h4 className="text-xl font-black text-[var(--foreground)] flex items-center gap-3">
                                      <GraduationCap className="w-6 h-6 text-primary" />
                                      الكورسات المشترك بها
-                                     <span className="bg-primary text-primary text-[10px] px-2 py-0.5 rounded-full font-black">{userEnrollments.length}</span>
+                                     <span className="bg-primary/10 text-primary text-[10px] px-2 py-0.5 rounded-full font-black">{userEnrollments.length}</span>
                                   </h4>
                                   <div className="flex items-center gap-2">
                                     <Button variant="ghost" size="sm" className="text-slate-400 gap-2 font-bold" onClick={() => fetchUserEnrollments(selectedUser.id)}>
@@ -1177,7 +1177,7 @@ export default function UsersManagementPage() {
                 <Button 
                   onClick={handleUpdatePassword}
                   disabled={isUpdatingPassword}
-                  className="flex-1 h-14 bg-amber-600 hover:bg-amber-700 text-white rounded-2xl font-black text-lg shadow-xl shadow-amber-500/10"
+                  className="flex-1 h-14 bg-amber-600 hover:bg-amber-700 text-white rounded-2xl font-black text-lg shadow-sm"
                 >
                   {isUpdatingPassword ? <Loader2 className="w-6 h-6 animate-spin" /> : "حفظ التغييرات"}
                 </Button>
@@ -1266,7 +1266,7 @@ export default function UsersManagementPage() {
                 <Button 
                   onClick={handleUpdateProfile}
                   disabled={isUpdatingProfile}
-                  className="flex-1 h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-lg shadow-xl shadow-blue-500/10"
+                  className="flex-1 h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-black text-lg shadow-sm"
                 >
                   {isUpdatingProfile ? <Loader2 className="w-6 h-6 animate-spin" /> : "حفظ التعديلات"}
                 </Button>

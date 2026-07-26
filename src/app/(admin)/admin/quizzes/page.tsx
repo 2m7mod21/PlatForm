@@ -394,7 +394,7 @@ export default function AdminQuizzesPage() {
             <Button
               onClick={saveQuiz}
               disabled={isSaving}
-              className="h-10 px-6 rounded-xl bg-primary hover:opacity-90 text-primary font-black shadow-lg gap-2"
+              className="h-10 px-6 rounded-xl bg-primary hover:opacity-90 text-white font-black shadow-lg gap-2"
             >
               {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               حفظ
@@ -467,7 +467,7 @@ export default function AdminQuizzesPage() {
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">إجمالي الدرجات</Label>
-                  <div className="h-12 flex items-center justify-center font-black text-lg text-primary bg-primary rounded-xl">
+                  <div className="h-12 flex items-center justify-center font-black text-lg text-primary bg-primary/10 rounded-xl">
                     {questions.reduce((s, q) => s + (q.points || 1), 0)}
                   </div>
                 </div>
@@ -480,7 +480,7 @@ export default function AdminQuizzesPage() {
               <div className="bg-[var(--card)] rounded-[2rem] border border-[var(--border)] shadow-sm p-6 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-primary dark:bg-primary/10 text-primary flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                       <ListChecks className="w-5 h-5" />
                     </div>
                     <div>
@@ -510,7 +510,7 @@ export default function AdminQuizzesPage() {
               <div className="bg-[var(--card)] rounded-[2rem] border border-[var(--border)] shadow-sm p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-primary dark:bg-primary/10 text-primary flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                     <Globe className="w-5 h-5" />
                   </div>
                   <div>
@@ -545,7 +545,7 @@ export default function AdminQuizzesPage() {
                         navigator.clipboard.writeText(url);
                         toast.success("تم نسخ الرابط ✅");
                       }}
-                      className="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 flex items-center justify-center hover:bg-primary hover:text-primary transition-colors"
+                      className="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 flex items-center justify-center hover:bg-primary hover:text-white transition-colors"
                     >
                       <Copy className="w-3.5 h-3.5" />
                     </button>
@@ -553,7 +553,7 @@ export default function AdminQuizzesPage() {
                       href={`/quiz/${selectedQuiz.id}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 flex items-center justify-center hover:bg-primary hover:text-primary transition-colors"
+                      className="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 flex items-center justify-center hover:bg-primary hover:text-white transition-colors"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
@@ -858,7 +858,7 @@ export default function AdminQuizzesPage() {
           />
         </div>
         <div className="flex items-center gap-3">
-          <div className="h-12 px-5 bg-primary rounded-2xl flex flex-col justify-center border border-primary/10">
+          <div className="h-12 px-5 bg-primary/10 rounded-2xl flex flex-col justify-center border border-primary/25">
             <p className="text-[9px] font-black text-primary uppercase tracking-widest">إجمالي</p>
             <p className="font-black text-primary tabular-nums">{quizzes.length}</p>
           </div>
@@ -890,7 +890,7 @@ export default function AdminQuizzesPage() {
             )}
             <button
               onClick={createQuiz}
-              className="h-12 px-6 bg-primary hover:opacity-90 text-primary rounded-2xl font-black flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-primary/20"
+              className="h-12 px-6 bg-primary hover:opacity-90 text-white rounded-2xl font-black flex items-center gap-2 transition-all active:scale-95 shadow-sm"
             >
               إنشاء اختبار <Plus className="w-4 h-4" />
             </button>

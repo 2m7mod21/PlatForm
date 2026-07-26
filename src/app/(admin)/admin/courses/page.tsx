@@ -272,7 +272,7 @@ export default function CourseManagementPage() {
                 <RefreshCw className={cn("w-5 h-5", isRevalidating && "animate-spin")} />
                 {isRevalidating ? "جاري التحديث..." : "تحديث صفحة الطلاب"}
              </Button>
-             <Button onClick={handleOpenAdd} className="h-14 px-8 rounded-2xl bg-primary hover:opacity-90 text-primary shadow-xl shadow-primary gap-3 font-black text-lg transition-all hover:scale-[1.02] active:scale-[0.98]">
+             <Button onClick={handleOpenAdd} className="h-14 px-8 rounded-2xl bg-primary hover:opacity-90 text-white shadow-sm gap-3 font-black text-lg transition-all hover:scale-[1.02] active:scale-[0.98]">
                 <PlusCircle className="w-6 h-6" /> بناء كورس جديد
              </Button>
           </div>
@@ -281,7 +281,7 @@ export default function CourseManagementPage() {
       {/* Stats Quick View */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-[var(--card)] p-6 rounded-[2rem] border border-[var(--border)] shadow-sm flex items-center gap-4">
-             <div className="w-12 h-12 rounded-2xl bg-primary text-primary flex items-center justify-center"><BookOpen className="w-6 h-6" /></div>
+             <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center"><BookOpen className="w-6 h-6" /></div>
              <div>
                 <p className="text-[10px] font-black uppercase text-slate-400">إجمالي الكورسات</p>
                 <p className="text-xl font-black text-[var(--foreground)]">{totalCount}</p>
@@ -455,7 +455,7 @@ export default function CourseManagementPage() {
                 className={cn(
                   "h-10 min-w-10 rounded-xl px-3 text-xs font-black transition",
                   currentPage === pageNumber
-                    ? "bg-primary text-primary"
+                    ? "bg-primary text-white"
                     : "border border-slate-200 bg-white text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200",
                 )}
               >
@@ -581,7 +581,7 @@ export default function CourseManagementPage() {
 
                <div className="mt-10 flex items-center justify-end gap-3">
                    <Button variant="ghost" onClick={() => setIsDialogOpen(false)} className="h-12 px-6 rounded-xl font-bold">إلغاء</Button>
-                   <Button onClick={handleSave} className="h-12 px-10 rounded-xl bg-primary hover:opacity-90 text-primary font-black gap-2">
+                   <Button onClick={handleSave} className="h-12 px-10 rounded-xl bg-primary hover:opacity-90 text-white font-black gap-2">
                       <Save className="w-4 h-4" /> حفظ التغييرات
                    </Button>
                </div>

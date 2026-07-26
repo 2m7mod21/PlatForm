@@ -53,7 +53,7 @@ export default async function AdminForumDashboard() {
          </div>
 
          <div className="flex items-center gap-3 z-10">
-            <Link href="/admin/forum/settings" className="flex items-center gap-2 px-5 py-3 bg-[var(--foreground)] text-[var(--background)] rounded-2xl text-xs font-black shadow-lg shadow-primary/20 hover:scale-105 transition-all">
+            <Link href="/admin/forum/settings" className="flex items-center gap-2 px-5 py-3 bg-[var(--foreground)] text-[var(--background)] rounded-2xl text-xs font-black shadow-sm hover:scale-105 transition-all">
                <Settings className="w-4 h-4" />
                ضبط الذكاء الاصطناعي
             </Link>

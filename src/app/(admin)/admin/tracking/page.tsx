@@ -581,7 +581,7 @@ export default function AdminTrackingPage() {
                           setSelectedStudent(student);
                           void fetchStudentDetail(student.student_id);
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary text-xs font-black hover:opacity-80 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-black hover:opacity-80 transition-colors"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         تفاصيل
@@ -620,7 +620,7 @@ export default function AdminTrackingPage() {
                       setSelectedStudent(student);
                       void fetchStudentDetail(student.student_id);
                     }}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary hover:bg-primary hover:text-white transition-colors"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white hover:bg-primary/90 transition-colors"
                   >
                     <Eye className="w-4 h-4" />
                   </button>
@@ -684,7 +684,7 @@ export default function AdminTrackingPage() {
           >
             <div className="p-6 border-b border-[var(--border)] flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-white text-2xl font-black shadow-lg shadow-primary/20 overflow-hidden relative">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-white text-2xl font-black shadow-sm overflow-hidden relative">
                   {selectedStudent.avatar_url ? (
                     <Image
                       src={selectedStudent.avatar_url}
@@ -718,7 +718,7 @@ export default function AdminTrackingPage() {
                 { label: "وقت التعلم", value: formatMinutes(studentSummary?.totalLearningMinutes ?? selectedStudent.total_minutes), icon: Clock, color: "text-blue-600", bg: "bg-blue-50 dark:bg-blue-900/20" },
                 { label: "دروس مكتملة", value: selectedStudent.completed_lessons.toString(), icon: BookOpen, color: "text-emerald-600", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
                 { label: "متوسط الدرجات", value: `${Math.round(selectedStudent.avg_quiz_score)}%`, icon: Target, color: "text-amber-600", bg: "bg-amber-50 dark:bg-amber-900/20" },
-                { label: "اختبارات أداها", value: `${studentSummary?.totalQuizAttempts ?? selectedStudent.total_quizzes}`, icon: Award, color: "text-primary", bg: "bg-primary" },
+                { label: "اختبارات أداها", value: `${studentSummary?.totalQuizAttempts ?? selectedStudent.total_quizzes}`, icon: Award, color: "text-primary", bg: "bg-primary/10" },
                 { label: "الكورسات النشطة", value: `${studentSummary?.activeCourses ?? 0}`, icon: Activity, color: "text-indigo-600", bg: "bg-indigo-50 dark:bg-indigo-900/20" },
                 { label: "الشهادات", value: `${studentSummary?.totalCertificates ?? 0}`, icon: Star, color: "text-rose-600", bg: "bg-rose-50 dark:bg-rose-900/20" },
               ].map((stat) => (
