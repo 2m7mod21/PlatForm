@@ -39,8 +39,9 @@ import { toast } from "sonner";
 import { useParams, useRouter } from "next/navigation";
 import { motion, AnimatePresence, Reorder } from "framer-motion";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 import { revalidateCoursesAction } from "@/app/actions/cache";
+import { PdfUpload } from "@/components/shared/PdfUpload";
+import { cn } from "@/lib/utils";
 
 type ContentType = "video" | "pdf" | "quiz";
 
@@ -815,14 +816,11 @@ export default function CurriculumAdminPage() {
               </div>
               
               <div className="space-y-2 w-full">
-                <Label className="font-black text-xs uppercase tracking-widest text-[#8896B3]">رابط المذكرة أو المصدر (PDF)</Label>
-                <Input
+                <Label className="font-black text-xs uppercase tracking-widest text-[#8896B3]">رابط أو ملف المذكرة (PDF)</Label>
+                <PdfUpload
                   value={lessonPdfUrl}
-                  onChange={(e) => setLessonPdfUrl(e.target.value)}
-                  onKeyDown={(e) => { if(e.key === 'Enter') handleAddLesson(); }}
-                  dir="ltr"
-                  placeholder="https://..."
-                  className="h-16 rounded-[1.5rem] border-2 border-[var(--border)] px-6 text-lg font-bold focus:ring-4 focus:ring-primary/10 focus:border-primary w-full bg-[var(--muted)]"
+                  onChange={(url) => setLessonPdfUrl(url)}
+                  placeholder="رابط ملف الـ PDF أو ارفع من جهازك..."
                 />
                 <p className="text-[10px] font-bold text-slate-400 mt-1">اختياري. ستظهر ملفات المذكرة كخيار للتحميل لجميع طلاب هذه المحاضرة.</p>
               </div>
@@ -1028,22 +1026,15 @@ export default function CurriculumAdminPage() {
                 {contentForm.content_type === "pdf" && (
                   <div className="space-y-2 bg-sky-50/50 dark:bg-sky-900/10 p-6 rounded-[2rem] border border-sky-100 dark:border-sky-900/50">
                     <Label className="font-black text-xs text-sky-600 dark:text-sky-400 mr-2">
-                       رابط ملف المذكرة (PDF)
+                       رابط ملف المذكرة أو ارفع ملف (PDF)
                     </Label>
-                    <Input
-                        value={contentForm.pdf_url}
-                        onChange={(e) =>
-                          setContentForm({
-                            ...contentForm,
-                            pdf_url: e.target.value,
-                          })
-                        }
-                        className="h-14 rounded-2xl border-sky-200 focus:border-sky-500 px-6 bg-[var(--card)]"
-                        dir="ltr"
-                        placeholder="https://..."
+                    <PdfUpload
+                      value={contentForm.pdf_url}
+                      onChange={(url) => setContentForm({ ...contentForm, pdf_url: url })}
+                      placeholder="رابط المذكرة أو ارفع ملف PDF..."
                     />
                     <div className="flex gap-2 items-center text-sky-600 text-xs font-bold pt-2 mr-2">
-                        <AlertCircle className="w-4 h-4" /> يجب إضافة مسار للملف ليتمكن الطالب من تحميله
+                        <AlertCircle className="w-4 h-4" /> يجب إضافة مسار أو رفع ملف ليتمكن الطالب من تحميله
                     </div>
                   </div>
                 )}
@@ -1266,13 +1257,11 @@ export default function CurriculumAdminPage() {
               {/* PDF field */}
               {activeContentItem?.content_type === "pdf" && (
                 <div className="space-y-2 bg-sky-50/50 dark:bg-sky-900/10 p-6 rounded-[2rem] border border-sky-100 dark:border-sky-900/50">
-                  <Label className="font-black text-xs text-sky-600 dark:text-sky-400 mr-2">رابط ملف المذكرة (PDF)</Label>
-                  <Input
+                  <Label className="font-black text-xs text-sky-600 dark:text-sky-400 mr-2">رابط وملف المذكرة (PDF)</Label>
+                  <PdfUpload
                     value={editContentForm.pdf_url}
-                    onChange={(e) => setEditContentForm({ ...editContentForm, pdf_url: e.target.value })}
-                    className="h-12 rounded-2xl border-sky-200 focus:border-sky-500 px-6 bg-[var(--card)]"
-                    dir="ltr"
-                    placeholder="https://..."
+                    onChange={(url) => setEditContentForm({ ...editContentForm, pdf_url: url })}
+                    placeholder="رابط المذكرة أو ارفع ملف PDF..."
                   />
                 </div>
               )}
@@ -1339,15 +1328,13 @@ export default function CurriculumAdminPage() {
               </div>
 
               <div className="space-y-3">
-                <Label className="text-xs font-black text-emerald-500 mr-2 uppercase tracking-widest">رابط المذكرة الشاملة (PDF)</Label>
-                <Input
+                <Label className="text-xs font-black text-emerald-500 mr-2 uppercase tracking-widest">رابط وملف المذكرة الشاملة (PDF)</Label>
+                <PdfUpload
                   value={editLessonForm.resources_pdf_url}
-                  onChange={(e) => setEditLessonForm({ ...editLessonForm, resources_pdf_url: e.target.value })}
-                  placeholder="https://..."
-                  dir="ltr"
-                  className="h-16 rounded-2xl border-white/5 bg-white/5 focus:bg-white/10 text-lg font-black text-white px-8 transition-all"
+                  onChange={(url) => setEditLessonForm({ ...editLessonForm, resources_pdf_url: url })}
+                  placeholder="رابط المذكرة أو ارفع ملف PDF..."
                 />
-                <p className="text-[10px] text-[#8896B3] font-bold mr-2">هذا الملف سيظهر كـ "مصدر" أساسي لكل محتويات هذه المحاضرة في صفحة الطالب.</p>
+                <p className="text-[10px] text-[#8896B3] font-bold mr-2 mt-2">هذا الملف سيظهر كـ "مصدر" أساسي لكل محتويات هذه المحاضرة في صفحة الطالب.</p>
               </div>
             </div>
 

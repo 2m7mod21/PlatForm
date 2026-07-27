@@ -260,40 +260,37 @@ export default function CourseLearnPage() {
     setViewData(payload.viewData);
     setIsEnrolled(payload.isEnrolled);
 
-    // Restore last viewed lesson
+    // Restore last viewed lesson ONLY if explicitly saved (URL param or localStorage).
+    // Do NOT auto-open the first item — the student must choose.
     if (payload.lessons.length > 0) {
       const allItems = payload.lessons.flatMap((l: any) => l.lesson_contents || []);
       const lessonIdFromUrl = typeof window !== "undefined"
         ? new URLSearchParams(window.location.search).get("lesson")
         : null;
-      
       const lastLessonId = lessonIdFromUrl ||
         (typeof window !== "undefined" ? localStorage.getItem(`lastLesson_${payload.course?.id}`) : null);
-      
-      const restored = lastLessonId ? allItems.find((i: any) => i.id === lastLessonId) : null;
-      const firstUnlocked = allItems.find((i: any) => !i.isLocked);
-      const target = restored || firstUnlocked || allItems[0];
-      
+
+      // Only restore a saved lesson — never auto-pick firstUnlocked
+      const target = lastLessonId ? allItems.find((i: any) => i.id === lastLessonId) ?? null : null;
+
       if (target) {
         setActiveItem((prev: any) => {
-          // If we already have an active item and it's the same as the target, 
-          // don't update to avoid unnecessary re-renders (and video restarts)
           if (prev?.id === target.id) return prev;
           return target;
         });
-      }
 
-      // Auto-expand the chapter that contains the active item
-      const parentChapterId = payload.lessons.find((l: any) =>
-        l.lesson_contents?.some((c: any) => c.id === target?.id)
-      )?.id;
-      
-      if (parentChapterId) {
-        setExpandedChapters(prev => {
-          if (prev[parentChapterId]) return prev;
-          return { ...prev, [parentChapterId]: true };
-        });
+        // Auto-expand the chapter that contains the restored item
+        const parentChapterId = payload.lessons.find((l: any) =>
+          l.lesson_contents?.some((c: any) => c.id === target.id)
+        )?.id;
+        if (parentChapterId) {
+          setExpandedChapters(prev => {
+            if (prev[parentChapterId]) return prev;
+            return { ...prev, [parentChapterId]: true };
+          });
+        }
       }
+      // else: no saved lesson → leave activeItem null → welcome screen shows
     }
   }, []);
 
@@ -513,7 +510,29 @@ export default function CourseLearnPage() {
             </div>
           )}
 
+          {/* ── WELCOME SCREEN — shown when no lesson is selected ── */}
+          {!activeItem && (
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center min-h-[60vh]">
+              <div className="relative mb-6">
+                <div className="w-24 h-24 rounded-3xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
+                  <PlayCircle size={44} className="text-blue-400" />
+                </div>
+                <div className="absolute -inset-3 bg-blue-500/5 rounded-[2rem] blur-xl" />
+              </div>
+              <h2 className="text-xl font-black text-white mb-2">اختر درسًا للبدء</h2>
+              <p className="text-sm text-[#8896B3] font-bold leading-relaxed max-w-xs">
+                اختر أي محاضرة أو ملف أو اختبار من القائمة الجانبية لتبدأ رحلتك في
+                <span className="text-white mx-1">{course?.title}</span>
+              </p>
+              <div className="mt-6 flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-[#8896B3] text-xs font-bold animate-pulse">
+                <ChevronLeft size={14} className="text-blue-400" />
+                اضغط على أي درس من القائمة
+              </div>
+            </div>
+          )}
+
           {/* ── VIDEO PLAYER — with padding on all sides ── */}
+          {activeItem && (
           <div className={cn("w-full px-2 sm:px-5 pt-2 sm:pt-5", activeItem?.content_type === "quiz" ? "flex-1 pb-2 sm:pb-5" : "pb-3")}>
             <div className={cn("w-full bg-black rounded-2xl overflow-hidden shadow-2xl flex flex-col", activeItem?.content_type === "quiz" ? "h-full border border-white/10" : "")}
               style={activeItem?.content_type === "quiz" ? {} : { aspectRatio: "16/9", maxHeight: "68vh" }}
@@ -623,6 +642,7 @@ export default function CourseLearnPage() {
               )}
             </div>
           </div>
+          )}
 
           {/* ── Details & Navigation — with side padding ── */}
           {activeItem?.content_type !== "quiz" && (

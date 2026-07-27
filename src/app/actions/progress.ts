@@ -224,17 +224,26 @@ export async function markContentAsCompleted(courseId: string, lessonId: string,
   if (!user) return { success: false, error: "Not authenticated" };
 
   try {
+    // Use insert with ignoreDuplicates instead of upsert.
+    // The lesson_progress RLS only has INSERT + SELECT policies (no UPDATE policy).
+    // When upsert finds an existing row it tries UPDATE, which gets blocked by RLS
+    // and causes the "فشل في مزامنة تقدمك" toast on the client.
+    // Since re-completing an already-done lesson doesn't change anything meaningful,
+    // we simply ignore the duplicate conflict safely.
     const { error } = await supabase
       .from("lesson_progress")
-      .upsert({
+      .insert({
         student_id: user.id,
-        course_id: courseId,
         lesson_id: lessonId,
         content_id: contentId,
         completed_at: new Date().toISOString()
-      }, { onConflict: 'student_id,content_id' });
+        // course_id intentionally omitted — column does not exist in lesson_progress table
+      })
+      .select()
+      .limit(1);
 
-    if (error) throw error;
+    // Ignore unique-constraint violations (23505) — record already exists, that's fine.
+    if (error && error.code !== "23505") throw error;
 
     await invalidateProgressCache(user.id);
     const { invalidateDashboardCache } = await import("./dashboard");
