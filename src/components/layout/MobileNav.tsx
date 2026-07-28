@@ -42,7 +42,7 @@ export function MobileNav() {
             <Link
               key={item.href}
               href={item.href}
-              prefetch={false}
+              
               className={cn(
                 "flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-300 relative group min-w-[64px]",
                 isActive ? "text-primary" : "text-[var(--muted-foreground)]"

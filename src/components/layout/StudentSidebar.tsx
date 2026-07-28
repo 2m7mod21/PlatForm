@@ -23,7 +23,8 @@ import {
   ShieldCheck,
   Info,
   Wallet,
-  BrainCircuit
+  BrainCircuit,
+  Smartphone
 } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
@@ -55,6 +56,7 @@ export function StudentSidebar() {
     { href: "/forum", icon: MessageSquare, label: isRTL ? "المنتدى (Q&A)" : "Forum" },
     { href: "/wallet", icon: Wallet, label: isRTL ? "المحفظة الإلكترونية" : "E-Wallet" },
     { href: "/profile", icon: User, label: isRTL ? "الملف الشخصي" : "Profile" },
+    { href: "/download", icon: Smartphone, label: isRTL ? "تحميل التطبيق" : "Download App" },
     { href: "/about", icon: Info, label: isRTL ? "عن المنصة" : "About Us" },
     { href: "/privacy", icon: ShieldCheck, label: isRTL ? "سياسة الخصوصية" : "Privacy Policy" },
   ], [isRTL]);
@@ -141,7 +143,7 @@ export function StudentSidebar() {
               >
                 <Link
                   href={item.href}
-                  prefetch={false}
+                  
                   onClick={() => setIsOpen(false)}
                   className={cn(
                     "flex items-center gap-4 px-4 py-3 rounded-2xl text-[14px] font-black transition-all duration-300 group relative",

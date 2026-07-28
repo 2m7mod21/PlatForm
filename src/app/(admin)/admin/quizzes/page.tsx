@@ -25,6 +25,8 @@ import {
   ExternalLink,
   ShieldCheck,
   Users,
+  Download,
+  Upload,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -116,6 +118,96 @@ export default function AdminQuizzesPage() {
   const [selectedQuiz, setSelectedQuiz] = useState<Quiz | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+
+  const handleExportQuiz = () => {
+    if (!selectedQuiz) return;
+    try {
+      const exportData = {
+        title_ar: selectedQuiz.title_ar,
+        duration_minutes: selectedQuiz.duration_minutes,
+        passing_score: selectedQuiz.passing_score,
+        grade_level: selectedQuiz.grade_level,
+        show_answers: selectedQuiz.show_answers,
+        is_public: selectedQuiz.is_public,
+        questions: questions.map(q => ({
+          prompt_ar: q.prompt_ar,
+          type: q.type,
+          options: q.options,
+          correct_answer: q.correct_answer,
+          points: q.points,
+          image_url: q.image_url
+        }))
+      };
+
+      const jsonStr = JSON.stringify(exportData, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `${selectedQuiz.title_ar || "quiz"}-export.json`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      toast.success("تم تصدير ملف الأسئلة بنجاح 📥");
+    } catch (error) {
+      toast.error("فشل تصدير ملف الأسئلة");
+    }
+  };
+
+  const handleImportQuiz = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!selectedQuiz) return;
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const text = event.target?.result as string;
+        const data = JSON.parse(text);
+
+        if (!data || typeof data !== "object") {
+          throw new Error("ملف JSON غير صالح");
+        }
+
+        let importedQuestions = data.questions;
+        if (!Array.isArray(importedQuestions)) {
+          throw new Error("يجب أن يحتوي الملف على قائمة أسئلة (questions)");
+        }
+
+        const mappedQuestions = importedQuestions.map((q: any, index: number) => {
+          const type = q.type === "mcq" || q.type === "true_false" || q.type === "essay" ? q.type : "mcq";
+          return {
+            quiz_id: selectedQuiz.id,
+            prompt_ar: q.prompt_ar || "",
+            type,
+            options: Array.isArray(q.options) ? q.options.map(String) : (type === "mcq" ? ["", "", "", ""] : []),
+            correct_answer: String(q.correct_answer || ""),
+            points: typeof q.points === "number" ? q.points : 1,
+            image_url: q.image_url || null,
+            order_index: index
+          };
+        });
+
+        setSelectedQuiz(prev => prev ? {
+          ...prev,
+          title_ar: data.title_ar || prev.title_ar,
+          duration_minutes: typeof data.duration_minutes === "number" ? data.duration_minutes : prev.duration_minutes,
+          passing_score: typeof data.passing_score === "number" ? data.passing_score : prev.passing_score,
+          grade_level: data.grade_level || prev.grade_level,
+          show_answers: typeof data.show_answers === "boolean" ? data.show_answers : prev.show_answers,
+          is_public: typeof data.is_public === "boolean" ? data.is_public : prev.is_public
+        } : null);
+
+        setQuestions(mappedQuestions);
+        toast.success("تم استيراد الأسئلة والمعلومات بنجاح! اضغط على زر الحفظ لحفظ التغييرات في قاعدة البيانات. 💾");
+      } catch (error: any) {
+        toast.error("فشل استيراد الملف: " + (error.message || "صيغة غير صحيحة"));
+      } finally {
+        e.target.value = "";
+      }
+    };
+    reader.readAsText(file);
+  };
 
   useEffect(() => {
     fetchAll();
@@ -374,7 +466,35 @@ export default function AdminQuizzesPage() {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
+            <Button
+              variant="outline"
+              type="button"
+              onClick={handleExportQuiz}
+              className="h-10 px-4 rounded-xl border-[var(--border)] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs gap-1.5"
+            >
+              <Download className="w-3.5 h-3.5" />
+              تصدير الأسئلة
+            </Button>
+
+            <div className="relative">
+              <input
+                type="file"
+                accept=".json"
+                onChange={handleImportQuiz}
+                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                id="quiz-json-import-input"
+              />
+              <Button
+                variant="outline"
+                className="h-10 px-4 rounded-xl border-[var(--border)] hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs gap-1.5"
+                type="button"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                استيراد أسئلة (JSON)
+              </Button>
+            </div>
+
             <button
               onClick={() =>
                 setSelectedQuiz({
@@ -778,6 +898,26 @@ export default function AdminQuizzesPage() {
                   </motion.div>
                 ))}
               </AnimatePresence>
+
+              {questions.length > 0 && (
+                <div className="flex flex-col items-center justify-center p-6 bg-[var(--card)] rounded-[2rem] border border-[var(--border)] gap-4 mt-6">
+                  <p className="text-xs font-black text-slate-400 uppercase tracking-widest">إضافة سؤال جديد</p>
+                  <div className="flex gap-3 flex-wrap justify-center">
+                    {(["mcq", "true_false", "essay"] as QuestionType[]).map((t) => (
+                      <button
+                        key={`bottom-add-${t}`}
+                        onClick={() =>
+                          setQuestions((prev) => [...prev, newQuestion(selectedQuiz.id, t, prev.length)])
+                        }
+                        className={cn("h-11 px-6 rounded-xl text-xs font-black border flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95 shadow-sm", TYPE_COLORS[t])}
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        {TYPE_LABELS[t]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {questions.length === 0 && (
                 <div className="text-center py-16 bg-[var(--card)] rounded-[2rem] border-2 border-dashed border-[var(--border)]">

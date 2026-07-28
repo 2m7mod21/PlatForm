@@ -14,6 +14,7 @@ import { MobileNav } from "@/components/layout/MobileNav";
 
 
 
+
 const FloatingSupportButton = dynamic(
   () =>
     import("@/components/support/FloatingSupportButton").then(
@@ -24,6 +25,11 @@ const FloatingSupportButton = dynamic(
 
 const ForumReplyPopup = dynamic(
   () => import("@/components/forum/ForumReplyPopup").then((module) => module.ForumReplyPopup),
+  { ssr: false }
+);
+
+const AnnouncementPopup = dynamic(
+  () => import("@/components/announcements/AnnouncementPopup").then((module) => module.AnnouncementPopup),
   { ssr: false }
 );
 
@@ -41,7 +47,7 @@ export default function StudentLayout({
 
   const isFullWidthPage = isCourseContentPage || isExamPlayerPage || isExamResultsPage;
   const isDeviceLimitPage = pathname.includes("/device-limit");
-  const { user, isReady, isLoading: authLoading } = useAuth();
+  const { user, profile, isReady, isLoading: authLoading } = useAuth();
   const showSidebar = !!user && !isDeviceLimitPage;
 
   useDeviceTracker(user?.id);
@@ -62,6 +68,9 @@ export default function StudentLayout({
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] flex flex-col pt-0 transition-colors duration-300" dir={isRTL ? "rtl" : "ltr"}>
 
       {!isDeviceLimitPage && <ForumReplyPopup userId={user?.id} />}
+      {!isDeviceLimitPage && user?.id && (
+        <AnnouncementPopup userId={user.id} gradeLevel={(profile as any)?.grade_level ?? null} />
+      )}
       <div className="flex flex-col lg:flex-row flex-1 relative">
         {showSidebar && <StudentSidebar />}
         <main className={cn(

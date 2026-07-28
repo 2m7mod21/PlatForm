@@ -61,7 +61,7 @@ import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { BulkDeleteDangerZone } from "@/components/admin/BulkDeleteDangerZone";
-import { bulkDeleteCoursesAdmin } from "@/app/actions/admin";
+import { bulkDeleteCoursesAdmin, revokeCourseEnrollmentAdmin } from "@/app/actions/admin";
 import { revalidateCoursesAction } from "@/app/actions/cache";
 
 
@@ -92,6 +92,12 @@ export default function CourseManagementPage() {
   const [searchQuery, setSearchQuery] = React.useState("");
   const [gradeFilter, setGradeFilter] = React.useState("all");
   const [currentPage, setCurrentPage] = React.useState(1);
+
+  const [selectedCourseForStudents, setSelectedCourseForStudents] = React.useState<any | null>(null);
+  const [enrolledStudents, setEnrolledStudents] = React.useState<any[]>([]);
+  const [studentsLoading, setStudentsLoading] = React.useState(false);
+  const [studentSearchQuery, setStudentSearchQuery] = React.useState("");
+  const [revokingId, setRevokingId] = React.useState<string | null>(null);
 
   const [formData, setFormData] = React.useState({
     title: "",
@@ -125,7 +131,7 @@ export default function CourseManagementPage() {
     setLoading(true);
     let query = supabase
       .from('courses')
-      .select('id, title, subject, grade_level, price, description, thumbnail_url, status, created_at', { count: 'exact' })
+      .select('id, title, subject, grade_level, price, description, thumbnail_url, status, created_at, enrollments:enrollments(count)', { count: 'exact' })
       .order('created_at', { ascending: false })
       .range((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE - 1);
     
@@ -147,6 +153,58 @@ export default function CourseManagementPage() {
     }
     setLoading(false);
   }, [supabase, gradeFilter, searchQuery, currentPage]);
+
+  const fetchEnrolledStudents = React.useCallback(async (courseId: string) => {
+    setStudentsLoading(true);
+    const { data, error } = await supabase
+      .from('enrollments')
+      .select('id, enrolled_at, student_id, profiles(full_name, phone, email, grade_level)')
+      .eq('course_id', courseId)
+      .order('enrolled_at', { ascending: false });
+    
+    if (error) {
+      toast.error("خطأ في جلب بيانات الطلاب المشتركين");
+      setEnrolledStudents([]);
+    } else {
+      const studentsList = (data || []).map((enrollment: any) => ({
+        id: enrollment.id,
+        enrolled_at: enrollment.enrolled_at,
+        student_id: enrollment.student_id,
+        full_name: enrollment.profiles?.full_name || "طالب غير معروف",
+        phone: enrollment.profiles?.phone || "لا يوجد رقم",
+        email: enrollment.profiles?.email || "لا يوجد بريد",
+        grade_level: enrollment.profiles?.grade_level || "غير محدد"
+      }));
+      setEnrolledStudents(studentsList);
+    }
+    setStudentsLoading(false);
+  }, [supabase]);
+
+  const handleShowEnrolledStudents = React.useCallback((course: any) => {
+    setSelectedCourseForStudents(course);
+    setStudentSearchQuery("");
+    fetchEnrolledStudents(course.id);
+  }, [fetchEnrolledStudents]);
+
+  const handleRevokeEnrollment = async (enrollmentId: string) => {
+    if (!window.confirm("هل أنت متأكد من إلغاء اشتراك هذا الطالب في هذا الكورس؟")) return;
+    
+    setRevokingId(enrollmentId);
+    try {
+      const result = await revokeCourseEnrollmentAdmin(enrollmentId);
+      if (result.success) {
+        toast.success("تم إلغاء الاشتراك بنجاح");
+        setEnrolledStudents(prev => prev.filter(s => s.id !== enrollmentId));
+        fetchCourses();
+      } else {
+        toast.error(result.error || "فشل إلغاء الاشتراك");
+      }
+    } catch (error) {
+      toast.error("حدث خطأ أثناء إلغاء الاشتراك");
+    } finally {
+      setRevokingId(null);
+    }
+  };
 
   React.useEffect(() => {
     fetchCourses();
@@ -392,10 +450,20 @@ export default function CourseManagementPage() {
 
                  {/* Content */}
                  <div className="flex-1 flex flex-col gap-2 min-w-0">
-                    <div className="flex items-center gap-2">
-                       <span className="bg-blue-600/10 text-blue-600 px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest">{course.grade_level}</span>
-                       <span className="bg-slate-100 dark:bg-slate-800 text-slate-500 px-2 py-1 rounded text-[10px] font-bold uppercase">{course.subject}</span>
-                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <span className="bg-blue-600/10 text-blue-600 px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest">{course.grade_level}</span>
+                        <span className="bg-slate-100 dark:bg-slate-800 text-slate-500 px-2 py-1 rounded text-[10px] font-bold uppercase">{course.subject}</span>
+                        <button
+                           onClick={(e) => {
+                              e.preventDefault();
+                              handleShowEnrolledStudents(course);
+                           }}
+                           className="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-all flex items-center gap-1.5 active:scale-95"
+                        >
+                           <Users className="w-3.5 h-3.5" />
+                           <span>{course.enrollments?.[0]?.count ?? 0} طالب مشترك</span>
+                        </button>
+                     </div>
                     
                      <h3 className="text-lg font-black text-[var(--foreground)] leading-tight uppercase tracking-tight group-hover:text-primary transition-colors truncate">
                         {course.title}
@@ -604,6 +672,114 @@ export default function CourseManagementPage() {
                   <Button variant="ghost" className="flex-1 h-14 rounded-2xl font-bold" onClick={() => setIsDeleteDialogOpen(false)}>تراجع</Button>
                   <Button variant="destructive" className="flex-1 h-14 rounded-2xl font-black gap-2 bg-rose-600 hover:bg-rose-700 shadow-xl shadow-rose-600/20" onClick={handleDelete}>
                      <Trash2 className="w-5 h-5" /> تأكيد الحذف
+                  </Button>
+               </div>
+            </div>
+         </DialogContent>
+      </Dialog>
+
+      {/* Enrolled Students Dialog */}
+      <Dialog open={!!selectedCourseForStudents} onOpenChange={(open) => !open && setSelectedCourseForStudents(null)}>
+         <DialogContent className="max-w-2xl p-0 overflow-hidden border-none shadow-2xl rounded-[2.5rem] bg-white dark:bg-slate-950 rtl">
+            <div className="relative h-2 bg-indigo-600" />
+            <div className="p-8">
+               <DialogHeader className="mb-6 items-start">
+                  <DialogTitle className="text-2xl font-black text-[var(--foreground)] tracking-tight">
+                     الطلاب المشتركون في الكورس
+                  </DialogTitle>
+                  <DialogDescription className="text-[var(--muted-foreground)] font-bold text-sm">
+                     {selectedCourseForStudents?.title}
+                  </DialogDescription>
+               </DialogHeader>
+
+               {/* Search Input */}
+               <div className="relative group mb-6">
+                  <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400 group-focus-within:text-indigo-600 transition-colors" />
+                  <Input 
+                     placeholder="ابحث عن طالب بالاسم أو رقم الهاتف..." 
+                     value={studentSearchQuery}
+                     onChange={(e) => setStudentSearchQuery(e.target.value)}
+                     className="h-12 pl-4 pr-12 rounded-xl border-[var(--border)] focus:border-indigo-600 focus:ring-0 transition-all font-medium text-right"
+                  />
+               </div>
+
+               {/* Students List */}
+               {studentsLoading ? (
+                  <div className="space-y-3 py-12 text-center">
+                     <RefreshCw className="w-8 h-8 text-indigo-600 animate-spin mx-auto" />
+                     <p className="text-slate-500 font-bold text-sm">جاري تحميل بيانات الطلاب...</p>
+                  </div>
+               ) : enrolledStudents.length === 0 ? (
+                  <div className="py-16 text-center bg-slate-50 dark:bg-slate-900/30 rounded-2xl border border-dashed border-[var(--border)]">
+                     <Users className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+                     <h4 className="text-base font-black text-slate-600">لا يوجد طلاب مشتركين بعد</h4>
+                     <p className="text-xs text-slate-400 mt-1">لم يتم تسجيل أي طالب في هذا الكورس بعد.</p>
+                  </div>
+               ) : (
+                  <>
+                     {/* List layout */}
+                     <div className="space-y-3 max-h-[45vh] overflow-y-auto pr-1 no-scrollbar">
+                        {enrolledStudents
+                           .filter(student => 
+                              student.full_name.toLowerCase().includes(studentSearchQuery.toLowerCase()) ||
+                              student.phone.includes(studentSearchQuery) ||
+                              student.email.toLowerCase().includes(studentSearchQuery.toLowerCase())
+                           )
+                           .map((student) => (
+                              <div 
+                                 key={student.student_id} 
+                                 className="p-4 rounded-2xl border border-[var(--border)] bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between gap-4 hover:border-slate-300 dark:hover:border-slate-700 transition-all"
+                              >
+                                 <div className="flex items-center gap-3 min-w-0">
+                                    <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center font-black text-sm uppercase shrink-0">
+                                       {student.full_name[0]}
+                                    </div>
+                                    <div className="text-right min-w-0">
+                                       <h4 className="font-black text-sm text-[var(--foreground)] leading-tight truncate">{student.full_name}</h4>
+                                       <p className="text-slate-400 font-bold text-[11px] mt-1" dir="ltr">{student.phone}</p>
+                                       <p className="text-[9px] text-slate-400 font-medium mt-0.5">
+                                          تاريخ الاشتراك: {new Date(student.enrolled_at).toLocaleDateString('ar-EG')}
+                                       </p>
+                                    </div>
+                                 </div>
+                                 
+                                 <div className="flex items-center gap-2 shrink-0">
+                                    <span className="bg-blue-600/10 text-blue-600 px-2 py-0.5 rounded text-[10px] font-black uppercase">
+                                       {student.grade_level}
+                                    </span>
+                                    <Button
+                                       variant="ghost"
+                                       size="icon"
+                                       disabled={revokingId === student.id}
+                                       onClick={() => handleRevokeEnrollment(student.id)}
+                                       className="h-9 w-9 rounded-xl bg-rose-50 dark:bg-rose-950/20 text-rose-600 hover:text-rose-700 hover:bg-rose-100 dark:hover:bg-rose-950/40 transition-all active:scale-90"
+                                    >
+                                       {revokingId === student.id ? (
+                                          <RefreshCw className="w-4 h-4 animate-spin text-rose-600" />
+                                       ) : (
+                                          <Trash2 className="w-4 h-4" />
+                                       )}
+                                    </Button>
+                                 </div>
+                              </div>
+                           ))}
+                        {enrolledStudents.filter(student => 
+                           student.full_name.toLowerCase().includes(studentSearchQuery.toLowerCase()) ||
+                           student.phone.includes(studentSearchQuery) ||
+                           student.email.toLowerCase().includes(studentSearchQuery.toLowerCase())
+                        ).length === 0 && (
+                           <div className="py-12 text-center">
+                              <Search className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+                              <h4 className="text-sm font-black text-slate-500">لا توجد نتائج مطابقة لبحثك</h4>
+                           </div>
+                        )}
+                     </div>
+                  </>
+               )}
+
+               <div className="mt-8 flex items-center justify-end">
+                  <Button variant="ghost" onClick={() => setSelectedCourseForStudents(null)} className="h-12 px-6 rounded-xl font-bold">
+                     إغلاق
                   </Button>
                </div>
             </div>
