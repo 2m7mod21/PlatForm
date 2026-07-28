@@ -31,14 +31,32 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "منصة عيون الصقر | الأستاذ مسعود شوقي ",
+  title: {
+    default: "منصة عيون الصقر | الأستاذ مسعود شوقي ",
+    template: "%s | منصة عيون الصقر"
+  },
   description:
     "المنصة الرسمية للأستاذ مسعود شوقي لتعليم اللغة العربية لطلاب المرحلة الثانوية في مصر. شروحات، اختبارات متقدمة، ومتابعة دقيقة.",
+  keywords: [
+    "منصة عيون الصقر",
+    "الاستاذ مسعود شوقي",
+    "مسعود شوقي لغة عربية",
+    "تعليم اللغة العربية ثانوية عامة",
+    "شرح اللغة العربية للثانوية العامة",
+    "امتحانات لغة عربية ثانوية عامة",
+    "ثانوية عامة مصر",
+    "منصة تعليمية لغة عربية",
+    "كورس لغة عربية ثانوية عامة",
+    "تحميل تطبيق عيون الصقر"
+  ],
   metadataBase: new URL("https://mrmasoud.netlify.app"),
   manifest: "/manifest.json",
   icons: {
     icon: "/icon.png?v=2",
     apple: "/icon.png?v=2",
+  },
+  alternates: {
+    canonical: "/",
   },
   appleWebApp: {
     capable: true,
@@ -49,12 +67,35 @@ export const metadata: Metadata = {
     title: "منصة عيون الصقر | الأستاذ مسعود شوقي",
     description:
       "منصة عيون الصقر - المنصة الرسمية للأستاذ مسعود شوقي لتعليم اللغة العربية لطلاب المرحلة الثانوية في مصر",
+    url: "https://mrmasoud.netlify.app",
+    siteName: "منصة عيون الصقر",
+    images: [
+      {
+        url: "/icon.png?v=2",
+        width: 512,
+        height: 512,
+        alt: "شعار منصة عيون الصقر",
+      }
+    ],
     type: "website",
     locale: "ar_EG",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "منصة عيون الصقر | الأستاذ مسعود شوقي",
+    description: "المنصة الرسمية للأستاذ مسعود شوقي لتعليم اللغة العربية لطلاب المرحلة الثانوية في مصر.",
+    images: ["/icon.png?v=2"],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
 };
 
@@ -85,6 +126,32 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('platform-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}}catch(e){}})();`,
+          }}
+        />
+
+        {/* Structured Schema JSON-LD for Google SEO */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "EducationalOrganization",
+              "name": "منصة عيون الصقر لتعليم اللغة العربية",
+              "description": "المنصة الرسمية للأستاذ مسعود شوقي لتعليم اللغة العربية لطلاب المرحلة الثانوية في مصر. شروحات، اختبارات متقدمة، ومتابعة دقيقة.",
+              "url": "https://mrmasoud.netlify.app",
+              "logo": "https://mrmasoud.netlify.app/icon.png",
+              "image": "https://mrmasoud.netlify.app/icon.png",
+              "author": {
+                "@type": "Person",
+                "name": "الأستاذ مسعود شوقي"
+              },
+              "offers": {
+                "@type": "AggregateOffer",
+                "priceCurrency": "EGP",
+                "lowPrice": "0",
+                "category": "Education"
+              }
+            })
           }}
         />
 
