@@ -56,6 +56,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { createClient } from "@/lib/supabase/client";
+import { getUsersAdmin } from "@/app/actions/admin";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import CourseAssignmentDialog from "@/components/admin/CourseAssignmentDialog";
@@ -154,18 +155,9 @@ export default function UsersManagementPage() {
   const pageSize = 20;
 
   const fetchUsers = React.useCallback(async () => {
-    let query = supabase
-      .from('profiles')
-      .select('id, full_name, email, phone, parent_phone, grade_level, approval_status, created_at, wallet_balance, id_document_url, avatar_url, governorate, city')
-      .order('created_at', { ascending: false })
-      .range(page * pageSize, (page + 1) * pageSize - 1);
-    
-    if (statusFilter !== "all") {
-      const dbStatus = statusFilter === "pending" ? "pending" : (statusFilter === "approved" ? "approved" : statusFilter);
-      query = query.eq('approval_status', dbStatus);
-    }
-    
-    const { data } = await query;
+    // Server action (service role): browser-client RLS only returned the
+    // admin's own profile, hiding all students from this page.
+    const data = await getUsersAdmin(statusFilter, page, pageSize).catch(() => []);
     if (page === 0) {
       setUsers((data as UserProfileRow[] | null) || []);
     } else {

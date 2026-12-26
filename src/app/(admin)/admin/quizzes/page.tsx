@@ -318,7 +318,7 @@ export default function AdminQuizzesPage() {
   }
 
 
-  async function saveQuiz() {
+  async function saveQuiz(publish = false) {
     if (!selectedQuiz) return;
     setIsSaving(true);
     try {
@@ -334,7 +334,7 @@ export default function AdminQuizzesPage() {
           duration_minutes: selectedQuiz.duration_minutes,
           passing_score: selectedQuiz.passing_score || 50,
           max_score: calculatedMax,
-          status: selectedQuiz.status,
+          status: publish ? "published" : selectedQuiz.status,
           grade_level: selectedQuiz.grade_level || null,
           show_answers: selectedQuiz.show_answers || false,
         })
@@ -393,7 +393,8 @@ export default function AdminQuizzesPage() {
         }
       }
 
-      toast.success("تم الحفظ بنجاح ✅");
+      if (publish) setSelectedQuiz((q) => (q ? { ...q, status: "published" } : q));
+      toast.success(publish ? "تم نشر الاختبار بنجاح ✅" : "تم الحفظ بنجاح ✅");
       void invalidateGlobalQuizzesCache();
       fetchAll();
     } catch (e: any) {
@@ -942,7 +943,7 @@ export default function AdminQuizzesPage() {
                     تأكد من مراجعة جميع الأسئلة والإجابات الصحيحة قبل النشر.
                   </p>
                   <Button
-                    onClick={saveQuiz}
+                    onClick={() => saveQuiz(true)}
                     disabled={isSaving}
                     className="w-full h-12 mt-4 bg-white text-slate-900 hover:bg-slate-100 rounded-xl font-black"
                   >
