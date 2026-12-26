@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
 import { invalidateMyCoursesCache } from "@/app/actions/cache";
 
@@ -13,8 +14,13 @@ export async function enrollInFreeCourse(courseId: string) {
     return { success: false, error: "يجب تسجيل الدخول أولاً" };
   }
 
-  // 2. Verify course is actually free
-  const { data: course, error: courseError } = await supabase
+  // 2. Verify course is actually free.
+  // Enrollment writes go through the service-role client: RLS no longer
+  // allows students to insert into enrollments directly (that allowed
+  // free enrollment in paid courses), so this action is the only path
+  // and it re-checks that the course price is really 0.
+  const admin = createAdminClient();
+  const { data: course, error: courseError } = await admin
     .from("courses")
     .select("price")
     .eq("id", courseId)
@@ -29,7 +35,7 @@ export async function enrollInFreeCourse(courseId: string) {
   }
 
   // 3. Check if already enrolled
-  const { data: existing } = await supabase
+  const { data: existing } = await admin
     .from("enrollments")
     .select("id")
     .eq("student_id", user.id)
@@ -41,7 +47,7 @@ export async function enrollInFreeCourse(courseId: string) {
   }
 
   // 4. Enroll
-  const { error: enrollError } = await supabase
+  const { error: enrollError } = await admin
     .from("enrollments")
     .insert({
       student_id: user.id,
