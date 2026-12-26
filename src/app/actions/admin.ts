@@ -1,7 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { verifyAdmin } from "@/lib/auth/verify-admin";
 import { revalidatePath } from "next/cache";
 import { revalidateBookstoreAction, invalidateAllMyCoursesCaches } from "./cache";
 
@@ -267,28 +267,6 @@ async function deleteRowsByIds(
   }
 }
 
-async function verifyAdmin() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) throw new Error("Unauthorized");
-
-  // Use admin client for profile lookup — bypasses RLS, avoids extra auth round-trip
-  const admin = createAdminClient();
-  const { data: profile } = await admin
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (!profile || !["admin", "super_admin"].includes(profile.role)) {
-    throw new Error("Unauthorized: Admin access required");
-  }
-
-  return true;
-}
 
 export async function getStudentQuizHistoryAdmin(studentId: string) {
   try {
@@ -895,6 +873,7 @@ export async function updateUserStatusAdmin(userId: string, status: "approved" |
 
 export async function getConstraintDefinition() {
   try {
+    await verifyAdmin();
     const admin = createAdminClient();
     // Querying information_schema using rpc or direct query if possible
     // Since I can only use .from(), I'll try to find a user and see their exact status

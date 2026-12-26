@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redis, buildCacheKey } from "@/lib/redis";
+import { getAdminUser, verifyAdmin } from "@/lib/auth/verify-admin";
+import { createClient } from "@/lib/supabase/server";
 
 // ─────────────────────────────────────────────
 // Public Courses Page (admin-invalidated)
@@ -13,6 +15,7 @@ import { redis, buildCacheKey } from "@/lib/redis";
  */
 export async function revalidateCoursesAction(courseId?: string) {
   try {
+    await verifyAdmin();
     revalidatePath("/courses");
     revalidatePath("/");
     
@@ -42,6 +45,7 @@ export async function revalidateCoursesAction(courseId?: string) {
 export async function invalidateCourseLearnCacheGlobal(courseId: string) {
   if (!redis || !courseId) return { success: false };
   try {
+    await verifyAdmin();
     // Key pattern: student:<userId>:course_learn:<courseId>
     // We want to match all users for THIS specific course
     const pattern = buildCacheKey("student", "*", `course_learn:${courseId}`);
@@ -80,6 +84,7 @@ export async function invalidateCourseLearnCacheGlobal(courseId: string) {
  */
 export async function revalidateBookstoreAction() {
   try {
+    await verifyAdmin();
     revalidatePath("/bookstore");
     revalidatePath("/");
 
@@ -107,6 +112,15 @@ export async function revalidateBookstoreAction() {
 export async function invalidateMyCoursesCache(userId: string) {
   if (!redis || !userId) return { success: false };
   try {
+    // A student may clear only their own cache; admins may clear anyone's.
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return { success: false };
+    if (user.id !== userId && !(await getAdminUser())) {
+      return { success: false };
+    }
     const cacheKey = buildCacheKey("student", userId, "my-courses");
     await redis.del(cacheKey);
     revalidatePath("/my-courses");
@@ -125,6 +139,7 @@ export async function invalidateMyCoursesCache(userId: string) {
 export async function invalidateAllMyCoursesCaches() {
   if (!redis) return { success: false };
   try {
+    await verifyAdmin();
     // Use SCAN to find all keys matching the pattern
     const pattern = buildCacheKey("student", "*", "my-courses");
     let cursor = 0;
