@@ -31,9 +31,8 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { incrementCouponUsage } from "@/app/actions/coupon";
 import { PaymentPolicies } from "@/components/shared/PaymentPolicies";
-import { invalidateMyCoursesCacheAfterPurchase } from "@/app/actions/checkout";
+import { invalidateMyCoursesCacheAfterPurchase, validateCouponForCourse, redeemFullAccessCode, purchaseWithWallet, submitManualPayment } from "@/app/actions/checkout";
 
 export default function CheckoutPage() {
   const params = useParams();
@@ -93,47 +92,15 @@ export default function CheckoutPage() {
     if (!promoCode || !course) return;
     setIsApplyingPromo(true);
     try {
-      const { data: coupon, error } = await supabase
-        .from('coupons')
-        .select('*')
-        .eq('code', promoCode.trim().toUpperCase())
-        .single();
-
-      if (error || !coupon) {
-        toast.error("كود الخصم غير صحيح أو غير موجود");
+      // Coupon validation happens on the server; the client never reads
+      // the coupons table (codes are not enumerable anymore).
+      const res = await validateCouponForCourse(courseId, promoCode);
+      if (!res.success) {
+        toast.error(res.error || "كود الخصم غير صحيح أو غير موجود");
         setDiscount(0);
         return;
       }
-      
-      // Check Usage & Expiry
-      if (coupon.max_uses && coupon.used_count >= coupon.max_uses) {
-        toast.error("لقد وصل هذا الكود لأقصى عدد استخدام مسموح به");
-        setDiscount(0);
-        return;
-      }
-      if (coupon.expires_at && new Date(coupon.expires_at) < new Date()) {
-        toast.error("انتهت صلاحية هذا الكود");
-        setDiscount(0);
-        return;
-      }
-      if (coupon.course_id && coupon.course_id !== courseId) {
-        toast.error("هذا الكود غير مخصص لهذا الكورس");
-        setDiscount(0);
-        return;
-      }
-
-      let calculatedDiscount = 0;
-      if (coupon.discount_type === 'full_access') {
-        calculatedDiscount = course.price;
-      } else if (coupon.discount_type === 'fixed_amount') {
-        calculatedDiscount = coupon.discount_value;
-      } else {
-        // Percentage discount
-        calculatedDiscount = Math.round((course.price * coupon.discount_value) / 100);
-      }
-      
-      calculatedDiscount = Math.min(calculatedDiscount, course.price);
-      setDiscount(calculatedDiscount);
+      setDiscount(res.discount || 0);
       toast.success("تم تطبيق الخصم بنجاح! 🎉");
     } catch (err) {
       toast.error("حدث خطأ أثناء فحص الكود");
@@ -172,84 +139,20 @@ export default function CheckoutPage() {
     try {
         if (paymentMethod === 'code') {
            if (!enrollmentCode) throw new Error("يرجى إدخل كود التفعيل");
-           
-           // Fetch the coupon from the database
-           const { data: coupon, error: fetchError } = await supabase
-              .from('coupons')
-              .select('*')
-              .eq('code', enrollmentCode.trim().toUpperCase())
-              .single();
-
-           if (fetchError || !coupon) throw new Error("كود تفعيل غير صحيح");
-           
-           // Validate Type
-           if (coupon.discount_type !== 'full_access') throw new Error("هذا الكود غير صالح للتفعيل المباشر");
-
-           // Check Usage & Expiry
-           if (coupon.max_uses && coupon.used_count >= coupon.max_uses) throw new Error("انتهت صلاحية استخدام هذا الكود");
-           if (coupon.expires_at && new Date(coupon.expires_at) < new Date()) throw new Error("لقد انتهت صلاحية هذا الكود");
-           if (coupon.course_id && coupon.course_id !== courseId) throw new Error("هذا الكود غير صالح لهذا الكورس");
-
-           // Enroll Student
-           const { error: enrollError } = await supabase.from('enrollments').insert([{
-              student_id: user.id,
-              course_id: courseId
-           }]);
-           if (enrollError) throw enrollError;
-
-           // Increment Used Count via secure Server Action
-           await incrementCouponUsage(coupon.code);
-
-           // Invalidate My Courses cache so student sees new course immediately
+           const res = await redeemFullAccessCode(courseId, enrollmentCode);
+           if (!res.success) throw new Error(res.error || "كود تفعيل غير صحيح");
            void invalidateMyCoursesCacheAfterPurchase();
-
            setIsSuccess(true);
            toast.success("مبارك! تم تفعيل الكورس بنجاح باستخدام كود الاشتراك. ✨");
            return;
         }
 
         if (paymentMethod === 'platform_wallet') {
-           const finalCost = course.price - discount;
-           if (walletBalance < finalCost) throw new Error("الرصيد غير كافٍ");
-
-           // 1. Update Profile Balance
-           const { error: balError } = await supabase
-              .from('profiles')
-              .update({ wallet_balance: walletBalance - finalCost })
-              .eq('id', user.id);
-           if (balError) throw balError;
-
-           // 2. Create Instant Payment Record
-           const { data: pData, error: payError } = await supabase
-              .from('payments')
-              .insert({
-                  user_id: user.id,
-                  amount_egp: finalCost,
-                  method: 'wallet',
-                  status: 'paid',
-                  processed_at: new Date().toISOString(),
-                  metadata: { type: 'wallet_purchase', course_id: course.id, course_title: course.title }
-              })
-              .select('id')
-              .single();
-           if (payError) throw payError;
-
-           // 3. Enroll Student
-           const { error: enrollError } = await supabase.from('enrollments').insert({
-              student_id: user.id,
-              course_id: course.id,
-           });
-           if (enrollError) throw enrollError;
-
-           // Increment coupon if used via secure Server Action
-           if (promoCode) {
-              await incrementCouponUsage(promoCode);
-           }
-
-           // Invalidate My Courses cache so student sees new course immediately
+           const res = await purchaseWithWallet(courseId, promoCode || undefined);
+           if (!res.success) throw new Error(res.error || "تعذر إتمام الشراء من المحفظة");
+           if (typeof res.newBalance === 'number') setWalletBalance(res.newBalance);
            void invalidateMyCoursesCacheAfterPurchase();
-
-           setPaymentRef(pData?.id || null);
+           setPaymentRef(res.paymentId || null);
            setIsSuccess(true);
            toast.success("تم الخصم من المحفظة وتفعيل الكورس فوراً! ⚡");
            return;
@@ -267,33 +170,16 @@ export default function CheckoutPage() {
             screenshotUrl = publicUrl;
         }
 
-        const { data: pData, error: paymentError } = await supabase
-            .from('payments')
-            .insert({
-                user_id: user.id,
-                amount_egp: course.price - discount,
-                method: paymentMethod === 'wallet' ? 'vodafone_cash' : 'card',
-                status: 'pending',
-                metadata: {
-                    sender_name: walletForm.senderName,
-                    sender_phone: walletForm.senderPhone,
-                    screenshot_url: screenshotUrl,
-                    course_id: course.id,
-                    course_title: course.title,
-                    promo_used: promoCode || null
-                }
-            })
-            .select('id')
-            .single();
-
-        if (paymentError) throw paymentError;
-
-        // Increment coupon if used via secure Server Action
-        if (promoCode) {
-            await incrementCouponUsage(promoCode);
-        }
-
-        setPaymentRef(pData?.id || null);
+        const res = await submitManualPayment({
+            courseId,
+            couponCode: promoCode || undefined,
+            method: paymentMethod || 'wallet',
+            senderName: walletForm.senderName,
+            senderPhone: walletForm.senderPhone,
+            screenshotUrl,
+        });
+        if (!res.success) throw new Error(res.error || "تعذر إرسال طلب الدفع");
+        setPaymentRef(res.paymentId || null);
         setIsSuccess(true);
         toast.success("تم إرسال طلبك للمراجعة بنجاح! 🎉");
     } catch (err: any) {
