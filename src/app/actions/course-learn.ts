@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { assertSelfOrAdmin, verifyAdmin } from "@/lib/auth/verify-admin";
 import { redis, buildCacheKey } from "@/lib/redis";
 import { revalidatePath } from "next/cache";
 
@@ -149,6 +150,7 @@ export async function getCourseLearnDataAction(courseId: string): Promise<Course
 }
 
 export async function invalidateCourseLearnCache(userId: string, courseId: string) {
+  await assertSelfOrAdmin(userId);
   if (!redis) return;
   try {
     const cacheKey = await buildCourseLearnKey(userId, courseId);

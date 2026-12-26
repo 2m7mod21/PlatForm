@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { assertSelfOrAdmin, verifyAdmin } from "@/lib/auth/verify-admin";
 import { redis, buildCacheKey } from "@/lib/redis";
 import { revalidatePath } from "next/cache";
 
@@ -142,6 +143,7 @@ export async function getProfileDataAction(): Promise<ProfileDataPayload | null>
 }
 
 export async function invalidateProfileCache(userId: string) {
+  await assertSelfOrAdmin(userId);
   if (!redis) return;
   try {
     const cacheKey = await buildProfileKey(userId);

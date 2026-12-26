@@ -1,18 +1,16 @@
 "use server";
 
 import { createClient } from "@supabase/supabase-js";
-import { createClient as createServerClient } from "@/lib/supabase/server";
+import { verifyAdmin } from "@/lib/auth/verify-admin";
 
 export async function incrementCouponUsage(code: string) {
   try {
     if (!code) return { success: false, error: "No code provided" };
 
-    // Only a signed-in user (in a real checkout flow) may consume a coupon.
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return { success: false, error: "Unauthorized" };
+    // Admin only. Checkout flows consume coupons internally on the server
+    // (see actions/checkout.ts); a student-callable increment let any
+    // signed-in student burn a coupon's uses without buying anything.
+    await verifyAdmin();
 
     // Initialize Admin client server-side
     const supabaseAdmin = createClient(

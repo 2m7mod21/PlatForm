@@ -40,3 +40,20 @@ export async function verifyAdmin() {
   if (!user) throw new Error("Unauthorized: Admin access required");
   return true;
 }
+
+/**
+ * Throws unless the caller is the given user themselves or an admin.
+ * Guards per-user cache-invalidation Server Actions, which are otherwise
+ * callable by anyone with an arbitrary userId.
+ */
+export async function assertSelfOrAdmin(userId: string) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Unauthorized");
+  if (user.id === userId) return true;
+  const adminUser = await getAdminUser();
+  if (!adminUser) throw new Error("Unauthorized");
+  return true;
+}

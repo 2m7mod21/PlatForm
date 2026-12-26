@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { assertSelfOrAdmin, verifyAdmin } from "@/lib/auth/verify-admin";
 import { redis } from "@/lib/redis";
 
 // SWR timings to prevent cache stampedes:
@@ -18,6 +19,7 @@ export type ForumFeedResult = {
 };
 
 export async function invalidateForumCachePattern(userId?: string) {
+  { const supabase = await createClient(); const { data: { user } } = await supabase.auth.getUser(); if (!user) throw new Error("Unauthorized"); }
   if (!redis) return;
   try {
     // Delete global feed caches matching "forum-feed:*"
