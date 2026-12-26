@@ -3,6 +3,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { redis, buildCacheKey } from "@/lib/redis";
 import { revalidatePath } from "next/cache";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { assertSelfOrAdmin } from "@/lib/auth/verify-admin";
 
 export type ProgressPayload = {
   activityData: number[]; // Weekly minutes buckets
@@ -207,6 +209,7 @@ export async function getProgressDataAction(): Promise<ProgressPayload | null> {
 }
 
 export async function invalidateProgressCache(userId: string) {
+  await assertSelfOrAdmin(userId);
   if (!redis) return;
   try {
     const cacheKey = await buildProgressKey(userId);
@@ -224,13 +227,36 @@ export async function markContentAsCompleted(courseId: string, lessonId: string,
   if (!user) return { success: false, error: "Not authenticated" };
 
   try {
+    // Validate: content really belongs to this lesson/course, and the
+    // student is enrolled (or it is a free preview). Otherwise a student
+    // could mark any paid content complete and fake progress/certificates.
+    const admin = createAdminClient();
+    const { data: content } = await admin
+      .from("lesson_contents")
+      .select("id, lesson_id, is_free_preview, lessons!inner(course_id)")
+      .eq("id", contentId)
+      .maybeSingle();
+    const contentCourseId = (content as any)?.lessons?.course_id;
+    if (!content || content.lesson_id !== lessonId || contentCourseId !== courseId) {
+      return { success: false, error: "Invalid content" };
+    }
+    if (!(content as any).is_free_preview) {
+      const { data: enrollment } = await admin
+        .from("enrollments")
+        .select("id")
+        .eq("student_id", user.id)
+        .eq("course_id", courseId)
+        .maybeSingle();
+      if (!enrollment) return { success: false, error: "Not enrolled" };
+    }
+
     // Use insert with ignoreDuplicates instead of upsert.
     // The lesson_progress RLS only has INSERT + SELECT policies (no UPDATE policy).
     // When upsert finds an existing row it tries UPDATE, which gets blocked by RLS
     // and causes the "فشل في مزامنة تقدمك" toast on the client.
     // Since re-completing an already-done lesson doesn't change anything meaningful,
     // we simply ignore the duplicate conflict safely.
-    const { error } = await supabase
+    const { error } = await admin
       .from("lesson_progress")
       .insert({
         student_id: user.id,

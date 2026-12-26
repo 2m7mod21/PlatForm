@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { assertSelfOrAdmin, verifyAdmin } from "@/lib/auth/verify-admin";
 import { redis, buildCacheKey } from "@/lib/redis";
 import { revalidatePath } from "next/cache";
 
@@ -35,6 +36,7 @@ export async function getGlobalQuizzesVersion() {
 }
 
 export async function invalidateGlobalQuizzesCache() {
+  await verifyAdmin();
   if (!redis) return;
   const current = await getGlobalQuizzesVersion();
   const next = (parseInt(current) + 1).toString();
@@ -166,6 +168,7 @@ export async function getQuizzesDataAction(): Promise<QuizzesPayload | null> {
 }
 
 export async function invalidateQuizzesCache(userId: string) {
+  await assertSelfOrAdmin(userId);
   if (!redis) return;
   try {
     const cacheKey = await buildQuizzesKey(userId);

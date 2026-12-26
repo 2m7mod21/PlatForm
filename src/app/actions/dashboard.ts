@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { assertSelfOrAdmin, verifyAdmin } from "@/lib/auth/verify-admin";
 import { redis } from "@/lib/redis";
 import { buildCacheKey } from "@/lib/redis";
 import type { DashboardCachePayload, RecentCourse, LeaderboardStudent } from "@/lib/dashboard-types";
@@ -12,6 +13,7 @@ const STALE_AFTER = 120;     // Consider stale after 2 minutes (increased from 6
 const LEADERBOARD_TTL = 300;
 
 export async function invalidateDashboardCache(userId: string) {
+  await assertSelfOrAdmin(userId);
   if (redis) {
     const key = buildCacheKey(`dashboard:${userId}`);
     await redis.del(key);
@@ -258,12 +260,14 @@ async function getGlobalLeaderboardInternal() {
 }
 
 export async function clearDashboardCacheAction(userId: string) {
+  await assertSelfOrAdmin(userId);
     if (!redis) return;
     const cacheKey = buildCacheKey(`dashboard:${userId}`);
     await redis.del(cacheKey);
 }
 
 export async function refreshLeaderboardCacheAction() {
+  { const supabase = await createClient(); const { data: { user } } = await supabase.auth.getUser(); if (!user) throw new Error("Unauthorized"); }
   const globalCacheKey = buildCacheKey("global:leaderboard");
   if (redis) {
     await redis.del(globalCacheKey);

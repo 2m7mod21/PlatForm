@@ -121,6 +121,57 @@ export async function submitExamAction(
 
   const admin = createAdminClient();
 
+  // ── 0. Access check: quiz must be published, match the student's grade,
+  // and (when tied to a course) the student must be enrolled. Without this
+  // any student could submit paid-course quizzes and receive the correct
+  // answers in the result payload.
+  const { data: quizMeta } = await admin
+    .from("quizzes")
+    .select("id, status, course_id, grade_level, show_answers")
+    .eq("id", quizId)
+    .maybeSingle();
+  const deny = (error: string) => ({
+    success: false, error, earnedScore: 0, maxScore: 0, percentage: 0, questionResults: {},
+  });
+  if (!quizMeta || quizMeta.status !== "published") {
+    return deny("هذا الاختبار غير متاح");
+  }
+  const { data: studentProfile } = await admin
+    .from("profiles")
+    .select("role, grade_level")
+    .eq("id", user.id)
+    .maybeSingle();
+  const isAdminUser = !!studentProfile && ["admin", "super_admin"].includes(studentProfile.role);
+  if (!isAdminUser) {
+    if (quizMeta.grade_level && studentProfile?.grade_level !== quizMeta.grade_level) {
+      return deny("هذا الاختبار غير مخصص لصفك الدراسي");
+    }
+    // Course-bound quiz (directly or via lesson contents): require enrollment,
+    // unless the linked content is a free preview.
+    let courseIds: string[] = quizMeta.course_id ? [quizMeta.course_id] : [];
+    let freePreview = false;
+    const { data: linkedContents } = await admin
+      .from("lesson_contents")
+      .select("is_free_preview, lessons!inner(course_id)")
+      .eq("quiz_id", quizId);
+    for (const c of linkedContents || []) {
+      const cid = (c as any).lessons?.course_id;
+      if (cid) courseIds.push(cid);
+      if ((c as any).is_free_preview) freePreview = true;
+    }
+    courseIds = Array.from(new Set(courseIds));
+    if (courseIds.length > 0 && !freePreview) {
+      const { data: enrollment } = await admin
+        .from("enrollments")
+        .select("id")
+        .eq("student_id", user.id)
+        .in("course_id", courseIds)
+        .maybeSingle();
+      if (!enrollment) return deny("يجب الاشتراك في الكورس أولاً لدخول هذا الاختبار");
+    }
+  }
+  const showAnswers = quizMeta.show_answers ?? false;
+
   // ── 1. Check for existing attempt ──────────────────────────────────────
   const { data: existingAttempt } = await admin
     .from("quiz_attempts")
@@ -181,7 +232,7 @@ export async function submitExamAction(
       is_correct,
       earned_points,
       student_answer_display: resolveDisplayText(studentAns, q.type as QuestionType),
-      correct_answer_display: resolveDisplayText(q.correct_answer, q.type as QuestionType),
+      correct_answer_display: showAnswers ? resolveDisplayText(q.correct_answer, q.type as QuestionType) : "",
       time_spent: timeMetrics?.time_per_question?.[q.id] || 0,
     };
   }
@@ -401,7 +452,7 @@ export async function getExamResults(quizId: string, attemptId?: string) {
       prompt_ar: q.prompt_ar,
       type: q.type as QuestionType,
       options: Array.isArray(q.options) ? q.options : [],
-      correct_answer: q.correct_answer,
+      correct_answer: (quiz?.show_answers ?? false) ? q.correct_answer : null,
       points: q.points || 1,
       image_url: q.image_url || null,
     })),

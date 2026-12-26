@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { assertSelfOrAdmin, verifyAdmin } from "@/lib/auth/verify-admin";
 import { redis, buildCacheKey } from "@/lib/redis";
 import { revalidatePath } from "next/cache";
 
@@ -81,6 +82,7 @@ export async function getExamResultsAction(): Promise<ExamResultsPayload | null>
 }
 
 export async function invalidateExamResultsCache(userId: string) {
+  await assertSelfOrAdmin(userId);
   if (!redis) return;
   try {
     const cacheKey = await buildExamResultsKey(userId);
