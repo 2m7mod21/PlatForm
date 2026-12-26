@@ -513,7 +513,7 @@ export default function AdminQuizzesPage() {
               {selectedQuiz.status === "published" ? "منشور ✅" : "مسودة ⏳"}
             </button>
             <Button
-              onClick={saveQuiz}
+              onClick={() => saveQuiz()}
               disabled={isSaving}
               className="h-10 px-6 rounded-xl bg-primary hover:opacity-90 text-white font-black shadow-lg gap-2"
             >
