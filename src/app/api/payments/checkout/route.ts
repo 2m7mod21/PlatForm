@@ -11,14 +11,64 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { courseId, priceEGP } = await req.json();
+    // Never trust a price sent by the client: derive it from the database.
+    const { courseId, couponCode } = await req.json();
 
-    if (!courseId || !priceEGP) {
+    if (!courseId) {
       return NextResponse.json({ error: "Missing parameters" }, { status: 400 });
     }
 
+    const { data: course, error: courseError } = await supabase
+      .from("courses")
+      .select("id, price")
+      .eq("id", courseId)
+      .maybeSingle();
+
+    if (courseError || !course) {
+      return NextResponse.json({ error: "Course not found" }, { status: 404 });
+    }
+    if (!course.price || course.price <= 0) {
+      return NextResponse.json({ error: "Course is not purchasable" }, { status: 400 });
+    }
+
+    let discount = 0;
+    if (couponCode) {
+      const { data: coupon } = await supabase
+        .from("coupons")
+        .select("*")
+        .eq("code", String(couponCode).trim().toUpperCase())
+        .maybeSingle();
+
+      if (!coupon) {
+        return NextResponse.json({ error: "Invalid coupon" }, { status: 400 });
+      }
+      if (coupon.max_uses && coupon.used_count >= coupon.max_uses) {
+        return NextResponse.json({ error: "Coupon usage limit reached" }, { status: 400 });
+      }
+      if (coupon.expires_at && new Date(coupon.expires_at) < new Date()) {
+        return NextResponse.json({ error: "Coupon expired" }, { status: 400 });
+      }
+      if (coupon.course_id && coupon.course_id !== courseId) {
+        return NextResponse.json({ error: "Coupon is not valid for this course" }, { status: 400 });
+      }
+
+      if (coupon.discount_type === "full_access") {
+        discount = course.price;
+      } else if (coupon.discount_type === "fixed_amount") {
+        discount = coupon.discount_value;
+      } else {
+        discount = Math.round((course.price * coupon.discount_value) / 100);
+      }
+      discount = Math.min(Math.max(discount, 0), course.price);
+    }
+
+    const finalPriceEGP = course.price - discount;
+    if (finalPriceEGP <= 0) {
+      return NextResponse.json({ error: "Course is not purchasable" }, { status: 400 });
+    }
+
     // Amount needs to be in cents
-    const amountCents = (priceEGP * 100).toString();
+    const amountCents = Math.round(finalPriceEGP * 100).toString();
 
     // 1. Get Auth Token
     const authToken = await authenticatePaymob();

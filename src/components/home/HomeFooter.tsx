@@ -66,7 +66,6 @@ export function HomeFooter() {
           </a>
         </p>
       </div>
-      <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 700, marginTop: '8px' }}>Mahmoud-verify-2026</p>
     </footer>
   );
 }
