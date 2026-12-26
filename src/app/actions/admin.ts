@@ -1020,3 +1020,44 @@ export async function deleteAllQuizzesAdmin() {
     return { success: false, error: getErrorMessage(error, "فشل مسح الاختبارات") };
   }
 }
+
+/**
+ * Admin users list via service role. The admin page previously queried
+ * profiles with the browser client, which after the RLS lockdown only
+ * returned the admin's own row, hiding every student (and blocking
+ * wallet top-up from student details).
+ */
+export async function getUsersAdmin(statusFilter: string, page: number, pageSize: number) {
+  await verifyAdmin();
+  const admin = createAdminClient();
+  let query = admin
+    .from("profiles")
+    .select("id, full_name, email, phone, parent_phone, grade_level, approval_status, created_at, wallet_balance, id_document_url, avatar_url, governorate, city, role")
+    .order("created_at", { ascending: false })
+    .range(page * pageSize, (page + 1) * pageSize - 1);
+  if (statusFilter !== "all") {
+    query = query.eq("approval_status", statusFilter);
+  }
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+export async function getStudentCountsAdmin() {
+  await verifyAdmin();
+  const admin = createAdminClient();
+  const [{ count: totalStudents }, { count: pendingAccounts }, { data: pendingList }] =
+    await Promise.all([
+      admin.from("profiles").select("id", { count: "exact", head: true }).eq("role", "student"),
+      admin.from("profiles").select("id", { count: "exact", head: true })
+        .in("approval_status", ["pending", "pending_verification"]).eq("role", "student"),
+      admin.from("profiles").select("id, full_name, created_at, grade_level, phone")
+        .in("approval_status", ["pending", "pending_verification"]).eq("role", "student")
+        .order("created_at", { ascending: false }).limit(5),
+    ]);
+  return {
+    totalStudents: totalStudents || 0,
+    pendingAccounts: pendingAccounts || 0,
+    pendingList: pendingList || [],
+  };
+}

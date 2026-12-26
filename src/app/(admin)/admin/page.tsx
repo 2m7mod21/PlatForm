@@ -16,6 +16,7 @@ import {
   ChevronLeft
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { getStudentCountsAdmin } from "@/app/actions/admin";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import AdminPerformanceCard from "@/components/performance/AdminPerformanceCard";
@@ -137,18 +138,19 @@ export default function AdminDashboardPage() {
       const tasks = [];
       
       if (!target || target === 'all' || target === 'users') {
+        // Server action (service role): browser RLS hid student profiles.
         tasks.push(
           (async () => {
-            const { count } = await supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'student');
-            return { type: 'totalStudents' as const, count };
+            const c = await getStudentCountsAdmin().catch(() => ({ totalStudents: 0, pendingAccounts: 0, pendingList: [] as any[] }));
+            return { type: 'totalStudents' as const, count: c.totalStudents };
           })(),
           (async () => {
-            const { count } = await supabase.from('profiles').select('id', { count: 'exact', head: true }).in('approval_status', ['pending', 'pending_verification']).eq('role', 'student');
-            return { type: 'pendingAccounts' as const, count };
+            const c = await getStudentCountsAdmin().catch(() => ({ totalStudents: 0, pendingAccounts: 0, pendingList: [] as any[] }));
+            return { type: 'pendingAccounts' as const, count: c.pendingAccounts };
           })(),
           (async () => {
-            const { data } = await supabase.from('profiles').select('id, full_name, created_at, grade_level, phone').in('approval_status', ['pending', 'pending_verification']).eq('role', 'student').order('created_at', { ascending: false }).limit(5);
-            return { type: 'recent' as const, data };
+            const c = await getStudentCountsAdmin().catch(() => ({ totalStudents: 0, pendingAccounts: 0, pendingList: [] as any[] }));
+            return { type: 'recent' as const, data: c.pendingList };
           })()
         );
       }

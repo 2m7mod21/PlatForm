@@ -62,7 +62,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
   const [formData, setFormData] = useState({
     fullName: profile?.full_name || "",
     parentPhone: profile?.parent_phone || "",
-    gradeLevel: profile?.grade_level || "",
+    gradeLevel: (profile?.grade_level || "").replace(/^الصف /, ""),
     governorate: profile?.governorate || "",
     avatarUrl: profile?.avatar_url || "",
     currentPassword: "",
@@ -102,7 +102,7 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
       setFormData({
         fullName: profile.full_name || "",
         parentPhone: profile.parent_phone || "",
-        gradeLevel: profile.grade_level || "",
+        gradeLevel: (profile.grade_level || "").replace(/^الصف /, ""),
         governorate: profile.governorate || "",
         avatarUrl: profile.avatar_url || "",
         currentPassword: "",
@@ -475,9 +475,9 @@ export function ProfilePageClient({ initialData }: { initialData: ProfileDataPay
                           className={cn(fieldBase, "w-full appearance-none px-4 cursor-pointer")}
                         >
                           <option value="" disabled>اختر المرحلة...</option>
-                          <option value="الصف الأول الثانوي">الصف الأول الثانوي</option>
-                          <option value="الصف الثاني الثانوي">الصف الثاني الثانوي</option>
-                          <option value="الصف الثالث الثانوي">الصف الثالث الثانوي</option>
+                          <option value="الأول الثانوي">الصف الأول الثانوي</option>
+                          <option value="الثاني الثانوي">الصف الثاني الثانوي</option>
+                          <option value="الثالث الثانوي">الصف الثالث الثانوي</option>
                         </select>
                         <ChevronLeft className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                       </div>
